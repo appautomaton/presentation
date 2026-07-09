@@ -88,7 +88,7 @@ The vendored font families are Inter, DM Sans, Plus Jakarta Sans, and Source San
    | `editorial` | none | Typography-led: oversized headings, fewer panels, whitespace as structure |
    | `data-forward` | `consulting-bcg` | Chart-dense, panel mini-headers, minimal decoration |
 
-The identity's colors and fonts are authoritative. Layout and composition belong to this skill.
+The identity's colors and fonts are authoritative. Layout and composition belong to this skill. The identity replaces only the palette routing: for L2+ consulting decks, § Firm Style conventions still apply on top.
 
 **Density:**
 

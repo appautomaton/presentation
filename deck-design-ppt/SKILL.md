@@ -35,16 +35,19 @@ When the input is a storyboard artifact (from the consultant skill), the brief e
 
 | Storyboard field | deck-design-ppt step |
 |---|---|
-| Firm overlay | Style (Phase 1, step 2) |
+| Governing thought | Outline item 1 (Phase 1.5). Inherit verbatim, do not re-derive |
+| MECE pillars | Section rhythm: `p10-agenda` / `c05-divider` grouping (see Composition Rules) |
 | Density level | Density (Phase 1, step 3) |
+| Firm overlay | Firm reference load (Phase 1, step 4); also palette choice (step 2) when no `identity.js` is present |
+| Per-slide action title | Slide title. Wording may be tightened, the conclusion is authoritative |
 | Per-slide content description | Data-shape extraction (Phase 1, step 5) + pattern routing (step 6) |
 | Structured data | Build script data objects (Phase 2, step 8) |
 
-Skip Phase 1 step 1 (the brief extraction is already done). Steps 5–6 still run here: the storyboard deliberately describes WHAT each slide must prove (the comparison, decomposition, or evaluation), never chart types or data shapes. Deriving the shape from the content description and routing it to a pattern is this skill's job.
+Skip Phase 1 step 1 (the brief extraction is already done). Steps 5–6 still run here: the storyboard deliberately describes WHAT each slide must prove (the comparison, decomposition, or evaluation), never chart types or data shapes. Deriving the shape from the content description and routing it to a pattern is this skill's job. The consultant's governing thought and pillar architecture are authoritative. Shape extraction, pattern routing, and all visual decisions belong to this skill.
 
 ### Identity intake (from brand-system skill)
 
-If an `identity.js` produced by the brand-system skill exists in the working directory, the visual identity decisions are already made. Skip [Style Routing](#style-routing). Register the identity as a theme in the build script instead:
+If an `identity.js` produced by the brand-system skill exists in the working directory, the visual identity decisions are already made. Skip [Style Routing](#style-routing): the identity replaces only the palette decision. A consulting deck still runs Phase 1 step 4 (load the firm reference named by the firm overlay), and firm composition minimums still apply. The identity governs chrome, the firm overlay governs composition. Register the identity as a theme in the build script:
 
 ```javascript
 const { createDeck } = require('<this-skill>/masters');
