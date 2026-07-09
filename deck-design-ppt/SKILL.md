@@ -68,6 +68,8 @@ THEMES[brand.palette.name] = {
   positive:  hex(brand.palette.positive),
   caution:   hex(brand.palette.warning),
   negative:  hex(brand.palette.negative),
+  chartPrimary:   hex(brand.palette.chartPrimary),
+  chartSecondary: hex(brand.palette.chartSecondary),
   font:        brand.fonts.body.family,
   fontDisplay: brand.fonts.heading.family,
   headerBar: brand.style === 'institutional' || brand.style === 'data-forward',

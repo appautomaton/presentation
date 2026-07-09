@@ -62,12 +62,12 @@ module.exports = function(slide, pptx, data, theme) {
     const chartType = facts.chart.type === 'bar' ? pptx.charts.BAR : pptx.charts.LINE;
     slide.addChart(chartType, facts.chart.series, {
       x: factsX + 0.1, y: fy + 0.1, w: factsW - 0.2, h: colH - (fy - colY) - 0.3,
-      showLegend: false, chartColors: facts.chart.colors || [theme.accent],
+      showLegend: false, chartColors: facts.chart.colors || [theme.chartPrimary || theme.accent],
       valAxisLabelFontSize: 8, catAxisLabelFontSize: 8,
       catAxisLineShow: false, valAxisLineShow: false,
       valGridLine: { style: 'none' },
       catGridLine: { style: 'none' },
-      chartArea: { fill: { color: 'F3F6FA' } },
+      chartArea: { fill: { color: theme.canvas } },
     });
   }
 

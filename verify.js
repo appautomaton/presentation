@@ -213,11 +213,13 @@ check('ppt intake: THEMES registration round-trips through loadTheme', () => {
     name: 'Smoke', accent: 'C6613F', canvas: 'FAF9F5', mist: 'F0EEE6', midnight: '141413',
     text: '141413', textSec: '5E5D59', textFine: '87867F', border: 'E3DACC',
     positive: '788C5D', caution: 'D4A843', negative: 'B66A5C',
+    chartPrimary: 'C6613F', chartSecondary: '87867F',
     font: 'Arial', fontDisplay: 'Arial', headerBar: true,
   };
   try {
     const t = loadTheme(name);
     assert(t.accent === 'C6613F', 'registered theme not returned');
+    assert(t.chartPrimary === 'C6613F' && t.chartSecondary === '87867F', 'chart colors not returned by loadTheme');
     t.accent = 'MUTATED';
     assert(THEMES[name].accent === 'C6613F', 'loadTheme does not return a copy');
   } finally {
@@ -254,6 +256,17 @@ check('built-in themes present with core keys', () => {
     assert(missing.length === 0, `${name} missing keys: ${missing.join(', ')}`);
   }
   return `${EXPECTED.pptThemes.length} themes`;
+});
+
+check('chart patterns thread identity chart colors (accent fallback, no hardcoded fill)', () => {
+  const chartPatterns = ['p03-evidence', 'c01-multi-evidence', 'c02-waterfall', 'c04-facts-perspectives'];
+  for (const p of chartPatterns) {
+    const src = read(`deck-design-ppt/masters/patterns/${p}.js`);
+    assert(src.includes('theme.chartPrimary'), `${p} does not read theme.chartPrimary`);
+    assert(!src.includes('F3F6FA'), `${p} hardcodes a chart fill color`);
+  }
+  assert(read('deck-design-ppt/SKILL.md').includes('chartPrimary'), 'SKILL.md intake snippet does not register chart colors');
+  return `${chartPatterns.length} patterns`;
 });
 
 const PATTERNS_DIR = path.join(ROOT, 'deck-design-ppt', 'masters', 'patterns');

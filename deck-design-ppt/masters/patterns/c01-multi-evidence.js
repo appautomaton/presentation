@@ -24,12 +24,12 @@ module.exports = function(slide, pptx, data, theme) {
     slide.addChart(chartType, data.chart.series, {
       x: G.marginL, y: frame.bodyY, w: mainW, h: 2.5,
       showLegend: true, legendPos: 'b', legendFontSize: 9,
-      chartColors: data.chart.colors || [theme.accent],
+      chartColors: data.chart.colors || [theme.chartPrimary || theme.accent],
       valAxisLabelFontSize: 9, catAxisLabelFontSize: 9,
       catAxisLineShow: false, valAxisLineShow: false,
       valGridLine: { style: 'none' },
       catGridLine: { style: 'none' },
-      chartArea: { fill: { color: 'F3F6FA' } },
+      chartArea: { fill: { color: theme.canvas } },
     });
   }
 

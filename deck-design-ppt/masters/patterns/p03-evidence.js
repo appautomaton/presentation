@@ -24,12 +24,12 @@ module.exports = function(slide, pptx, data, theme) {
   const chartOpts = {
     x: G.marginL, y: chartStartY, w: 5.5, h: chartH,
     showLegend: true, legendPos: 'b', legendFontSize: 9,
-    chartColors: data.chart.colors || [theme.accent, theme.negative],
+    chartColors: data.chart.colors || [theme.chartPrimary || theme.accent, theme.chartSecondary || theme.negative],
     valAxisLabelFontSize: 9, catAxisLabelFontSize: 9,
     catAxisLineShow: false, valAxisLineShow: false,
     valGridLine: { style: 'none' },
     catGridLine: { style: 'none' },
-    chartArea: { fill: { color: 'F3F6FA' } },
+    chartArea: { fill: { color: theme.canvas } },
   };
   if (chartType === pptx.charts.LINE) {
     chartOpts.lineDataSymbol = 'circle';

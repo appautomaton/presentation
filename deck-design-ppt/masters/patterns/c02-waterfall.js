@@ -54,12 +54,12 @@ module.exports = function(slide, pptx, data, theme) {
       x: G.marginL, y: frame.bodyY, w: G.contentW, h: 2.5,
       barGrouping: 'stacked', barDir: 'col',
       showLegend: false,
-      chartColors: ['FFFFFF', theme.accent],  // base invisible, delta visible
+      chartColors: [theme.canvas, theme.chartPrimary || theme.accent],  // base matches chart area, delta visible
       valAxisLabelFontSize: 9, catAxisLabelFontSize: 9,
       catAxisLineShow: false, valAxisLineShow: false,
       valGridLine: { style: 'none' },
       catGridLine: { style: 'none' },
-      chartArea: { fill: { color: 'F3F6FA' } },
+      chartArea: { fill: { color: theme.canvas } },
       showValue: true, dataLabelFontSize: 9, dataLabelColor: theme.text,
     });
   }
