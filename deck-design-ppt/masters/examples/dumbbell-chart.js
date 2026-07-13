@@ -16,9 +16,11 @@ const OUTPUT_PATH = process.argv[2]
 const SLIDE = {
   width: 960,
   height: 540,
-  widthIn: 10,
-  heightIn: 5.625
+  widthIn: 13.3333,
+  heightIn: 7.5
 };
+
+const CANVAS_FONT_SCALE = 4 / 3;   // widescreen canvas: pt sizes scale with the inch canvas
 
 const FONTS = {
   serif: 'Source Serif 4',
@@ -227,7 +229,7 @@ function pxToInY(value) {
 }
 
 function pxToPt(value) {
-  return Number(((value * 72) / 96).toFixed(2));
+  return Number((((value * 72) / 96) * CANVAS_FONT_SCALE).toFixed(2));
 }
 
 function pptColor(hex) {
@@ -556,7 +558,7 @@ function addDumbbellRow(slide, pptx, row) {
     h: 0,
     line: {
       color: pptColor(COLORS.arrow),
-      width: 1.5,
+      width: 2,
       beginArrowType: 'none',
       endArrowType: 'triangle'
     }
@@ -629,7 +631,7 @@ async function buildSlide(externalPptx) {
     await createBackgroundPng(backgroundPath);
 
     const pptx = externalPptx || new pptxgen();
-    if (!externalPptx) pptx.layout = 'LAYOUT_16x9';
+    if (!externalPptx) pptx.layout = 'LAYOUT_WIDE';
     const slide = pptx.addSlide();
     slide.addImage({ path: backgroundPath, x: 0, y: 0, w: SLIDE.widthIn, h: SLIDE.heightIn });
 

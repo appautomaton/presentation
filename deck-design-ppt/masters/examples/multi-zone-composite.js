@@ -16,11 +16,12 @@ const SOURCE_WIDTH = 1902;
 const SOURCE_HEIGHT = 1058;
 const TARGET_WIDTH = 960;
 const TARGET_HEIGHT = 540;
-const TARGET_WIDTH_IN = 10;
-const TARGET_HEIGHT_IN = 5.625;
+const TARGET_WIDTH_IN = 13.3333;
+const TARGET_HEIGHT_IN = 7.5;
 const SCALE_X = TARGET_WIDTH / SOURCE_WIDTH;
 const SCALE_Y = TARGET_HEIGHT / SOURCE_HEIGHT;
 const AVG_SCALE = (SCALE_X + SCALE_Y) / 2;
+const CANVAS_FONT_SCALE = 4 / 3;   // widescreen canvas: pt sizes scale with the inch canvas
 
 function sx(v) { return Number((v * SCALE_X).toFixed(2)); }
 function sy(v) { return Number((v * SCALE_Y).toFixed(2)); }
@@ -45,17 +46,18 @@ const CHART_LEFT_W = sx(1415);
 const CHART_RIGHT_W = Number((TARGET_WIDTH - CHART_LEFT_W).toFixed(2));
 const BASELINE_Y = sy(294); // zero line within chart content area
 
+const fontPt = (srcPx) => Number((((srcPx * AVG_SCALE * CANVAS_FONT_SCALE) * 72) / 96).toFixed(2));
 const FONTS = {
-  eyebrowPt: Number((((18 * AVG_SCALE) * 72) / 96).toFixed(2)),
-  titlePt: Number((((63 * AVG_SCALE) * 72) / 96).toFixed(2)),
-  chartTitlePt: Number((((28 * AVG_SCALE) * 72) / 96).toFixed(2)),
-  chartSubPt: Number((((17 * AVG_SCALE) * 72) / 96).toFixed(2)),
-  yearPt: Number((((31 * AVG_SCALE) * 72) / 96).toFixed(2)),
-  quarterPt: Number((((17 * AVG_SCALE) * 72) / 96).toFixed(2)),
-  factorTitlePt: Number((((28 * AVG_SCALE) * 72) / 96).toFixed(2)),
-  factorTextPt: Number((((20 * AVG_SCALE) * 72) / 96).toFixed(2)),
-  footerHeadPt: Number((((31 * AVG_SCALE) * 72) / 96).toFixed(2)),
-  footerBodyPt: Number((((20 * AVG_SCALE) * 72) / 96).toFixed(2)),
+  eyebrowPt: fontPt(18),
+  titlePt: fontPt(63),
+  chartTitlePt: fontPt(28),
+  chartSubPt: fontPt(17),
+  yearPt: fontPt(31),
+  quarterPt: fontPt(17),
+  factorTitlePt: fontPt(28),
+  factorTextPt: fontPt(20),
+  footerHeadPt: fontPt(31),
+  footerBodyPt: fontPt(20),
 };
 
 // --- Data ---
@@ -104,7 +106,7 @@ function addHeader(slide) {
   const x = pxToInX(sx(48));
   slide.addText('WAVES OF TRANSITION', {
     x, y: pxToInY(sy(22)), w: pxToInX(sx(420)), h: pxToInY(sy(24)),
-    margin: 0, fontFace: 'Arial', fontSize: FONTS.eyebrowPt, bold: true, color: C.red, charSpace: Number((9 * AVG_SCALE).toFixed(2)),
+    margin: 0, fontFace: 'Arial', fontSize: FONTS.eyebrowPt, bold: true, color: C.red, charSpace: Number((9 * AVG_SCALE * CANVAS_FONT_SCALE).toFixed(2)),
   });
   slide.addText('US market on improving trajectory,', {
     x, y: pxToInY(sy(72)), w: pxToInX(sx(1720)), h: pxToInY(sy(56)),
@@ -198,23 +200,23 @@ function addChartPanel(slide, pptx) {
 
 function addFactorPanel(slide, pptx) {
   // Right panel bounds (inches)
-  const panelLeftIn = pxToInX(CHART_LEFT_W) + 0.1;
-  const panelTopIn = pxToInY(HEADER_H) + 0.08;
-  const panelBottomIn = pxToInY(HEADER_H + CONTENT_H) - 0.05;
-  const panelWIn = TARGET_WIDTH_IN - panelLeftIn - 0.1;
-  const iconSizeIn = 0.4;
-  const textLeftIn = panelLeftIn + iconSizeIn + 0.08;
-  const textWIn = TARGET_WIDTH_IN - textLeftIn - 0.1;
+  const panelLeftIn = pxToInX(CHART_LEFT_W) + 0.1333;
+  const panelTopIn = pxToInY(HEADER_H) + 0.1067;
+  const panelBottomIn = pxToInY(HEADER_H + CONTENT_H) - 0.0667;
+  const panelWIn = TARGET_WIDTH_IN - panelLeftIn - 0.1333;
+  const iconSizeIn = 0.5333;
+  const textLeftIn = panelLeftIn + iconSizeIn + 0.1067;
+  const textWIn = TARGET_WIDTH_IN - textLeftIn - 0.1333;
 
   // Title
-  const titleH = 0.42;
+  const titleH = 0.56;
   slide.addText('With some sweet factors rising over the horizon', {
     x: panelLeftIn, y: panelTopIn, w: panelWIn, h: titleH,
     margin: 0, fontFace: 'Arial', fontSize: FONTS.factorTitlePt, bold: true, color: '111111', fit: 'shrink', valign: 'top',
   });
 
   // Distribute 4 factors evenly in remaining space
-  const factorsTop = panelTopIn + titleH + 0.06;
+  const factorsTop = panelTopIn + titleH + 0.08;
   const factorsH = panelBottomIn - factorsTop;
   const rowH = factorsH / factorRows.length;
 
@@ -224,22 +226,22 @@ function addFactorPanel(slide, pptx) {
     // Separator line
     if (i > 0) {
       slide.addShape(pptx.ShapeType.rect, {
-        x: panelLeftIn, y: rowY, w: panelWIn, h: 0.01, fill: { color: C.panelSep },
+        x: panelLeftIn, y: rowY, w: panelWIn, h: 0.0133, fill: { color: C.panelSep },
       });
     }
 
     // Icon placeholder
-    const iconY = rowY + 0.06;
+    const iconY = rowY + 0.08;
     slide.addShape(pptx.ShapeType.rect, {
       x: panelLeftIn, y: iconY, w: iconSizeIn, h: iconSizeIn, fill: { color: 'F0F0F0' },
     });
     slide.addText(factor.icon, {
       x: panelLeftIn, y: iconY, w: iconSizeIn, h: iconSizeIn,
-      fontSize: 18, align: 'center', valign: 'middle', margin: 0,
+      fontSize: 24, align: 'center', valign: 'middle', margin: 0,
     });
 
     // Factor text — same Y as icon, height fills the row
-    const textH = rowH - 0.1;
+    const textH = rowH - 0.1333;
     const runs = [{ text: factor.headline, options: { bold: true, breakLine: Boolean(factor.body) } }];
     if (factor.body) runs.push({ text: factor.body, options: { bold: false } });
     slide.addText(runs, {
@@ -253,9 +255,9 @@ function addFooter(slide, pptx) {
   const footerYIn = pxToInY(HEADER_H + CONTENT_H);
   const footerHIn = pxToInY(FOOTER_H);
   const colWIn = TARGET_WIDTH_IN / 4;
-  const padIn = 0.12;
+  const padIn = 0.16;
   const innerWIn = colWIn - padIn * 2;
-  const headingHIn = 0.42;
+  const headingHIn = 0.56;
 
   // Footer dark background
   slide.addShape(pptx.ShapeType.rect, {
@@ -264,22 +266,22 @@ function addFooter(slide, pptx) {
 
   // Top rule
   slide.addShape(pptx.ShapeType.rect, {
-    x: 0, y: footerYIn, w: TARGET_WIDTH_IN, h: 0.02, fill: { color: '07070A', transparency: 40 },
+    x: 0, y: footerYIn, w: TARGET_WIDTH_IN, h: 0.0267, fill: { color: '07070A', transparency: 40 },
   });
 
   // Column dividers
   for (let i = 1; i < 4; i++) {
     slide.addShape(pptx.ShapeType.rect, {
-      x: colWIn * i, y: footerYIn, w: 0.01, h: footerHIn, fill: { color: C.footerSep, transparency: 62 },
+      x: colWIn * i, y: footerYIn, w: 0.0133, h: footerHIn, fill: { color: C.footerSep, transparency: 62 },
     });
   }
 
   // Separate heading + body text boxes per column
   footerColumns.forEach((col, i) => {
     const xIn = colWIn * i + padIn;
-    const headYIn = footerYIn + 0.1;
-    const bodyYIn = headYIn + headingHIn + 0.04;
-    const bodyHIn = footerHIn - 0.1 - headingHIn - 0.04 - 0.08;
+    const headYIn = footerYIn + 0.1333;
+    const bodyYIn = headYIn + headingHIn + 0.0533;
+    const bodyHIn = footerHIn - 0.1333 - headingHIn - 0.0533 - 0.1067;
 
     // Heading — larger font, natural wrap
     slide.addText(col.heading, {
@@ -290,7 +292,7 @@ function addFooter(slide, pptx) {
 
     // Body — separate box below heading
     slide.addText(col.body, {
-      x: xIn, y: bodyYIn, w: innerWIn, h: Math.max(0.2, bodyHIn),
+      x: xIn, y: bodyYIn, w: innerWIn, h: Math.max(0.2667, bodyHIn),
       margin: 0, fontFace: 'Arial', fontSize: FONTS.footerBodyPt, color: C.footerBody,
       valign: 'top', fit: 'shrink', lineSpacingMultiple: 1.14,
     });
@@ -300,7 +302,7 @@ function addFooter(slide, pptx) {
 // --- Entry point ---
 async function buildSlide(externalPptx) {
   const pptx = externalPptx || new pptxgen();
-  if (!externalPptx) pptx.layout = 'LAYOUT_16x9';
+  if (!externalPptx) pptx.layout = 'LAYOUT_WIDE';
   const slide = pptx.addSlide();
 
   addHeader(slide);

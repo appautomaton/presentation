@@ -8,14 +8,14 @@
 - `.subtitle`: <= 90 chars.
 - Quadrants: `.q-label` 1–2 words; `.q-desc` <= 45 chars.
 - Dots: 4–8 (sequoia: <= 6). `.dot-label` 1 char; `.dot-name` <= 18 chars.
-- Axis labels: fixed; 9pt.
+- Axis labels: fixed; 12pt.
 
 **Data schema:**
 ```js
 {
   sectionTag?, title,
   xAxis: { low, high }, yAxis: { low, high },
-  items: [{ label, x, y, size? }],  // x,y in 0–100 range
+  items: [{ label, x, y, size? }],  // x,y in 0–100 range; size: bubble diameter in inches (default 0.29)
   source?
 }
 ```

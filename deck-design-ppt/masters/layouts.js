@@ -24,12 +24,12 @@ function defineLayouts(pptx, theme) {
 
   const footerChrome = [
     // Footer rule
-    { rect: { x: G.marginL, y: G.footerRuleY, w: G.contentW, h: 0.007,
+    { rect: { x: G.marginL, y: G.footerRuleY, w: G.contentW, h: 0.0093,
       fill: { color: theme.border } } },
     // Logo
     { text: { text: theme.org || '{org-name}', options: {
-      x: G.marginL, y: G.footerTextY, w: 2, h: 0.18,
-      fontSize: 10, fontFace: theme.font, color: theme.accent, bold: true
+      x: G.marginL, y: G.footerTextY, w: 2.6667, h: 0.24,
+      fontSize: 13, fontFace: theme.font, color: theme.accent, bold: true
     } } },
   ];
 
@@ -38,8 +38,8 @@ function defineLayouts(pptx, theme) {
     : [];
 
   const slideNumber = {
-    x: G.slideW - G.marginR - 0.6, y: G.footerTextY, w: 0.6, h: 0.18,
-    fontSize: 9, fontFace: theme.font, color: theme.textFine, align: 'right'
+    x: G.slideW - G.marginR - 0.8, y: G.footerTextY, w: 0.8, h: 0.24,
+    fontSize: 12, fontFace: theme.font, color: theme.textFine, align: 'right'
   };
 
   // ── COVER ──
@@ -49,7 +49,7 @@ function defineLayouts(pptx, theme) {
     objects: [
       ...headerBar,
       // Cover footer rule (lower than content slides)
-      { rect: { x: G.marginL, y: 4.95, w: G.contentW, h: 0.007,
+      { rect: { x: G.marginL, y: 6.60, w: G.contentW, h: 0.0093,
         fill: { color: theme.border } } },
     ],
   });

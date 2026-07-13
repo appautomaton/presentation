@@ -297,6 +297,22 @@ check('every pattern on disk is routed in SKILL.md (router visibility)', () => {
   assert(invisible.length === 0, `not routed: ${invisible.join(', ')}`);
 });
 
+check('canvas is Widescreen and layout/grid agree (13.333 × 7.5)', () => {
+  // The pptx.layout declaration and grid.js constants are coupled by
+  // convention only; this check makes a mismatch impossible to miss.
+  const indexSrc = read('deck-design-ppt/masters/index.js');
+  assert(indexSrc.includes("pptx.layout = 'LAYOUT_WIDE'"),
+    'masters/index.js does not declare LAYOUT_WIDE');
+  const G = require(path.join(ROOT, 'deck-design-ppt', 'masters', 'grid'));
+  assert(Math.abs(G.slideW - 13.3333) < 0.001, `grid.slideW = ${G.slideW}, want 13.3333`);
+  assert(Math.abs(G.slideH - 7.5) < 0.001, `grid.slideH = ${G.slideH}, want 7.5`);
+  assert(Math.abs(G.contentW - (G.slideW - G.marginL - G.marginR)) < 0.001,
+    `grid.contentW (${G.contentW}) != slideW - margins`);
+  assert(G.footerTextY < G.slideH, 'footerTextY past slide bottom');
+  assert(G.bodyEndY < G.footerRuleY, 'body zone overlaps footer rule');
+  return 'LAYOUT_WIDE, grid consistent';
+});
+
 // ── 6. brand-system: engine and style token contract ─────────────────
 
 group('brand-system: engine');
@@ -360,6 +376,13 @@ async function builds() {
     ], out);
     const head = fs.readFileSync(out).subarray(0, 2).toString();
     assert(head === 'PK', `output is not a PPTX/zip (starts "${head}")`);
+    // Built file must carry the Widescreen canvas (12,192,000 × 6,858,000 EMU)
+    const JSZip = require(path.join(ROOT, 'deck-design-ppt', 'node_modules', 'jszip'));
+    const zip = await JSZip.loadAsync(fs.readFileSync(out));
+    const presXml = await zip.files['ppt/presentation.xml'].async('string');
+    const sldSz = presXml.match(/<p:sldSz cx="(\d+)" cy="(\d+)"/);
+    assert(sldSz && sldSz[1] === '12192000' && sldSz[2] === '6858000',
+      `sldSz is ${sldSz && sldSz.slice(1, 3)}, want 12192000×6858000`);
   });
 
   fs.rmSync(tmp, { recursive: true, force: true });

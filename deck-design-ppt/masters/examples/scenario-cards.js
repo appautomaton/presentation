@@ -15,9 +15,11 @@ const OUTPUT_PATH = process.argv[2]
 const SLIDE = {
   widthPt: 720,
   heightPt: 405,
-  widthIn: 10,
-  heightIn: 5.625
+  widthIn: 13.3333,
+  heightIn: 7.5
 };
+
+const CANVAS_SCALE = 4 / 3;   // widescreen canvas: source-pt space scales up uniformly
 
 const FONTS = {
   body: 'Carlito'
@@ -152,17 +154,19 @@ const CONTENT = {
 };
 
 function ptToIn(value) {
-  return Number((value / 72).toFixed(4));
+  return Number(((value / 72) * CANVAS_SCALE).toFixed(4));
 }
 
 function addTextBox(slide, text, options = {}) {
+  const scaled = { ...options };
+  if (scaled.fontSize) scaled.fontSize = Number((scaled.fontSize * CANVAS_SCALE).toFixed(2));
   slide.addText(text, {
     margin: 0,
     fontFace: FONTS.body,
     color: COLORS.text,
     valign: 'mid',
     breakLine: false,
-    ...options
+    ...scaled
   });
 }
 
@@ -172,14 +176,14 @@ function addRule(slide, xPt, yPt, widthPt) {
     y: ptToIn(yPt + 4.5),
     w: ptToIn(widthPt - 8),
     h: 0,
-    line: { color: COLORS.rule, pt: 1 }
+    line: { color: COLORS.rule, pt: 1.3333 }
   });
   slide.addShape(pptx.ShapeType.ellipse, {
     x: ptToIn(xPt + widthPt - 5.3),
     y: ptToIn(yPt + 1.7),
     w: ptToIn(5.3),
     h: ptToIn(5.3),
-    line: { color: COLORS.ruleDot, pt: 0.5 },
+    line: { color: COLORS.ruleDot, pt: 0.6667 },
     fill: { color: COLORS.ruleDot }
   });
 }
@@ -190,7 +194,7 @@ function addBadge(slide, letter, cxPt, cyPt) {
     y: ptToIn(cyPt - 8.1),
     w: ptToIn(16.2),
     h: ptToIn(16.2),
-    line: { color: COLORS.green, pt: 0.5 },
+    line: { color: COLORS.green, pt: 0.6667 },
     fill: { color: COLORS.green }
   });
   addTextBox(slide, letter, {
@@ -267,7 +271,7 @@ function addBulletBlock(slide, columnXPt, baseYPt, bullet) {
     y: ptToIn(baseYPt + 4),
     w: ptToIn(3.1),
     h: ptToIn(3.1),
-    line: { color: COLORS.bullet, pt: 0.4 },
+    line: { color: COLORS.bullet, pt: 0.5333 },
     fill: { color: COLORS.bullet }
   });
 
@@ -397,7 +401,7 @@ function renderScenario(slide, scenario, xPt, yPt, widthPt) {
 async function buildSlide(externalPptx) {
   if (externalPptx) pptx = externalPptx;
   if (!externalPptx) {
-    pptx.layout = 'LAYOUT_16x9';
+    pptx.layout = 'LAYOUT_WIDE';
     pptx.lang = 'en-US';
     pptx.theme = { headFontFace: FONTS.body, bodyFontFace: FONTS.body, lang: 'en-US' };
   }
@@ -406,7 +410,7 @@ async function buildSlide(externalPptx) {
   slide.background = { color: COLORS.bg };
   slide.addShape(pptx.ShapeType.rect, {
     x: 0, y: 0, w: SLIDE.widthIn, h: SLIDE.heightIn,
-    line: { color: COLORS.frame, pt: 1 }, fill: { color: COLORS.bg },
+    line: { color: COLORS.frame, pt: 1.3333 }, fill: { color: COLORS.bg },
   });
 
   addTextBox(slide, CONTENT.title, {

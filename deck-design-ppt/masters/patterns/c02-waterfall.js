@@ -51,44 +51,44 @@ module.exports = function(slide, pptx, data, theme) {
       { name: 'Base', labels, values: bases },
       { name: 'Delta', labels, values: deltas },
     ], {
-      x: G.marginL, y: frame.bodyY, w: G.contentW, h: 2.5,
+      x: G.marginL, y: frame.bodyY, w: G.contentW, h: 3.3333,
       barGrouping: 'stacked', barDir: 'col',
       showLegend: false,
       chartColors: [theme.canvas, theme.chartPrimary || theme.accent],  // base matches chart area, delta visible
-      valAxisLabelFontSize: 9, catAxisLabelFontSize: 9,
+      valAxisLabelFontSize: 12, catAxisLabelFontSize: 12,
       catAxisLineShow: false, valAxisLineShow: false,
       valGridLine: { style: 'none' },
       catGridLine: { style: 'none' },
       chartArea: { fill: { color: theme.canvas } },
-      showValue: true, dataLabelFontSize: 9, dataLabelColor: theme.text,
+      showValue: true, dataLabelFontSize: 12, dataLabelColor: theme.text,
     });
   }
 
   // Interpretation panels below chart
   const panels = data.panels || [];
   if (panels.length > 0) {
-    const panelY = frame.bodyY + 2.7;
-    const panelW = (G.contentW - (panels.length - 1) * 0.15) / panels.length;
+    const panelY = frame.bodyY + 3.6;
+    const panelW = (G.contentW - (panels.length - 1) * 0.2) / panels.length;
     panels.forEach((p, i) => {
-      const px = G.marginL + i * (panelW + 0.15);
+      const px = G.marginL + i * (panelW + 0.2);
       slide.addText(p.title, {
-        x: px, y: panelY, w: panelW, h: 0.2,
-        fontSize: 11, fontFace: theme.font, color: theme.accent, bold: true, charSpacing: 0.5,
+        x: px, y: panelY, w: panelW, h: 0.2667,
+        fontSize: 14, fontFace: theme.font, color: theme.accent, bold: true, charSpacing: 0.6667,
       });
-      let by = panelY + 0.25;
+      let by = panelY + 0.3333;
       (p.bullets || []).forEach((b) => {
-        const bh = estimateTextHeight(b, { charsPerLine: Math.floor(panelW * 11), lineH: 0.16, padding: 0.04, minH: 0.22 });
+        const bh = estimateTextHeight(b, { charsPerLine: Math.floor(panelW * 8.25), lineH: 0.2133, padding: 0.0533, minH: 0.2933 });
         slide.addText(b, {
-          x: px + 0.12, y: by, w: panelW - 0.12, h: bh,
-          fontSize: 10, fontFace: theme.font, color: theme.text,
+          x: px + 0.16, y: by, w: panelW - 0.16, h: bh,
+          fontSize: 13, fontFace: theme.font, color: theme.text,
           bullet: { code: '2022' }, valign: 'top', lineSpacingMultiple: 1.1, fit: 'shrink',
         });
-        by += bh + 0.04;
+        by += bh + 0.0533;
       });
     });
   }
 
   if (data.source) {
-    slide.addText(data.source, { x: 2.8, y: G.footerTextY, w: 5, h: 0.18, fontSize: 8, fontFace: theme.font, color: theme.textFine });
+    slide.addText(data.source, { x: 3.7333, y: G.footerTextY, w: 6.6667, h: 0.24, fontSize: 10, fontFace: theme.font, color: theme.textFine });
   }
 };

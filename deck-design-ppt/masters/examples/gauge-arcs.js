@@ -16,15 +16,16 @@ const SOURCE_WIDTH = 1300;
 const SOURCE_HEIGHT = 726;
 const TARGET_WIDTH = 960;
 const TARGET_HEIGHT = 540;
-const TARGET_WIDTH_IN = 10;
-const TARGET_HEIGHT_IN = 5.625;
+const TARGET_WIDTH_IN = 13.3333;
+const TARGET_HEIGHT_IN = 7.5;
 const SCALE_X = TARGET_WIDTH / SOURCE_WIDTH;
 const SCALE_Y = TARGET_HEIGHT / SOURCE_HEIGHT;
 const AVG_SCALE = (SCALE_X + SCALE_Y) / 2;
+const CANVAS_FONT_SCALE = 4 / 3;   // widescreen canvas: pt sizes scale with the inch canvas
 
 function sx(v) { return Number((v * SCALE_X).toFixed(2)); }
 function sy(v) { return Number((v * SCALE_Y).toFixed(2)); }
-function sFont(v) { return Number((v * AVG_SCALE).toFixed(2)); }
+function sFont(v) { return Number((v * AVG_SCALE * CANVAS_FONT_SCALE).toFixed(2)); }
 function pxToInX(v) { return Number(((v / TARGET_WIDTH) * TARGET_WIDTH_IN).toFixed(4)); }
 function pxToInY(v) { return Number(((v / TARGET_HEIGHT) * TARGET_HEIGHT_IN).toFixed(4)); }
 
@@ -60,7 +61,7 @@ const F = {
   sideTitle: sFont(30), sideSub: sFont(21.5), sideLegend: sFont(19.2),
   countryName: sFont(25), segment: sFont(18.6), segmentNarrow: sFont(16.8),
   segmentTiny: sFont(15.4), notes: sFont(16.4), na: sFont(33),
-  gaugeValuePt: Number((((31 * AVG_SCALE) * 72) / 96).toFixed(2)),
+  gaugeValuePt: Number((((31 * AVG_SCALE * CANVAS_FONT_SCALE) * 72) / 96).toFixed(2)),
 };
 
 // --- Data ---
@@ -124,8 +125,8 @@ function addGauge(slide, pptx, countryLeftSource, gaugeTopSource, gaugeData) {
   const w = pxToInX(L.gaugeWidth), h = pxToInY(L.gaugeHeight);
   const color = gaugeData.color === 'red' ? C.red : C.dark;
 
-  slide.addShape(pptx.ShapeType.ellipse, { x, y, w, h, fill: { color: C.bg, transparency: 100 }, line: { color: C.ring, width: 0.95 } });
-  slide.addShape(pptx.ShapeType.arc, { x, y, w, h, angleRange: gaugeAngleRange(gaugeData.valueText), fill: { color: C.bg, transparency: 100 }, line: { color, width: 2.15 } });
+  slide.addShape(pptx.ShapeType.ellipse, { x, y, w, h, fill: { color: C.bg, transparency: 100 }, line: { color: C.ring, width: 1.2667 } });
+  slide.addShape(pptx.ShapeType.arc, { x, y, w, h, angleRange: gaugeAngleRange(gaugeData.valueText), fill: { color: C.bg, transparency: 100 }, line: { color, width: 2.8667 } });
   slide.addText(gaugeData.valueText, { x, y: Number((y + h * 0.02).toFixed(4)), w, h, margin: 0, align: 'center', valign: 'mid', fontFace: 'Arial', fontSize: F.gaugeValuePt, bold: true, color, breakLine: false });
 }
 
@@ -150,7 +151,7 @@ function addBackground(slide, pptx) {
 
     // Title + subtitle: top-aligned
     slide.addText([
-      { text: panel.title, options: { fontSize: titlePt, bold: true, color: '222327', breakLine: true, paraSpaceAfter: 2 } },
+      { text: panel.title, options: { fontSize: titlePt, bold: true, color: '222327', breakLine: true, paraSpaceAfter: 2.6667 } },
       { text: panel.subText, options: { fontSize: subPt, bold: false, color: '242428' } },
     ], { x: panelX, y, w: panelW, h, fontFace: 'Arial', margin: 0, valign: 'top', lineSpacingMultiple: 1.08, fit: 'shrink' });
 
@@ -185,7 +186,7 @@ function addDistribution(slide, pptx, countryLeftPx, topPx, segments) {
     cursor += w;
   });
   // Outer border
-  slide.addShape(pptx.ShapeType.rect, { x: pxToInX(sx(countryLeftPx)), y: pxToInY(topPx), w: pxToInX(L.distWidth), h: pxToInY(L.distHeight), line: { color: C.border, width: 0.5 } });
+  slide.addShape(pptx.ShapeType.rect, { x: pxToInX(sx(countryLeftPx)), y: pxToInY(topPx), w: pxToInX(L.distWidth), h: pxToInY(L.distHeight), line: { color: C.border, width: 0.6667 } });
 }
 
 function addCountries(slide, pptx) {
@@ -231,7 +232,7 @@ function addFooter(slide) {
 // --- Entry point ---
 async function buildSlide(externalPptx) {
   const pptx = externalPptx || new pptxgen();
-  if (!externalPptx) pptx.layout = 'LAYOUT_16x9';
+  if (!externalPptx) pptx.layout = 'LAYOUT_WIDE';
   const slide = pptx.addSlide();
 
   addBackground(slide, pptx);

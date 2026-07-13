@@ -11,13 +11,14 @@
 const fs = require('fs');
 const path = require('path');
 const { chromium } = require('playwright-core');
+const G = require('./grid');
 
 async function html2pptx(htmlPath, pptx, options = {}) {
   const tmpDir = options.tmpDir || require('os').tmpdir();
   const screenshotPath = path.join(tmpDir, 'slide-bg.png');
 
   const browser = await chromium.launch({ channel: 'chrome', headless: true });
-  const page = await browser.newPage({ viewport: { width: 960, height: 540 } });
+  const page = await browser.newPage({ viewport: { width: 960, height: 540 }, deviceScaleFactor: 2 });
 
   const fileUrl = `file://${path.resolve(htmlPath)}`;
   await page.goto(fileUrl, { waitUntil: 'networkidle' });
@@ -27,7 +28,7 @@ async function html2pptx(htmlPath, pptx, options = {}) {
   const slide = pptx.addSlide();
   slide.addImage({
     path: screenshotPath,
-    x: 0, y: 0, w: 10, h: 5.625,
+    x: 0, y: 0, w: G.slideW, h: G.slideH,
   });
 
   return { slide };

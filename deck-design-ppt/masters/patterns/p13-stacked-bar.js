@@ -29,10 +29,10 @@ module.exports = function(slide, pptx, data, theme) {
 
   // Chart area
   const hasAnnotations = data.annotations && data.annotations.length > 0;
-  const chartW = hasAnnotations ? 6.0 : G.contentW;
-  const chartH = 2.8;
+  const chartW = hasAnnotations ? 8 : G.contentW;
+  const chartH = 3.7333;
   const chartX = G.marginL;
-  const chartStartY = Math.max(frame.bodyY + 0.04, frame.centerY(chartH + 0.6));
+  const chartStartY = Math.max(frame.bodyY + 0.0533, frame.centerY(chartH + 0.8));
   const chartBottomY = chartStartY + chartH;
 
   // Find max total for scaling
@@ -41,14 +41,14 @@ module.exports = function(slide, pptx, data, theme) {
 
   // Bar geometry
   const barCount = bars.length;
-  const barGap = 0.08;
-  const barW = Math.min(0.6, (chartW - (barCount - 1) * barGap) / barCount);
+  const barGap = 0.1067;
+  const barW = Math.min(0.8, (chartW - (barCount - 1) * barGap) / barCount);
   const totalBarsW = barCount * barW + (barCount - 1) * barGap;
   const barsStartX = chartX + (chartW - totalBarsW) / 2;
 
   // X-axis line
   slide.addShape(pptx.ShapeType.rect, {
-    x: chartX, y: chartBottomY, w: chartW, h: 0.007, fill: { color: theme.border },
+    x: chartX, y: chartBottomY, w: chartW, h: 0.0093, fill: { color: theme.border },
   });
 
   // Render bars
@@ -66,10 +66,10 @@ module.exports = function(slide, pptx, data, theme) {
       });
 
       // Value label inside segment (if tall enough)
-      if (h > 0.25) {
+      if (h > 0.3333) {
         slide.addText(String(seg.value), {
           x, y: cursor, w: barW, h,
-          fontSize: 9, fontFace: theme.font, color: 'FFFFFF',
+          fontSize: 12, fontFace: theme.font, color: 'FFFFFF',
           bold: true, align: 'center', valign: 'middle',
         });
       }
@@ -78,59 +78,59 @@ module.exports = function(slide, pptx, data, theme) {
     // Total label above bar
     const total = bar.segments.reduce((s, seg) => s + seg.value, 0);
     slide.addText(String(Math.round(total * 10) / 10), {
-      x, y: cursor - 0.22, w: barW, h: 0.2,
-      fontSize: 9, fontFace: theme.font, color: theme.text,
+      x, y: cursor - 0.2933, w: barW, h: 0.2667,
+      fontSize: 12, fontFace: theme.font, color: theme.text,
       bold: true, align: 'center',
       margin: 0, fit: 'shrink',
     });
 
     // Category label below axis
     slide.addText(bar.label, {
-      x: x - 0.1, y: chartBottomY + 0.05, w: barW + 0.2, h: 0.2,
-      fontSize: 9, fontFace: theme.font, color: theme.textSec,
+      x: x - 0.1333, y: chartBottomY + 0.0667, w: barW + 0.2667, h: 0.2667,
+      fontSize: 12, fontFace: theme.font, color: theme.textSec,
       align: 'center',
       margin: 0, fit: 'shrink',
     });
   });
 
   // Legend (below chart)
-  const legendY = chartBottomY + 0.32;
+  const legendY = chartBottomY + 0.4267;
   let legendX = chartX;
   legend.forEach(l => {
     slide.addShape(pptx.ShapeType.rect, {
-      x: legendX, y: legendY + 0.03, w: 0.12, h: 0.12, fill: { color: l.color },
+      x: legendX, y: legendY + 0.04, w: 0.16, h: 0.16, fill: { color: l.color },
     });
     slide.addText(l.name, {
-      x: legendX + 0.17, y: legendY, w: 1.2, h: 0.18,
-      fontSize: 9, fontFace: theme.font, color: theme.textSec, valign: 'middle',
+      x: legendX + 0.2267, y: legendY, w: 1.6, h: 0.24,
+      fontSize: 12, fontFace: theme.font, color: theme.textSec, valign: 'middle',
       margin: 0, fit: 'shrink',
     });
-    legendX += 1.4;
+    legendX += 1.8667;
   });
 
   // Annotations sidebar
   if (hasAnnotations) {
-    const annoX = G.marginL + 6.3;
-    const annoW = G.contentW - 6.3;
+    const annoX = G.marginL + 8.4;
+    const annoW = G.contentW - 8.4;
     data.annotations.forEach((a, i) => {
-      const y = chartStartY + i * 0.8;
+      const y = chartStartY + i * 1.0667;
       slide.addShape(pptx.ShapeType.ellipse, {
-        x: annoX, y: y + 0.02, w: 0.2, h: 0.2, fill: { color: theme.accent },
+        x: annoX, y: y + 0.0267, w: 0.2667, h: 0.2667, fill: { color: theme.accent },
       });
       slide.addText(String(i + 1), {
-        x: annoX, y: y + 0.02, w: 0.2, h: 0.2,
-        fontSize: 9, fontFace: theme.font, color: 'FFFFFF',
+        x: annoX, y: y + 0.0267, w: 0.2667, h: 0.2667,
+        fontSize: 12, fontFace: theme.font, color: 'FFFFFF',
         bold: true, align: 'center', valign: 'middle',
       });
       slide.addText(a.text, {
-        x: annoX + 0.28, y: y, w: annoW - 0.28, h: 0.7,
-        fontSize: 10, fontFace: theme.font, color: theme.text,
+        x: annoX + 0.3733, y: y, w: annoW - 0.3733, h: 0.9333,
+        fontSize: 13, fontFace: theme.font, color: theme.text,
         valign: 'top', lineSpacingMultiple: 1.15, margin: 0, fit: 'shrink',
       });
     });
   }
 
   if (data.source) {
-    slide.addText(data.source, { x: 2.8, y: G.footerTextY, w: 5, h: 0.18, fontSize: 8, fontFace: theme.font, color: theme.textFine });
+    slide.addText(data.source, { x: 3.7333, y: G.footerTextY, w: 6.6667, h: 0.24, fontSize: 10, fontFace: theme.font, color: theme.textFine });
   }
 };

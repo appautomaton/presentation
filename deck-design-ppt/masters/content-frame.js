@@ -28,8 +28,8 @@ function estimateTextHeight(text, options = {}) {
   if (!text) return 0;
 
   const charsPerLine = options.charsPerLine ?? 72;
-  const lineH = options.lineH ?? 0.16;
-  const padding = options.padding ?? 0.04;
+  const lineH = options.lineH ?? 0.2133;
+  const padding = options.padding ?? 0.0533;
   const minH = options.minH ?? lineH;
 
   return Math.max(minH, estimateLines(text, charsPerLine) * lineH + padding);
@@ -41,24 +41,24 @@ function getContentFrame(data, options = {}) {
 
   const titleH = estimateTextHeight(data.title, {
     charsPerLine: options.titleCharsPerLine ?? 74,
-    lineH: options.titleLineH ?? 0.21,
-    padding: options.titlePadding ?? 0.04,
-    minH: options.titleMinH ?? 0.3,
+    lineH: options.titleLineH ?? 0.28,
+    padding: options.titlePadding ?? 0.0533,
+    minH: options.titleMinH ?? 0.4,
   });
 
   const subtitleH = data.subtitle
     ? estimateTextHeight(data.subtitle, {
         charsPerLine: options.subtitleCharsPerLine ?? 88,
-        lineH: options.subtitleLineH ?? 0.14,
-        padding: options.subtitlePadding ?? 0.02,
-        minH: options.subtitleMinH ?? 0.16,
+        lineH: options.subtitleLineH ?? 0.1867,
+        padding: options.subtitlePadding ?? 0.0267,
+        minH: options.subtitleMinH ?? 0.2133,
       })
     : 0;
 
-  const subtitleY = titleY + titleH + (data.subtitle ? options.titleToSubtitleGap ?? 0.04 : 0);
+  const subtitleY = titleY + titleH + (data.subtitle ? options.titleToSubtitleGap ?? 0.0533 : 0);
   const headerBottom = data.subtitle ? subtitleY + subtitleH : titleY + titleH;
-  const bodyY = Math.max(options.minBodyY ?? G.bodyY, headerBottom + (options.headerToBodyGap ?? 0.1));
-  const bodyH = Math.max(0.2, bodyEndY - bodyY);
+  const bodyY = Math.max(options.minBodyY ?? G.bodyY, headerBottom + (options.headerToBodyGap ?? 0.1333));
+  const bodyH = Math.max(0.2667, bodyEndY - bodyY);
 
   return {
     titleY,
@@ -69,7 +69,7 @@ function getContentFrame(data, options = {}) {
     bodyH,
     bodyEndY,
     centerY(contentH, centerOptions = {}) {
-      const minPad = centerOptions.minPad ?? 0.04;
+      const minPad = centerOptions.minPad ?? 0.0533;
       return Math.max(bodyY + minPad, bodyY + (bodyH - contentH) / 2);
     },
   };
@@ -83,12 +83,12 @@ function drawContentHeader(slide, data, theme, options = {}) {
       x: G.marginL,
       y: options.tagY ?? G.tagY,
       w: G.contentW,
-      h: 0.15,
-      fontSize: options.tagFontSize ?? 8,
+      h: 0.2,
+      fontSize: options.tagFontSize ?? 10.6667,
       fontFace: theme.font,
       color: theme.textFine,
       bold: true,
-      charSpacing: 1,
+      charSpacing: 1.3333,
       margin: 0,
       fit: 'shrink',
     });
@@ -99,7 +99,7 @@ function drawContentHeader(slide, data, theme, options = {}) {
     y: frame.titleY,
     w: G.contentW,
     h: frame.titleH,
-    fontSize: options.titleFontSize ?? 15,
+    fontSize: options.titleFontSize ?? 20,
     fontFace: theme.fontDisplay,
     color: theme.accent,
     bold: true,
@@ -115,7 +115,7 @@ function drawContentHeader(slide, data, theme, options = {}) {
       y: frame.subtitleY,
       w: G.contentW,
       h: frame.subtitleH,
-      fontSize: options.subtitleFontSize ?? 10,
+      fontSize: options.subtitleFontSize ?? 13.3333,
       fontFace: theme.font,
       color: theme.textSec,
       margin: 0,

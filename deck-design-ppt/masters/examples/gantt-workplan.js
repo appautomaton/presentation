@@ -11,7 +11,8 @@ const OUTPUT_PATH = process.argv[2]
   ? path.resolve(process.argv[2])
   : path.join(__dirname, 'Spend-Virginia-31-Detailed-Workplan.pptx');
 
-const SLIDE = { widthPx: 960, heightPx: 540, widthIn: 10, heightIn: 5.625 };
+const SLIDE = { widthPx: 960, heightPx: 540, widthIn: 13.3333, heightIn: 7.5 };
+const CANVAS_FONT_SCALE = 4 / 3;   // widescreen canvas: pt sizes scale with the inch canvas
 const FONTS = { body: 'Carlito' };
 
 const COLORS = {
@@ -55,7 +56,7 @@ const DELIVERABLES = [
 
 function pxToInX(v) { return Number(((v / SLIDE.widthPx) * SLIDE.widthIn).toFixed(4)); }
 function pxToInY(v) { return Number(((v / SLIDE.heightPx) * SLIDE.heightIn).toFixed(4)); }
-function pxToPt(v) { return Number(((v * 72) / 96).toFixed(2)); }
+function pxToPt(v) { return Number((((v * 72) / 96) * CANVAS_FONT_SCALE).toFixed(2)); }
 
 function addTextBox(slide, text, options = {}) {
   slide.addText(text, { margin: 0, fontFace: FONTS.body, color: COLORS.text, breakLine: false, valign: 'mid', ...options });
@@ -64,7 +65,7 @@ function addTextBox(slide, text, options = {}) {
 function drawDeliverableIcon(slide, x, y) {
   slide.addShape(pptx.ShapeType.ellipse, {
     x: pxToInX(x), y: pxToInY(y), w: pxToInX(24), h: pxToInY(24),
-    line: { color: COLORS.greenDark, pt: 0.5 }, fill: { color: COLORS.greenDark },
+    line: { color: COLORS.greenDark, pt: 0.6667 }, fill: { color: COLORS.greenDark },
   });
   addTextBox(slide, '\u2606', {
     x: pxToInX(x), y: pxToInY(y + 1), w: pxToInX(24), h: pxToInY(20),
@@ -105,7 +106,7 @@ function renderContent(slide) {
     const x = C.gridLeft + dayCellWidth * i;
     slide.addShape(pptx.ShapeType.rect, {
       x: pxToInX(x), y: pxToInY(C.dayRowTop), w: pxToInX(dayCellWidth), h: pxToInY(C.dayRowHeight),
-      line: i === DAYS.length - 1 ? undefined : { color: COLORS.gridV, pt: 0.75, dash: 'dot' },
+      line: i === DAYS.length - 1 ? undefined : { color: COLORS.gridV, pt: 1, dash: 'dot' },
       fill: { color: COLORS.cellGray },
     });
     addTextBox(slide, day, {
@@ -118,7 +119,7 @@ function renderContent(slide) {
   for (let i = 1; i < DAYS.length; i++) {
     slide.addShape(pptx.ShapeType.line, {
       x: pxToInX(C.gridLeft + dayCellWidth * i), y: pxToInY(C.gridTop),
-      w: 0, h: pxToInY(C.gridHeight), line: { color: COLORS.gridV, pt: 1, dash: 'dot' },
+      w: 0, h: pxToInY(C.gridHeight), line: { color: COLORS.gridV, pt: 1.3333, dash: 'dot' },
     });
   }
 
@@ -130,7 +131,7 @@ function renderContent(slide) {
     if (i > 0) {
       slide.addShape(pptx.ShapeType.line, {
         x: pxToInX(C.gridLeft), y: pxToInY(rowTop), w: pxToInX(C.gridWidth), h: 0,
-        line: { color: COLORS.gridH, pt: 1, dash: 'dot' },
+        line: { color: COLORS.gridH, pt: 1.3333, dash: 'dot' },
       });
     }
 
@@ -138,7 +139,7 @@ function renderContent(slide) {
     slide.addShape(pptx.ShapeType.ellipse, {
       x: pxToInX(C.reqListLeft + 14), y: pxToInY(rowTop + 2),
       w: pxToInX(C.bubbleSize), h: pxToInY(C.bubbleSize),
-      line: { color: COLORS.bubble, pt: 0.5 }, fill: { color: COLORS.bubble },
+      line: { color: COLORS.bubble, pt: 0.6667 }, fill: { color: COLORS.bubble },
     });
     addTextBox(slide, row.id, {
       x: pxToInX(C.reqListLeft + 14), y: pxToInY(rowTop + 5),
@@ -182,7 +183,7 @@ function renderFooter(slide) {
   STATUS_TRIANGLES.forEach(left => {
     slide.addShape(pptx.ShapeType.triangle, {
       x: pxToInX(left - 11), y: pxToInY(F.trianglesTop), w: pxToInX(22), h: pxToInY(18),
-      line: { color: '45BE8F', pt: 0.5 }, fill: { color: '45BE8F' },
+      line: { color: '45BE8F', pt: 0.6667 }, fill: { color: '45BE8F' },
     });
   });
 
@@ -216,7 +217,7 @@ function renderFooter(slide) {
 async function buildSlide(externalPptx) {
   if (externalPptx) pptx = externalPptx;
   if (!externalPptx) {
-    pptx.layout = 'LAYOUT_16x9';
+    pptx.layout = 'LAYOUT_WIDE';
     pptx.lang = 'en-US';
     pptx.theme = { headFontFace: FONTS.body, bodyFontFace: FONTS.body, lang: 'en-US' };
   }
@@ -225,7 +226,7 @@ async function buildSlide(externalPptx) {
   slide.background = { color: COLORS.bg };
   slide.addShape(pptx.ShapeType.rect, {
     x: 0, y: 0, w: SLIDE.widthIn, h: SLIDE.heightIn,
-    line: { color: COLORS.frame, pt: 1 }, fill: { color: COLORS.bg },
+    line: { color: COLORS.frame, pt: 1.3333 }, fill: { color: COLORS.bg },
   });
 
   renderHeader(slide);

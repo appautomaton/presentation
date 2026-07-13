@@ -21,7 +21,7 @@
 ```js
 {
   sectionTag?, title, subtitle?,
-  columns: [{ label, width, align }],   // align: 'left' | 'right'
+  columns: [{ label, width, align }],   // width: relative weight, normalized to fill content width; align: 'left' | 'right'
   rows: [{ cells: [string], highlight?, total? }],
   callout?: { text },
   source?

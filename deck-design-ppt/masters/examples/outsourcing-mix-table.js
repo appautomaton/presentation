@@ -11,7 +11,8 @@ const OUTPUT_PATH = process.argv[2]
   ? path.resolve(process.argv[2])
   : path.join(__dirname, 'Louisiana-DOT-15-Implied-outsourcing-mix.pptx');
 
-const SLIDE = { widthPt: 720, heightPt: 405, widthIn: 10, heightIn: 5.625 };
+const SLIDE = { widthPt: 720, heightPt: 405, widthIn: 13.3333, heightIn: 7.5 };
+const CANVAS_SCALE = 4 / 3;   // widescreen canvas: source-pt space scales up uniformly
 const FONTS = { body: 'Source Sans 3' };
 
 const COLORS = {
@@ -61,10 +62,12 @@ const CONTENT = {
   source: 'Source: DOT annual reports; Expert calls',
 };
 
-function ptToIn(v) { return Number((v / 72).toFixed(4)); }
+function ptToIn(v) { return Number(((v / 72) * CANVAS_SCALE).toFixed(4)); }
 
 function addTextBox(slide, text, options = {}) {
-  slide.addText(text, { margin: 0, fontFace: FONTS.body, color: COLORS.text, breakLine: false, valign: 'mid', ...options });
+  const scaled = { ...options };
+  if (scaled.fontSize) scaled.fontSize = Number((scaled.fontSize * CANVAS_SCALE).toFixed(2));
+  slide.addText(text, { margin: 0, fontFace: FONTS.body, color: COLORS.text, breakLine: false, valign: 'mid', ...scaled });
 }
 
 function headerFill(fill) {
@@ -82,7 +85,7 @@ function rowFill(fill) {
 async function buildSlide(externalPptx) {
   if (externalPptx) pptx = externalPptx;
   if (!externalPptx) {
-    pptx.layout = 'LAYOUT_16x9';
+    pptx.layout = 'LAYOUT_WIDE';
     pptx.lang = 'en-US';
     pptx.theme = { headFontFace: FONTS.body, bodyFontFace: FONTS.body, lang: 'en-US' };
   }
@@ -91,7 +94,7 @@ async function buildSlide(externalPptx) {
   slide.background = { color: COLORS.bg };
   slide.addShape(pptx.ShapeType.rect, {
     x: 0, y: 0, w: SLIDE.widthIn, h: SLIDE.heightIn,
-    line: { color: COLORS.frame, pt: 0.75 }, fill: { color: COLORS.bg },
+    line: { color: COLORS.frame, pt: 1 }, fill: { color: COLORS.bg },
   });
 
   // Header bar
@@ -143,7 +146,7 @@ async function buildSlide(externalPptx) {
     });
     slide.addShape(pptx.ShapeType.line, {
       x: ptToIn(LAYOUT.marginX), y: ptToIn(y + TABLE.rowHeight), w: ptToIn(contentWidth), h: 0,
-      line: { color: ri === CONTENT.rows.length - 1 ? '999999' : COLORS.sep, pt: ri === CONTENT.rows.length - 1 ? 1.5 : 0.5 },
+      line: { color: ri === CONTENT.rows.length - 1 ? '999999' : COLORS.sep, pt: ri === CONTENT.rows.length - 1 ? 2 : 0.6667 },
     });
     addTextBox(slide, row.label, {
       x: ptToIn(LAYOUT.marginX + 5), y: ptToIn(y + 1), w: ptToIn(TABLE.labelWidth - 10), h: ptToIn(TABLE.rowHeight - 2),
@@ -180,15 +183,15 @@ async function buildSlide(externalPptx) {
     const x = dataLeft + i * colWidth;
     slide.addShape(pptx.ShapeType.line, {
       x: ptToIn(x + 10), y: ptToIn(320), w: ptToIn(colWidth - 20), h: 0,
-      line: { color: COLORS.rule, pt: 0.55 },
+      line: { color: COLORS.rule, pt: 0.7333 },
     });
     slide.addShape(pptx.ShapeType.ellipse, {
       x: ptToIn(x + colWidth / 2 - 9.75), y: ptToIn(308), w: ptToIn(19.5), h: ptToIn(19.5),
-      line: { color: COLORS.bar, pt: 0.5 }, fill: { color: COLORS.bar },
+      line: { color: COLORS.bar, pt: 0.6667 }, fill: { color: COLORS.bar },
     });
     slide.addText('\u2304', {
       x: ptToIn(x + colWidth / 2 - 5), y: ptToIn(308), w: ptToIn(10), h: ptToIn(12),
-      margin: 0, fontFace: FONTS.body, fontSize: 12, color: COLORS.white, bold: true, align: 'center',
+      margin: 0, fontFace: FONTS.body, fontSize: 16, color: COLORS.white, bold: true, align: 'center',
     });
     addTextBox(slide, takeaway.join('\n'), {
       x: ptToIn(x + 6), y: ptToIn(334), w: ptToIn(colWidth - 12), h: ptToIn(58),

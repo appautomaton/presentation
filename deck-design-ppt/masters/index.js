@@ -55,7 +55,7 @@ async function createDeck(paletteName, slides, outputPath) {
   }
 
   const pptx = new pptxgen();
-  pptx.layout = 'LAYOUT_16x9';
+  pptx.layout = 'LAYOUT_WIDE';
   pptx.author = theme.author || 'appcubic';
   pptx.subject = theme.name ? `${theme.name} Deck` : 'Presentation';
 

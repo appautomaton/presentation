@@ -18,9 +18,11 @@ const OUTPUT_PATH = process.argv[2]
 const SLIDE = {
   width: 960,
   height: 540,
-  widthIn: 10,
-  heightIn: 5.625
+  widthIn: 13.3333,
+  heightIn: 7.5
 };
+
+const CANVAS_FONT_SCALE = 4 / 3;   // widescreen canvas: pt sizes scale with the inch canvas
 
 const FONTS = {
   serif: 'Source Serif 4',
@@ -81,7 +83,7 @@ const LAYOUT = {
   centerTop: 200,
   centerWidth: 230,
   centerHeight: 214,
-  triangleStroke: 1.5,
+  triangleStroke: 2,
   triangleArrowHeadSize: 7,
   footerRight: 34,
   footerBottom: 22,
@@ -208,7 +210,7 @@ function pxToInY(value) {
 }
 
 function pxToPt(value) {
-  return Number(((value * 72) / 96).toFixed(2));
+  return Number((((value * 72) / 96) * CANVAS_FONT_SCALE).toFixed(2));
 }
 
 function pptColor(hex) {
@@ -352,7 +354,7 @@ async function rasterizeIcons(tempDir) {
   fs.writeFileSync(htmlPath, html, 'utf8');
 
   const browser = await chromium.launch({ channel: 'chrome' });
-  const page = await browser.newPage({ viewport: { width: 320, height: 120 }, deviceScaleFactor: 2 });
+  const page = await browser.newPage({ viewport: { width: 320, height: 120 }, deviceScaleFactor: 3 });
 
   try {
     await page.goto(pathToFileURL(htmlPath).href);
@@ -658,7 +660,7 @@ async function buildSlide(externalPptx) {
     const iconPaths = await rasterizeIcons(tempDir);
 
     const pptx = externalPptx || new pptxgen();
-    if (!externalPptx) pptx.layout = 'LAYOUT_16x9';
+    if (!externalPptx) pptx.layout = 'LAYOUT_WIDE';
     const slide = pptx.addSlide();
     slide.addImage({ path: bgPath, x: 0, y: 0, w: SLIDE.widthIn, h: SLIDE.heightIn });
 

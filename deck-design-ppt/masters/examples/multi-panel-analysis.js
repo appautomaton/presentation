@@ -11,7 +11,8 @@ const OUTPUT_PATH = process.argv[2]
   ? path.resolve(process.argv[2])
   : path.join(__dirname, 'Louisiana-DOT-01.pptx');
 
-const SLIDE = { widthPt: 720, heightPt: 405, widthIn: 10, heightIn: 5.625 };
+const SLIDE = { widthPt: 720, heightPt: 405, widthIn: 13.3333, heightIn: 7.5 };
+const CANVAS_SCALE = 4 / 3;   // widescreen canvas: source-pt space scales up uniformly
 const FONTS = { body: 'Inter' };
 
 const COLORS = {
@@ -86,20 +87,22 @@ const CONTENT = {
   footer: '1. Excluded entry and mid-level engineering roles Source: Analysis provided by DOTD Engineering',
 };
 
-function ptToIn(v) { return Number((v / 72).toFixed(4)); }
+function ptToIn(v) { return Number(((v / 72) * CANVAS_SCALE).toFixed(4)); }
 
 function addTextBox(slide, text, options = {}) {
-  slide.addText(text, { margin: 0, fontFace: FONTS.body, color: COLORS.text, breakLine: false, valign: 'mid', ...options });
+  const scaled = { ...options };
+  if (scaled.fontSize) scaled.fontSize = Number((scaled.fontSize * CANVAS_SCALE).toFixed(2));
+  slide.addText(text, { margin: 0, fontFace: FONTS.body, color: COLORS.text, breakLine: false, valign: 'mid', ...scaled });
 }
 
 function drawRule(slide, xPt, yPt, widthPt) {
   slide.addShape(pptx.ShapeType.line, {
     x: ptToIn(xPt), y: ptToIn(yPt), w: ptToIn(widthPt - 4), h: 0,
-    line: { color: COLORS.rule, pt: 1 },
+    line: { color: COLORS.rule, pt: 1.3333 },
   });
   slide.addShape(pptx.ShapeType.ellipse, {
     x: ptToIn(xPt + widthPt - 4), y: ptToIn(yPt - 2), w: ptToIn(4), h: ptToIn(4),
-    line: { color: COLORS.rule, pt: 0.5 }, fill: { color: COLORS.rule },
+    line: { color: COLORS.rule, pt: 0.6667 }, fill: { color: COLORS.rule },
   });
 }
 
@@ -125,7 +128,7 @@ function renderPanel1(slide, p1X, panelTop) {
     const h = barH * seg.share;
     slide.addShape(pptx.ShapeType.rect, {
       x: ptToIn(barX), y: ptToIn(segTop), w: ptToIn(barW), h: ptToIn(h),
-      line: seg.dashed ? { color: '888888', pt: 1, dash: 'dash' } : { color: seg.color, pt: 0 },
+      line: seg.dashed ? { color: '888888', pt: 1.3333, dash: 'dash' } : { color: seg.color, pt: 0 },
       fill: { color: seg.color },
     });
     addTextBox(slide, seg.value, {
@@ -141,7 +144,7 @@ function renderPanel1(slide, p1X, panelTop) {
   });
   slide.addShape(pptx.ShapeType.line, {
     x: ptToIn(barX - 15), y: ptToIn(barY + barH + 3), w: ptToIn(80), h: 0,
-    line: { color: '888888', pt: 1 },
+    line: { color: '888888', pt: 1.3333 },
   });
   addTextBox(slide, CONTENT.panel1.axisLabel.join('\n'), {
     x: ptToIn(barX - 12), y: ptToIn(barY + barH + 5), w: ptToIn(80), h: ptToIn(24),
@@ -173,7 +176,7 @@ function renderPanel2(slide, p2X, panelTop) {
     const dashedH = p2BarH * bar.dashedHeightShare;
     slide.addShape(pptx.ShapeType.rect, {
       x: ptToIn(bar.x - 24), y: ptToIn(dashedY), w: ptToIn(126), h: ptToIn(dashedH),
-      line: { color: bar.dashedColor, pt: 1, dash: 'dash' }, fill: { color: COLORS.bg, transparency: 100 },
+      line: { color: bar.dashedColor, pt: 1.3333, dash: 'dash' }, fill: { color: COLORS.bg, transparency: 100 },
     });
     // Rotated label — w = bracket height (line width after 270° rotation)
     const labelCenterX = bar.x - 12;
@@ -205,7 +208,7 @@ function renderPanel2(slide, p2X, panelTop) {
     });
     slide.addShape(pptx.ShapeType.line, {
       x: ptToIn(bar.x - 20), y: ptToIn(p2BarTop + p2BarH + 1), w: ptToIn(100), h: 0,
-      line: { color: '888888', pt: 1 },
+      line: { color: '888888', pt: 1.3333 },
     });
     addTextBox(slide, bar.config.axisLabel, {
       x: ptToIn(bar.x - 8), y: ptToIn(p2BarTop + p2BarH + 6), w: ptToIn(78), h: ptToIn(12),
@@ -225,7 +228,7 @@ function renderPanel3(slide, p3X, panelTop) {
   CONTENT.panel3.bullets.forEach((bullet) => {
     slide.addShape(pptx.ShapeType.ellipse, {
       x: ptToIn(p3X + 2), y: ptToIn(bulletY + 4), w: ptToIn(4), h: ptToIn(4),
-      line: { color: COLORS.green, pt: 0.4 }, fill: { color: COLORS.green },
+      line: { color: COLORS.green, pt: 0.5333 }, fill: { color: COLORS.green },
     });
     addTextBox(slide, bullet.join('\n'), {
       x: ptToIn(p3X + 16), y: ptToIn(bulletY), w: ptToIn(110), h: ptToIn(46),
@@ -238,15 +241,15 @@ function renderPanel3(slide, p3X, panelTop) {
 function renderDividers(slide, divider1X, divider2X, panelTop) {
   slide.addShape(pptx.ShapeType.line, {
     x: ptToIn(divider1X), y: ptToIn(panelTop + 65), w: 0, h: ptToIn(228),
-    line: { color: COLORS.lightRule, pt: 1 },
+    line: { color: COLORS.lightRule, pt: 1.3333 },
   });
   slide.addShape(pptx.ShapeType.line, {
     x: ptToIn(divider2X), y: ptToIn(panelTop + 15), w: 0, h: ptToIn(264),
-    line: { color: COLORS.lightRule, pt: 1 },
+    line: { color: COLORS.lightRule, pt: 1.3333 },
   });
   slide.addShape(pptx.ShapeType.ellipse, {
     x: ptToIn(divider2X - 9), y: ptToIn(panelTop + 136), w: ptToIn(18), h: ptToIn(18),
-    line: { color: COLORS.green, pt: 0.5 }, fill: { color: COLORS.green },
+    line: { color: COLORS.green, pt: 0.6667 }, fill: { color: COLORS.green },
   });
   addTextBox(slide, '\u203A', {
     x: ptToIn(divider2X - 9), y: ptToIn(panelTop + 135), w: ptToIn(18), h: ptToIn(16),
@@ -257,7 +260,7 @@ function renderDividers(slide, divider1X, divider2X, panelTop) {
 async function buildSlide(externalPptx) {
   if (externalPptx) pptx = externalPptx;
   if (!externalPptx) {
-    pptx.layout = 'LAYOUT_16x9';
+    pptx.layout = 'LAYOUT_WIDE';
     pptx.lang = 'en-US';
     pptx.theme = { headFontFace: FONTS.body, bodyFontFace: FONTS.body, lang: 'en-US' };
   }
@@ -266,7 +269,7 @@ async function buildSlide(externalPptx) {
   slide.background = { color: COLORS.bg };
   slide.addShape(pptx.ShapeType.rect, {
     x: 0, y: 0, w: SLIDE.widthIn, h: SLIDE.heightIn,
-    line: { color: COLORS.frame, pt: 1 }, fill: { color: COLORS.bg },
+    line: { color: COLORS.frame, pt: 1.3333 }, fill: { color: COLORS.bg },
   });
 
   // Title

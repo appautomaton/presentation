@@ -19,14 +19,14 @@ module.exports = function(slide, pptx, data, theme) {
   if (!bars.length) return;
 
   const maxVal = data.maxValue || Math.max(...bars.map(b => b.value));
-  const labelW = 2.8;  // width for label text
-  const barFullW = 4.5; // max bar width at 100%
-  const barX = G.marginL + labelW + 0.15;
-  const valueGap = 0.12; // gap between bar end and value label
+  const labelW = 3.7333;  // width for label text
+  const barFullW = 6; // max bar width at 100%
+  const barX = G.marginL + labelW + 0.2;
+  const valueGap = 0.16; // gap between bar end and value label
 
-  const rowH = 0.42;
+  const rowH = 0.56;
   const totalH = bars.length * rowH;
-  const startY = Math.max(frame.bodyY + 0.04, frame.centerY(totalH));
+  const startY = Math.max(frame.bodyY + 0.0533, frame.centerY(totalH));
 
   bars.forEach((bar, i) => {
     const y = startY + i * rowH;
@@ -45,35 +45,35 @@ module.exports = function(slide, pptx, data, theme) {
     // Highlight indicator
     if (bar.highlight) {
       slide.addShape(pptx.ShapeType.rect, {
-        x: G.marginL, y, w: 0.04, h: rowH, fill: { color: theme.accent },
+        x: G.marginL, y, w: 0.0533, h: rowH, fill: { color: theme.accent },
       });
     }
 
     // Label
     slide.addText(bar.label, {
       x: G.marginL + G.cellPad, y, w: labelW - G.cellPad, h: rowH,
-      fontSize: 10, fontFace: theme.font, color: textColor,
+      fontSize: 13, fontFace: theme.font, color: textColor,
       bold: bar.highlight, valign: 'middle',
       margin: 0, fit: 'shrink',
     });
 
     // Bar
     slide.addShape(pptx.ShapeType.rect, {
-      x: barX, y: y + 0.1, w: Math.max(barW, 0.02), h: rowH - 0.2,
-      fill: { color }, rectRadius: 0.02,
+      x: barX, y: y + 0.1333, w: Math.max(barW, 0.0267), h: rowH - 0.2667,
+      fill: { color }, rectRadius: 0.0267,
     });
 
     // Value label
     const unit = bar.unit || '';
     slide.addText(`${bar.value}${unit}`, {
-      x: barX + barW + valueGap, y, w: 1.2, h: rowH,
-      fontSize: 10, fontFace: theme.font, color: textColor,
+      x: barX + barW + valueGap, y, w: 1.6, h: rowH,
+      fontSize: 13, fontFace: theme.font, color: textColor,
       bold: bar.highlight, valign: 'middle',
       margin: 0, fit: 'shrink',
     });
   });
 
   if (data.source) {
-    slide.addText(data.source, { x: 2.8, y: G.footerTextY, w: 5, h: 0.18, fontSize: 8, fontFace: theme.font, color: theme.textFine });
+    slide.addText(data.source, { x: 3.7333, y: G.footerTextY, w: 6.6667, h: 0.24, fontSize: 10, fontFace: theme.font, color: theme.textFine });
   }
 };
