@@ -14,6 +14,7 @@
 - Data rows: 6–8 + 1 summary (sequoia: <= 6 to preserve legibility).
 - Callout headline (`.callout-headline`): <= 100 chars. Bold insight.
 - Callout detail (`.callout-detail`): <= 170 chars. Supporting evidence.
+- Source line (`source`): <= 110 chars, single line (footer lane, shrink-to-fit).
 
 **Layout:** Flex-based columns (`t-label` / `t-data` / `t-delta`). Add or remove data columns freely: widths rebalance automatically.
 

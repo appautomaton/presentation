@@ -9,7 +9,7 @@
  * }
  */
 const G = require('../grid');
-const { drawContentHeader, estimateTextHeight } = require('../content-frame');
+const { drawContentHeader, drawSource, estimateTextHeight } = require('../content-frame');
 
 module.exports = function(slide, pptx, data, theme) {
   const frame = drawContentHeader(slide, data, theme);
@@ -122,7 +122,5 @@ module.exports = function(slide, pptx, data, theme) {
     slide.addText(persp.nextStep, { x: perspX + G.cellPad, y: py + 0.24, w: perspW - 0.4, h: nextTextH, fontSize: 13, fontFace: theme.font, color: theme.textSec, valign: 'top', margin: 0, fit: 'shrink', lineSpacingMultiple: 1.08 });
   }
 
-  if (data.source) {
-    slide.addText(data.source, { x: 3.7333, y: G.footerTextY, w: 6.6667, h: 0.24, fontSize: 10, fontFace: theme.font, color: theme.textFine });
-  }
+  drawSource(slide, data.source, theme);
 };

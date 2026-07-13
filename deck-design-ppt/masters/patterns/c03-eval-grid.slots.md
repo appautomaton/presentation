@@ -10,6 +10,7 @@
     - Recommended labels: `Strong`, `Mixed`, `Weak`, `High`, `Low`.
     - Max 7 characters per score cell.
   - Sidebar bullets: 3–5; <= 80 chars.
+- Source line (`source`): <= 110 chars, single line (footer lane, shrink-to-fit).
 
 **Data schema:**
 ```js

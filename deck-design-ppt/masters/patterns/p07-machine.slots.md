@@ -8,6 +8,7 @@
 - `.subtitle`: <= 90 chars.
 - Steps: 4–6. `.step-title` <= 55 chars; `.step-desc` <= 80 chars.
 - Callout: <= 200 chars.
+- Source line (`source`): <= 110 chars, single line (footer lane, shrink-to-fit).
 
 **Data schema:**
 ```js

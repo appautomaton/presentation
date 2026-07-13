@@ -14,6 +14,7 @@
   - Choose a y-axis max (`Ymax`) matching the top tick.
   - `height_pt = round((value / Ymax) * 150)`.
   - Values up to ~80% of Ymax fit without clipping.
+- Source line (`source`): <= 110 chars, single line (footer lane, shrink-to-fit).
 
 **Data schema:**
 ```js

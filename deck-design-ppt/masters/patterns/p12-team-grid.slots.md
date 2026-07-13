@@ -11,6 +11,7 @@
   - `.t-name`: <= 20 chars.
   - `.t-role`: <= 24 chars.
   - `.t-bio`: <= 90 chars (2 lines max).
+- Source line (`source`): <= 110 chars, single line (footer lane, shrink-to-fit).
 
 **Data schema:**
 ```js

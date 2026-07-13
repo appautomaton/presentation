@@ -33,6 +33,7 @@
   - Bullets: 4–6 per side; each <= 55 chars.
   - Outcome band: 2 outcomes; metric <= 16 chars; subtext <= 28 chars.
   - Verdict line: <= 40 chars.
+- Source line (`source`): <= 110 chars, single line (footer lane, shrink-to-fit).
 
 **Data schema:**
 ```js

@@ -10,6 +10,7 @@
 - Callouts: up to 3 (founder: 1–2). Each `.callout-secondary-text` <= 140 chars.
 - Key takeaway: `.callout-text` <= 180 chars.
 - **Note:** chart is a native PowerPoint chart via `addChart()`. Use thumbnail QA for visual review.
+- Source line (`source`): <= 110 chars, single line (footer lane, shrink-to-fit).
 
 **Data schema:**
 ```js

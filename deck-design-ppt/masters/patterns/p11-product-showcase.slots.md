@@ -8,6 +8,7 @@
 - `.subtitle`: <= 120 chars.
 - Product frame: screenshot image (replace URL). Consulting = clean flat frame; Founder = browser mockup with dots; Sequoia = dark frame with dimmed image.
 - Features: 2–3 cards. `.feat-title` <= 24 chars; `.feat-desc` <= 100 chars.
+- Source line (`source`): <= 110 chars, single line (footer lane, shrink-to-fit).
 
 **Data schema:**
 ```js

@@ -11,6 +11,7 @@
 - **Computed (from data):** bar heights/tops and connector `top`.
   - Use a consistent scale (e.g., `2pt per $1`).
   - Totals and deltas must visually match the same scale.
+- Source line (`source`): <= 110 chars, single line (footer lane, shrink-to-fit).
 
 **Data schema:**
 ```js

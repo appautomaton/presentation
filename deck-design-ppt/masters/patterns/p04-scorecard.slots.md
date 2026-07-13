@@ -15,6 +15,7 @@
 - Status dots: `.status-green` / `.status-amber` / `.status-red`.
 
 **Layout:** Flex-wrap grid, 3 cards per row. Cards use `flex: 1 1 calc(33.33% - 6pt)`, add or remove cards freely, rows rebalance automatically.
+- Source line (`source`): <= 110 chars, single line (footer lane, shrink-to-fit).
 
 **Data schema:**
 ```js

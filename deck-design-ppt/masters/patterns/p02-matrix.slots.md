@@ -9,6 +9,7 @@
 - Quadrants: `.q-label` 1–2 words; `.q-desc` <= 45 chars.
 - Dots: 4–8 (sequoia: <= 6). `.dot-label` 1 char; `.dot-name` <= 18 chars.
 - Axis labels: fixed; 12pt.
+- Source line (`source`): <= 110 chars, single line (footer lane, shrink-to-fit).
 
 **Data schema:**
 ```js

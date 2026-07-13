@@ -45,6 +45,9 @@ const GRID = {
  * @returns {number} - Y position to start content
  */
 GRID.centerY = function(contentH) {
+  if (contentH > this.bodyH + 0.01) {
+    console.warn(`[deck-design-ppt] content ${contentH.toFixed(2)}" exceeds body zone ${this.bodyH.toFixed(2)}" and will overflow toward the footer. Trim to the slot budget.`);
+  }
   return this.bodyY + (this.bodyH - contentH) / 2;
 };
 

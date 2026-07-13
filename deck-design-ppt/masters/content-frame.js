@@ -69,10 +69,28 @@ function getContentFrame(data, options = {}) {
     bodyH,
     bodyEndY,
     centerY(contentH, centerOptions = {}) {
+      if (contentH > bodyH + 0.01) {
+        const title = typeof data.title === 'string' ? ` (slide: "${data.title.slice(0, 48)}")` : '';
+        console.warn(`[deck-design-ppt] content ${contentH.toFixed(2)}" exceeds body zone ${bodyH.toFixed(2)}" and will overflow toward the footer${title}. Trim to the slot budget.`);
+      }
       const minPad = centerOptions.minPad ?? 0.0533;
       return Math.max(bodyY + minPad, bodyY + (bodyH - contentH) / 2);
     },
   };
+}
+
+/**
+ * Source / footnote line in the footer lane. Single visual line: the box is
+ * fixed-height with shrink-to-fit, so an over-budget source gets smaller
+ * instead of wrapping off the bottom of the slide. Budget: <= 110 chars.
+ */
+function drawSource(slide, text, theme) {
+  if (!text) return;
+  slide.addText(text, {
+    x: 3.7333, y: G.footerTextY, w: 7.8, h: 0.24,
+    fontSize: 10, fontFace: theme.font, color: theme.textFine,
+    margin: 0, fit: 'shrink', valign: 'top',
+  });
 }
 
 function drawContentHeader(slide, data, theme, options = {}) {
@@ -129,6 +147,7 @@ function drawContentHeader(slide, data, theme, options = {}) {
 
 module.exports = {
   drawContentHeader,
+  drawSource,
   estimateLines,
   estimateTextHeight,
   getContentFrame,

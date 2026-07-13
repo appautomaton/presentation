@@ -11,6 +11,7 @@
   - Choose `max_value` and a `max_fill_pt` (template uses ~150pt at the high end).
   - `fill_pt = round((value / max_value) * max_fill_pt)`.
   - Note: the reference template uses visually adjusted (non-linear) widths for readability. Linear scaling is acceptable; adjust individual bars if the proportions look off at small values.
+- Source line (`source`): <= 110 chars, single line (footer lane, shrink-to-fit).
 
 **Data schema:**
 ```js

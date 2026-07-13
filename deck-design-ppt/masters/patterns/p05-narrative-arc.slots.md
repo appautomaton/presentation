@@ -9,6 +9,7 @@
 - Bar labels: numeric <= 6 chars.
 - Callout: `.callout-text` <= 200 chars.
 - **Computed geometry:** bar heights scale proportionally to values. The pattern JS handles this automatically.
+- Source line (`source`): <= 110 chars, single line (footer lane, shrink-to-fit).
 
 **Data schema:**
 ```js
