@@ -52,5 +52,6 @@ for file, family, axes, tabular in CUTS:
         if "STAT" in font:
             del font["STAT"]
         out = here / file / f"{post}.ttf"
+        out.parent.mkdir(exist_ok=True)
         font.save(out)
         print(f"{out.relative_to(here)}  {out.stat().st_size // 1024} KB  {version}")
