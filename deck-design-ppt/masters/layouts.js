@@ -9,6 +9,7 @@
  *   CONTENT — workhorse content slide (section tag + title + body zone)
  *   DIVIDER — section break (dark background)
  *   CLOSER  — recommendation / closing slide
+ *   EXHIBIT — dense exhibit page with a side panel and a real title placeholder
  */
 
 const G = require('./grid');
@@ -17,8 +18,9 @@ const G = require('./grid');
  * Define all slide masters on the given presentation instance.
  * @param {object} pptx - pptxgenjs presentation instance
  * @param {object} theme - theme object from theme.js
+ * @param {boolean} exhibit - whether a slide needs the EXHIBIT layout
  */
-function defineLayouts(pptx, theme) {
+function defineLayouts(pptx, theme, exhibit = false) {
 
   // ── Shared chrome builders ──
 
@@ -64,6 +66,23 @@ function defineLayouts(pptx, theme) {
       ...footerChrome,
     ],
     slideNumber,
+  });
+
+  // ── EXHIBIT ──
+  const px = v => v / 96, X = theme.exhibit;
+  const hairline = (x, y, w) => ({ line: { x: px(x), y: px(y), w: px(w), h: 0, line: { color: X.ink, width: 0.75 } } });
+  if (exhibit) pptx.defineSlideMaster({
+    title: 'EXHIBIT',
+    background: { color: X.page },
+    objects: [
+      { rect: { x: px(884), y: 0, w: px(396), h: G.slideH, fill: { color: X.panel } } },
+      hairline(40, 134, 816), hairline(908, 134, 344), hairline(40, 682, 816), hairline(908, 682, 344),
+      { placeholder: { options: { name: 'title', type: 'title', x: px(40), y: px(26), w: px(816), h: px(78),
+        fontFace: X.titleFont, fontSize: 24, color: X.titleColor, align: 'left', valign: 'top', margin: 0 }, text: '' } },
+      ...(theme.org ? [{ text: { text: theme.org, options: { x: px(908), y: px(690), w: px(300), h: px(16),
+        fontSize: 8.3, fontFace: X.font, color: X.ink, align: 'right', margin: 0 } } }] : []),
+    ],
+    slideNumber: { x: px(1212), y: px(690), w: px(40), h: px(16), fontSize: 8.3, fontFace: X.font, color: X.ink, align: 'right', margin: 0 },
   });
 
   // ── DIVIDER ──

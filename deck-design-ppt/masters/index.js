@@ -23,6 +23,7 @@ const LAYOUT_MAP = {
   'p01-cover':     'COVER',
   'p08-closer':    'CLOSER',
   'c05-divider':   'DIVIDER',
+  'c07-exhibit-breakout': 'EXHIBIT',
   // Everything else uses CONTENT
 };
 
@@ -62,7 +63,7 @@ async function createDeck(paletteName, slides, outputPath) {
   pptx.subject = theme.name ? `${theme.name} Deck` : 'Presentation';
 
   // Define masters
-  defineLayouts(pptx, theme);
+  defineLayouts(pptx, theme, slides.some(s => LAYOUT_MAP[s.pattern] === 'EXHIBIT'));
 
   // Build slides
   for (const slideDef of slides) {
@@ -74,7 +75,7 @@ async function createDeck(paletteName, slides, outputPath) {
 
   const bytes = await pptx.write({ outputType: 'nodebuffer' });
   if (!outputPath.toLowerCase().endsWith('.pptx')) outputPath += '.pptx';
-  await fs.writeFile(outputPath, await normalizeExport(bytes));
+  await fs.writeFile(outputPath, await normalizeExport(bytes, theme.embed));
   console.log(`Wrote: ${outputPath} (${slides.length} slides, ${paletteName})`);
   return outputPath;
 }

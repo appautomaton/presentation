@@ -3,3 +3,13 @@ node_modules/
 /tmp/
 *.log
 *.jpg
+
+# Source decks and built files stay local
+*.pptx
+*.pdf
+
+# Our second typeface, kept local until a palette uses it
+deck-design-ppt/libs/renocrypt/
+
+# Research notes: sources and search methods are never published
+*.private.md

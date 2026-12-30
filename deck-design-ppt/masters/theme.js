@@ -28,10 +28,20 @@ const THEMES = {
     positive:  '3A8F5C',
     caution:   'D4A843',
     negative:  'B66A5C',
-    font:      'Arial',
-    fontDisplay: 'Arial',
+    font:      'Delineate',
+    fontDisplay: 'Delineate',
+    embed: [
+      { family: 'Delineate', regular: 'delineate/Delineate-Regular.ttf', bold: 'delineate/Delineate-Bold.ttf' },
+      { family: 'Delineate Tabular', regular: 'delineate/DelineateTabular-Regular.ttf', bold: 'delineate/DelineateTabular-Bold.ttf' },
+      { family: 'Delineate Serif', regular: 'delineate/DelineateSerif-Regular.ttf', bold: 'delineate/DelineateSerif-Bold.ttf' },
+    ],
     headerBar: true,
     author:    'appcubic',
+    exhibit: {
+      font: 'Delineate', tableFont: 'Delineate Tabular', titleFont: 'Delineate Serif', titleColor: '000000', ink: '051C2C', fine: '333333', rule: '9AA3A8',
+      page: 'FFFFFF', panel: 'E6E6E6', zone: 'E8F4FC', focus: '2251FF',
+      context: ['7F8B93', 'C5CCD1'], tints: ['2251FF', '8FA6FF', 'C9D3FF'],
+    },
   },
   'consulting-bcg': {
     name: 'BCG',
@@ -115,6 +125,19 @@ const THEMES = {
   },
 };
 
+// Exhibit tokens for a palette that does not set its own, such as a brand identity.
+function exhibitFrom(theme) {
+  const page = theme.canvas, channel = (hex, i) => parseInt(hex.slice(i, i + 2), 16);
+  const mix = (hex, share) => [0, 2, 4].map(i =>
+    Math.round(channel(hex, i) * share + channel(page, i) * (1 - share)).toString(16).padStart(2, '0')).join('').toUpperCase();
+  const focus = theme.chartPrimary || theme.accent;
+  return {
+    font: theme.font, tableFont: theme.font, titleFont: theme.fontDisplay, titleColor: theme.text, ink: theme.text, fine: theme.textSec, rule: theme.border,
+    page, panel: theme.mist, zone: mix(focus, 0.08), focus,
+    context: ['7F8B93', 'C5CCD1'], tints: [focus, mix(focus, 0.5), mix(focus, 0.25)],
+  };
+}
+
 /**
  * Load a theme by palette name.
  * @param {string} paletteName - e.g., 'consulting-mckinsey', 'founder', 'sequoia'
@@ -126,7 +149,7 @@ function loadTheme(paletteName) {
     const available = Object.keys(THEMES).join(', ');
     throw new Error(`Unknown palette "${paletteName}". Available: ${available}`);
   }
-  return { ...theme };
+  return { ...theme, exhibit: theme.exhibit || exhibitFrom(theme) };
 }
 
 module.exports = { loadTheme, THEMES };

@@ -14,16 +14,10 @@ deck-design-ppt/
 │   ├── grid.js                        ← spatial constants (margins, body zone, footer)
 │   ├── theme.js                       ← palette → theme object (colors, fonts, flags)
 │   ├── layouts.js                     ← slide masters parameterized by theme
-│   ├── patterns/                      ← 21 pattern functions + slot budgets
-│   │   ├── p01-cover.js … p15-bubble-matrix.js
-│   │   ├── c01-multi-evidence.js … c06-workplan.js
-│   │   └── *.slots.md                 ← character budgets per pattern
-│   └── examples/                      ← advanced visual reference scripts
-│       ├── dumbbell-chart.js          ← before→after paired dots
-│       ├── gauge-arcs.js              ← circular gauge indicators
-│       ├── process-flow-diagram.js    ← node relationship diagram
-│       ├── multi-zone-composite.js    ← icon cropping, coordinate scaling
-│       └── scenario-cards.js          ← multi-column scenario comparison
+│   └── patterns/                      ← 22 pattern functions + slot budgets
+│       ├── p01-cover.js … p15-bubble-matrix.js
+│       ├── c01-multi-evidence.js … c07-exhibit-breakout.js
+│       └── *.slots.md                 ← character budgets per pattern
 ├── palettes/                          ← pre-built color + typography systems
 │   ├── consulting-mckinsey.md
 │   ├── consulting-bcg.md
@@ -65,9 +59,24 @@ Change `'consulting-mckinsey'` to `'consulting-bcg'`, `'consulting-bain'`, `'fou
 
 ## Key Concepts
 
-- **Pattern**: a named communication move (p01–p15) or consulting composition (c01–c06)
+- **Pattern**: a named communication move (p01–p15) or consulting composition (c01–c07)
 - **Palette**: color + typography system that controls the visual identity
 - **Theme**: runtime object derived from palette, passed to masters and pattern functions
-- **Grid**: shared spatial constants, all 21 patterns use the same margins and body zone
+- **Grid**: shared spatial constants, all 22 patterns use the same margins and body zone
 - **Slot budget**: character limits per text element in a pattern (loaded just-in-time)
 - **Density level**: L1 Narrative → L2 Structured → L3 Dense (governs composition rules)
+
+## Pitfalls when you extend the builder
+
+Each of these produced a deck that looked fine at first.
+
+- **Round for display only.** Totals built from rounded parts drift by 0.1 and contradict the table beside them. Pass full precision and let the number format round.
+- **Test with real data, at the edges of the slot budget.** Made-up data has short names and five periods. Seven periods and a long series name are what break a layout.
+- **Table cell margins are inches, text box margins are points.** A cell margin of `3` makes the table wider than the slide.
+- **Combo charts take their options as the second argument**, `addChart([...types], options)`. With a third argument the position is ignored and the charts pile up in the corner.
+- **Text with several styles needs the normalizer.** PptxGenJS repeats paragraph properties before every run, which strict readers reject. Always export through `createDeck()`.
+- **Embedding a font takes a flag as well as the file.** Without `embedTrueTypeFonts="1"` in `presentation.xml`, PowerPoint 16.115 on a Mac named our font in the ribbon and drew another one. LibreOffice asks a person before it loads an embedded font, so a background render shows a substitute unless the font is installed.
+- **Totals must be formulas.** A typed total stays put when someone edits the chart data. The exporter turns a last column named `Total` into a `SUM`.
+- **Try every theme.** A page with a fixed white background was unreadable in the one dark palette.
+- **Never commit a page rebuilt from a client deck,** even as a coding example. Use invented data.
+- **A check that has never failed proves nothing.** Break the code once and see the check catch it.

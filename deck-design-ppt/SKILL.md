@@ -81,15 +81,15 @@ createDeck(brand.palette.name, slides, 'deck.pptx');
 
 Two caveats:
 
-- **Fonts**: PPTX embeds no fonts. The theme font renders only if installed on the viewer's machine. For unusual identity fonts, fall back to the stack's system font rather than risking substitution.
+- **Fonts**: the builder embeds the fonts a theme lists under `embed` (static TrueType files in `libs/`), so they travel with the deck. A font that is only named, not listed there, needs to be installed on the viewer's machine. PowerPoint cannot read web fonts or variable fonts, so cut static files first, for example with fontTools. Delineate, the McKinsey palette's font, is vendored this way. Check a font's licence before you commit its files.
 - **Style direction**: `brand.style` shapes composition, not just chrome. `institutional` / `data-forward` lean on C-series density, `modern` / `bento` on card-heavy P-series, `dark` on full-bleed `sequoia`-like treatment, `editorial` on typography-led patterns over charts.
 
-### Pattern library (21 communication patterns)
+### Pattern library (22 communication patterns)
 
 | Tier | Namespace | What it answers | Use when |
 |---|---|---|---|
 | Tier 1 | **P-series** (`p01` … `p15`) | "What communication move is this slide making?" | All decks |
-| Tier 2 | **C-series** (`c01` … `c06`) | "What dense consulting composition does this slide require?" | MBB-style engagement deliverables |
+| Tier 2 | **C-series** (`c01` … `c07`) | "What dense consulting composition does this slide require?" | MBB-style engagement deliverables |
 
 All patterns work across all 5 styles. The palette controls the visual identity, not the pattern.
 
@@ -143,7 +143,7 @@ createDeck('consulting-mckinsey', [
 
 ### Phase 3: QA
 
-10. Check the exported file. If the **pptx** skill is available, use its `ooxml/scripts/validate.py` and `ooxml/scripts/render.py` on the new deck. Otherwise open the file in a presentation app and inspect every slide. A thumbnail grid helps judge the sequence. It can hide a missing minus sign or a clipped source line.
+10. Check the exported file. LibreOffice asks before it loads embedded fonts, so a background render shows a substitute typeface. Judge type and line breaks in PowerPoint, or render on a computer that has the fonts from `libs/` installed. If the **pptx** skill is available, use its `ooxml/scripts/validate.py` and `ooxml/scripts/render.py` on the new deck. Otherwise open the file in a presentation app and inspect every slide. A thumbnail grid helps judge the sequence. It can hide a missing minus sign or a clipped source line.
 
 11. Compare the chart labels, legend, direction of change and closing totals with the input. Inspect the title, small text and footer at reading size. Fix the build script and check the exported slides again.
 
@@ -171,9 +171,8 @@ The build kit lives in `masters/`:
 | `masters/grid.js` | Spatial constants (margins, body zone, footer Y). One grid, all patterns use it. |
 | `masters/theme.js` | Palette name → theme object (colors, fonts, flags) |
 | `masters/layouts.js` | Defines slide masters (COVER, CONTENT, DIVIDER, CLOSER) parameterized by theme |
-| `masters/patterns/*.js` | 21 pattern functions. Each fills content into the body zone. |
+| `masters/patterns/*.js` | 22 pattern functions. Each fills content into the body zone. |
 | `masters/patterns/*.slots.md` | Character budgets per pattern (loaded just-in-time) |
-| `masters/examples/*.js` | 8 advanced visual reference scripts (dumbbell, gauge, process flow, composite, scenario, multi-panel, data table, gantt) |
 
 **Slide masters** are parameterized by the theme: one set of master definitions works for all 5 styles. The theme controls:
 - Header bar (yes/no + color)
@@ -217,6 +216,8 @@ Load the corresponding firm reference:
 | BCG | [references/bcg.md](references/bcg.md) |
 | Bain | [references/bain.md](references/bain.md) |
 
+Before writing titles, also read [references/firm-voice.md](references/firm-voice.md): the three firms word the same finding differently.
+
 When density level requires [references/craft.md](references/craft.md) (L2+), the firm file layers on top.
 
 ## Density Profiles
@@ -243,6 +244,7 @@ When density level requires [references/craft.md](references/craft.md) (L2+), th
 | Agenda / table of contents | **p10-agenda** | Section list with active highlight |
 | Product / platform demo | **p11-product-showcase** | Product area + feature cards |
 | Team / founders / engagement team | **p12-team-grid** | 4 cards with name + role + bio |
+| Trend + what explains it + so-what (densest page) | **c07-exhibit-breakout** | Two linked native charts, region table, decision panel |
 | Dense evidence: exhibit + sidebar | **c01-multi-evidence** | Chart + metrics row + drivers sidebar |
 | Start/end with intermediate deltas | **c02-waterfall** | Stacked bar bridge + interpretation panels |
 | Color-coded evaluation grid | **c03-eval-grid** | Criteria × options with RAG fills |
@@ -253,20 +255,9 @@ When density level requires [references/craft.md](references/craft.md) (L2+), th
 | Bubble matrix (size = magnitude) | **p15-bubble-matrix** | Area-proportional circles on rows × columns grid |
 | Gantt / workplan timeline | **c06-workplan** | Calendar grid, row spans, milestone markers |
 
-### Advanced visuals (build custom, see `masters/examples/`)
+### Visuals without a pattern
 
-No pre-built pattern. Study the script, adapt the technique.
-
-| Visual type | Script | Technique |
-|---|---|---|
-| Dumbbell chart (before→after) | `dumbbell-chart.js` | Axis scaling, arrow shapes, SVG gradient bg |
-| Gauge / arc indicators | `gauge-arcs.js` | Arc math, stacked distribution bars, bar-anchored text |
-| Process flow diagram | `process-flow-diagram.js` | Node graphs, icon rasterization, SVG gradients |
-| Multi-zone composite | `multi-zone-composite.js` | Zone layout, data-driven bars, rich text footer columns |
-| Scenario comparison cards | `scenario-cards.js` | Nested columns, multi-level bullets |
-| Multi-panel segmented bars | `multi-panel-analysis.js` | Stacked bars, dashed brackets, rotated labels |
-| Data table with takeaways | `outsourcing-mix-table.js` | Row fills, chip highlights, chevron connectors |
-| Gantt workplan | `gantt-workplan.js` | Calendar grid, requirement bubbles, status markers |
+Dumbbell charts, gauges, process diagrams and scenario cards have no pattern. Build them from native shapes on the grid, driven by one data array, so a changed number moves the shape. Use a native chart whenever PowerPoint has that chart type: shapes cannot be edited as data.
 
 ## Composition Rules
 
@@ -285,11 +276,11 @@ No pre-built pattern. Study the script, adapt the technique.
 
 ## Slot Budgets (Progressive Loading)
 
-Slot budgets are stored per-pattern at `masters/patterns/<pattern>.slots.md`. **Load just-in-time** when building each slide. Do not read all 21 upfront.
+Slot budgets are stored per-pattern at `masters/patterns/<pattern>.slots.md`. **Load just-in-time** when building each slide. Do not read all 22 upfront.
 
 ## What NOT To Do
 
 - Do not create HTML slide files. Use the `createDeck()` API directly.
-- Do not use Playwright or browser rendering for slide content. All slide content must be native PPTX objects (text, shapes, charts) so the output is editable. Exception: rasterizing assets with no PPTX-native equivalent (e.g., SVG gradients, icon fonts). See `masters/examples/` for techniques.
+- Do not use Playwright or browser rendering for slide content. All slide content must be native PPTX objects (text, shapes, charts) so the output is editable. Exception: rasterizing assets with no PPTX-native equivalent (e.g., SVG gradients, icon fonts).
 - Do not scatter colors. Define a consistent palette once and reference it throughout.
 - Do not position headers or footers in pattern functions. The slide master handles chrome.

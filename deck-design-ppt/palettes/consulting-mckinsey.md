@@ -32,7 +32,7 @@ Navy bars by default. Gray (`#999999`) for secondary/comparator series. Data spe
 
 ## Typography
 
-Arial for everything: display and body. No second font. This rigidity is intentional; institutional consistency IS the brand signal.
+Delineate for everything, in its sans cut. Exhibit pages set their title in Delineate Serif, and their tables in Delineate Tabular so digits line up. The builder embeds the fonts it uses, so the deck keeps its typeface on another computer. They are ours, under the MIT licence in `libs/delineate/`. Delineate has no ≥ ≤ ≈ or †: PowerPoint borrows those from another font, so write "at least" or "about" in titles.
 
 ## Mode Variations
 

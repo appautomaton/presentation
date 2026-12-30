@@ -54,7 +54,7 @@ Every analytic slide follows the same four-zone structure. The header system (sp
 
 - **Section tag** (line 1): Section name, optionally with a hierarchical number (`2a`, `2b`). Font: ~10–12pt, muted gray or accent color. Purpose: orientation, tells the reader where they are in the story.
 - **Status tag** (top-right, optional): "Preliminary, proprietary, pre-decisional" or "Non-exhaustive". Font: ~8–9pt italic.
-- **Action title** (line 2): Full-sentence conclusion. Font: Arial Bold, ~16–20pt. This IS the argument. If the title is a topic label ("Overview"), the slide fails.
+- **Action title** (line 2): Full-sentence conclusion. Bold, ~16–20pt. This IS the argument. If the title is a topic label ("Overview"), the slide fails.
 - **Subtitle** (line 3, optional): Sets the exhibit context, what is measured, over what period, in what unit. Font: ~10–12pt, muted. Example: "Net income bridge, FY2006–FY2009, $ billions"
 
 ### Body zone
@@ -79,7 +79,7 @@ SOURCE: [Organization]; [Dataset/Report]              McKinsey & Company | [page
 - Source format: caps "SOURCE:" followed by organization and dataset. Always present on analytic exhibits.
 - Firm mark: `McKinsey & Company | [page#]`, ampersand (not "and"), pipe separator.
 - Layout: source far-left, firm mark far-right.
-- Font: Arial, ~8pt, gray.
+- Font: ~8pt, gray.
 
 ---
 

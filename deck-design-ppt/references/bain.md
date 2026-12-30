@@ -56,11 +56,11 @@ The theme sets `font: 'Source Sans 3'` with `fontFallback: 'Arial'`. Variable TT
 ### Header zone (red rule)
 
 ```
-[Action title: bold, black, full sentence conclusion, 18–20pt]
+[Topic: in bold, then the finding in regular weight, black, 18–20pt]
 ──────────────────────────────────────────────────────────── (red rule, ~2–3pt, full content width)
 ```
 
-- **Action title**: Full-sentence conclusion in bold black, 18–20pt. States the "so what", not a topic label. Sentence case. Max 2 lines.
+- **Action title**: Topic in bold, a colon, then the finding in regular weight. Black, 18–20pt. A page without a natural topic word takes a full sentence. Either way it states the "so what", never the topic alone. Sentence case. Max 2 lines.
 - **Red rule**: Bain red (`#CC0000`), ~2–3pt thick, spans the full content width (margin to margin). Sits immediately below the action title with ~8–10pt gap above, ~12–16pt below.
 - **No section tag above the title** (contrast with McKinsey's two-tier header). Section identity is carried by agenda interstitials, not by per-slide tags.
 
@@ -124,7 +124,7 @@ Bain action titles are assertion-based: like McKinsey, they state a conclusion. 
 
 ### Grammar rules
 
-- Always a complete sentence with a verb.
+- State a finding, not a bare topic. In working decks, most titles open with the topic in bold and a colon, then a clipped finding in regular weight. Articles and verbs may drop out. See [firm-voice.md](firm-voice.md).
 - Numbers and comparators appear whenever data supports them.
 - Shorter than McKinsey: typically 10–20 words. Bain trusts the exhibit to carry detail.
 - No terminal period on single-line titles.

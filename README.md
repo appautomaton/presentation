@@ -38,7 +38,7 @@ Run the full chain, or point a deck skill at any storyboard and identity you alr
 | [consultant](consultant/) | a business question, your data | storyboard (markdown) | Hypothesis-driven decomposition. McKinsey, BCG, or Bain methodology. Forcing-function quality gates. |
 | [brand-system](brand-system/) | brand context, or a blank slate | `brand-brief.md`, `identity.js`, preview PDF | Research-first palettes. Typography pairing. Style vocabulary that downstream skills interpret. |
 | [deck-design-pdf](deck-design-pdf/) | brief or storyboard, plus identity | pixel-perfect PDF | Ghost-deck argument gates. 46 self-contained exhibit patterns. Fill-first layout. |
-| [deck-design-ppt](deck-design-ppt/) | brief or storyboard, plus identity | native editable PPTX | 21 slide patterns on one grid contract. Slot budgets as the overflow defense. |
+| [deck-design-ppt](deck-design-ppt/) | brief or storyboard, plus identity | native editable PPTX | 22 slide patterns on one grid contract. Slot budgets as the overflow defense. |
 
 ## Install
 
@@ -84,10 +84,10 @@ presentation/
 ├── consultant/             analysis and storyboarding, no build engine
 ├── brand-system/           identity engine, renders preview PDFs
 ├── deck-design-pdf/        HTML-to-PDF engine, 46 exhibit examples, 7 palettes
-├── deck-design-ppt/        PPTX engine, 21 patterns, slot budgets
+├── deck-design-ppt/        PPTX engine, 22 patterns, slot budgets
 ├── docs/                   GitHub Pages landing
 ├── generate-previews.js    exhibit preview QA bench
-└── verify.js               behavior journal, 26 executable checks
+└── verify.js               behavior journal, executable checks
 ```
 
 ## For agents and maintainers

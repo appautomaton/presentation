@@ -27,7 +27,7 @@ const QUICK = process.argv.includes('--quick');
 const EXPECTED = {
   pdfExamples: 46,
   pdfPalettes: 7,
-  pptPatterns: 21,
+  pptPatterns: 22,
   identityStyles: ['institutional', 'modern', 'dark', 'bento', 'editorial', 'data-forward'],
   pptThemes: ['consulting-mckinsey', 'consulting-bcg', 'consulting-bain', 'founder', 'sequoia'],
   pptThemeKeys: ['accent', 'canvas', 'text', 'textSec', 'textFine', 'font', 'fontDisplay'],
@@ -342,6 +342,85 @@ check('the waterfall reconciles totals and respects a zero delta', () => {
 
 check('brand previews and PDF decks use the same browser and cleanup policy', () => {
   assert(read('brand-system/engine/render.js') === read('deck-design-pdf/engine/render.js'), 'renderers differ');
+});
+
+check('c07 stops when the breakout does not explain the focus series', () => {
+  const { loadTheme } = require('./deck-design-ppt/masters/theme');
+  const c07 = require('./deck-design-ppt/masters/patterns/c07-exhibit-breakout');
+  const slide = { addText() {}, addShape() {}, addChart() {}, addTable() {} };
+  const page = part => ({
+    title: 'Losses doubled', trend: { heading: 'Losses', unit: '$M', periods: ['A', 'B'], series: [
+      { name: 'New', values: [1, 2.04], focus: true }, { name: 'Old', values: [1, 1] }] },
+    breakout: { heading: 'New losses', unit: '$M', columns: ['X', 'Y'], series: [{ name: 'Setup', values: part }] },
+    panel: { points: [{ heading: 'Point', text: 'Text '.repeat(60) }, { heading: 'Point', text: 'Text '.repeat(60) }] },
+  });
+  const run = part => c07(slide, { charts: {} }, page(part), loadTheme('founder'));
+  run([1, 1]);          // within rounding
+  let stopped = false;
+  try { run([1, 2]); } catch { stopped = true; }
+  assert(stopped, 'accepted a breakout of 3 for a series that ends at 2.04');
+  for (const [label, periods, want] of [['uneven years', ['2015', '2025'], 'Growth a year'], ['quarters', ['Q1', 'Q4'], 'Growth per period']]) {
+    const said = [], data = page([1, 1]);
+    data.trend.periods = periods;
+    c07({ ...slide, addText: t => said.push(t) }, { charts: {} }, data, loadTheme('founder'));
+    assert(said.some(t => String(t).startsWith(want)), `${label} are not labelled "${want}"`);
+    if (label === 'uneven years') assert(said.includes('7%'), 'growth ignores the years between the periods');
+  }
+});
+
+check('grid charts put every value inside their axes', () => {
+  for (const id of ['heatmap', 'cohort-retention']) {
+    const html = require(`./deck-design-pdf/examples/${id}`).renderExhibit({ tokens: { width: 540, height: 540 } });
+    const [x, y] = [...html.matchAll(/data: (\["[^\]]*\])/g)].map(m => JSON.parse(m[1]).length);
+    const cells = [...html.matchAll(/"value":\[(\d+),(\d+),/g)].map(m => [+m[1], +m[2]]);
+    assert(cells.length, `${id}: no cells found`);
+    assert(cells.every(([c, r]) => c < x && r < y), `${id}: a value falls outside the axes`);
+    assert(new Set(cells.map(c => c[0])).size === x, `${id}: a column has no values`);
+  }
+});
+
+check('embedded fonts travel inside the deck unchanged', () => {
+  const script = `
+    const { createDeck } = require('./deck-design-ppt/masters');
+    const { THEMES, loadTheme } = require('./deck-design-ppt/masters/theme');
+    const JSZip = require('./deck-design-ppt/node_modules/jszip');
+    const fs = require('fs'), out = process.argv[1];
+    const base = loadTheme('founder');
+    THEMES.verify = { ...base, embed: [{ family: 'Arimo', regular: 'arimo/Arimo-wght.ttf' }, { family: 'Unused', regular: 'missing.ttf' }],
+      exhibit: { ...base.exhibit, font: 'Arimo', titleFont: 'Arimo' } };
+    const point = { heading: 'Point', text: 'Text '.repeat(60) };
+    createDeck('verify', [{ pattern: 'c07-exhibit-breakout', data: { title: 'Losses doubled',
+      trend: { heading: 'Losses', unit: '$M', periods: ['A', 'B'], series: [{ name: 'New', values: [1, 2], focus: true }, { name: 'Old', values: [1, 1] }] },
+      breakout: { heading: 'New', unit: '$M', columns: ['X', 'Y'], series: [{ name: 'Setup', values: [1, 1] }] },
+      panel: { points: [point, point] } } }], out)
+      .then(async () => {
+        const zip = await JSZip.loadAsync(fs.readFileSync(out));
+        const ttf = fs.readFileSync('deck-design-ppt/libs/arimo/Arimo-wght.ttf');
+        const font = await zip.file('ppt/fonts/font1.fntdata').async('nodebuffer');
+        const deck = await zip.file('ppt/presentation.xml').async('string');
+        const slide = await zip.file('ppt/slides/slide1.xml').async('string');
+        if (!font.subarray(-ttf.length).equals(ttf) || font.readUInt32LE(0) !== font.length) throw new Error('font data changed');
+        if (!deck.includes('embedTrueTypeFonts="1"')) throw new Error('the deck does not say that it carries fonts');
+        const book = await JSZip.loadAsync(await zip.file(/embeddings\\/.*xlsx$/)[0].async('nodebuffer'));
+        if (!(await book.file('xl/worksheets/sheet1.xml').async('string')).includes('<f>SUM(B2:C2)</f>')) throw new Error('chart totals are typed in');
+        const { eot } = require('./deck-design-ppt/masters/embed-fonts');
+        for (const [fsType, allowed] of [[0, true], [8, true], [2, false], [4, false], [0x200, false], [0x208, false]]) {
+          const copy = Buffer.from(ttf);
+          for (let i = 0; i < copy.readUInt16BE(4); i++) {
+            const at = 12 + i * 16;
+            if (copy.toString('latin1', at, at + 4) === 'OS/2') copy.writeUInt16BE(fsType, copy.readUInt32BE(at + 8) + 8);
+          }
+          let ok = true;
+          try { eot(copy); } catch { ok = false; }
+          if (ok !== allowed) throw new Error('wrong decision for font permission ' + fsType);
+        }
+        if (!deck.includes('<p:font typeface="Arimo"/>') || deck.includes('Unused')) throw new Error('the wrong fonts are listed');
+        if (slide.split('</a:p>').some(p => p.split('<a:pPr').length > 2)) throw new Error('paragraph properties repeat');
+      }).catch(e => { console.error(e); process.exit(1); });`;
+  const out = path.join(os.tmpdir(), `verify-fonts-${process.pid}.pptx`);
+  try {
+    require('child_process').execFileSync(process.execPath, ['-e', script, out], { cwd: ROOT, stdio: 'pipe' });
+  } finally { fs.rmSync(out, { force: true }); }
 });
 
 // ── 6. brand-system: engine and style token contract ─────────────────
