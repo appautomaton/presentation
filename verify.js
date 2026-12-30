@@ -359,6 +359,12 @@ check('c07 stops when the breakout does not explain the focus series', () => {
   let stopped = false;
   try { run([1, 2]); } catch { stopped = true; }
   assert(stopped, 'accepted a breakout of 3 for a series that ends at 2.04');
+  const small = page([0.02, 0.02]);
+  small.trend.series.forEach(s => { s.values = [0.02, 0.04]; });
+  require('node:assert/strict').throws(() => c07(slide, { charts: {} }, small, loadTheme('founder')), /print as zero/);
+  const faint = page([1, 1]);      // too thin for a label, but the name beside the chart prints its total
+  faint.breakout.series.push({ name: 'Refunds', values: [0.01, 0.01] });
+  require('node:assert/strict').throws(() => c07(slide, { charts: {} }, faint, loadTheme('founder')), /Refunds, in total.*print as zero/);
   const tiny = page([0, 0]);
   tiny.trend.series[0].values = [0.1, 0.1];
   require('node:assert/strict').throws(() => c07(slide, { charts: {} }, tiny, loadTheme('founder')), /zero/);
@@ -547,6 +553,7 @@ async function builds() {
       ['p14-horizontal-bar', { title: 'x', bars: [{ label: 'A', value: 900 }, { label: 'B', value: 0.00001 }] }],
       ['p13-stacked-bar', { title: 'x', bars: [{ label: 'A', segments: segments(0.5, 0.5) }, { label: 'B', segments: segments(0.00001, 0) }] }],
       ['p15-bubble-matrix', { title: 'x', columns: [{ key: 'a', label: 'A' }], rows: [{ key: 'r', label: 'R' }], values: { r: { a: -1 } } }],
+      ['p15-bubble-matrix', { title: 'x', columns: [{ key: 'a', label: 'A' }, { key: 'b', label: 'B' }], rows: [{ key: 'r', label: 'R' }], values: { r: { a: 40, b: 0.00001 } } }],
       ['c03-eval-grid', { ...grid, sidebar: { bullets: Array(5).fill('续约率下降的主要原因是上线太慢，而不是价格。'.repeat(5)) } }],
       ['p09-data-table', { ...table, rows: [{ cells: ['North'] }] }]]) {
       let stopped = false;

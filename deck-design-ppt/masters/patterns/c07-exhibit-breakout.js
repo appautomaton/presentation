@@ -20,7 +20,7 @@
  * points at notes[0], and ^2 at notes[1].
  */
 const { estimateLines } = require('../content-frame');
-const { stackedColumns, readable } = require('../native');
+const { stackedColumns, readable, assertShown } = require('../native');
 
 const u = px => px / 96;               // the page is drawn on 1280 x 720
 const MINUS = '\u2212';
@@ -93,6 +93,8 @@ function check(data) {
   if (Math.abs(sum(parts) - whole) > tolerance) {
     throw new Error(`The breakout adds up to ${sum(parts)}, but "${focus[0].name}" ends at ${whole}.`);
   }
+  // The chart checks its own numbers. The names beside it print one more total per series.
+  assertShown(breakout.series.map(s => [`${s.name}, in total`, sum(s.values)]), decimals);
   if (estimateLines(data.title, 58) > 2) warn(`title runs past two lines: "${data.title.slice(0, 48)}"`);
   return [focus[0], ...trend.series.filter(s => s !== focus[0])];
 }

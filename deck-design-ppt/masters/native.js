@@ -31,7 +31,7 @@ function decimalsOf(values, wanted) {
 // A real value must never be printed as zero. shown: [[name, value]] for every number the page prints.
 function assertShown(shown, decimals) {
   const lost = shown.find(([, v]) => v && !Number(v.toFixed(decimals)));
-  if (lost) throw new Error(`"${lost[0]}" is ${lost[1]} and would print as zero with ${decimals} decimals. Use a smaller unit, more decimals, or leave it out.`);
+  if (lost) throw new Error(`"${lost[0]}" is ${lost[1]} and would print as zero with decimals set to ${decimals}. Use a smaller unit, more decimals, or leave it out.`);
 }
 
 // One hue from strong to faint, then the comparison color of a brand identity.
@@ -42,13 +42,16 @@ function seriesColors(theme) {
 
 /**
  * Stacked columns with totals. The totals are a hidden line series; the exporter writes its
- * workbook cells as formulas. Returns the geometry, so a caller can place labels beside a segment.
+ * workbook cells as formulas. A segment too thin for its number shows none. Returns the geometry,
+ * so a caller can place labels beside a segment.
  */
 function stackedColumns(slide, pptx, { x, w, top, baseline, labels, series, colors, gap, decimals, alt, look }) {
   const totals = labels.map((_, i) => sum(series.map(s => s.values[i])));
   const max = Math.max(...totals) * 1.02, plot = baseline - top, format = numberFormat(decimals);
   const { headroom = 22 / 96, foot = 26 / 96 } = look, h = headroom + plot + foot;
   const thin = Number((look.thin * max / plot).toPrecision(3));
+  assertShown([...labels.map((l, i) => [`${l}, total`, totals[i]]),
+    ...labels.flatMap((l, i) => series.map(s => [`${l}, ${s.name}`, s.values[i]])).filter(([, v]) => v >= thin)], decimals);
   slide.addChart([
     { type: pptx.charts.BAR,
       data: series.map(s => ({ name: s.name, labels, values: s.values })),

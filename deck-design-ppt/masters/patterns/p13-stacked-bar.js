@@ -13,7 +13,7 @@
  */
 const G = require('../grid');
 const { drawContentHeader, drawSource } = require('../content-frame');
-const { stackedColumns, sidebar, seriesColors, decimalsOf, assertShown } = require('../native');
+const { stackedColumns, sidebar, seriesColors, decimalsOf } = require('../native');
 
 // One series per segment name, in the order the names first appear. A bar without a segment gets zero.
 function toSeries(bars) {
@@ -35,11 +35,7 @@ module.exports = function(slide, pptx, data, theme) {
   if (series.length > 5) throw new Error(`p13 takes up to 5 different segment names, and got ${series.length}. Group the smallest as "Other".`);
   if (!series.some(s => s.values.some(v => v > 0))) throw new Error('p13 has nothing to draw: every value is zero.');
 
-  // Totals are always printed, and so is a segment tall enough for its number.
   const decimals = decimalsOf(series.flatMap(s => s.values), data.decimals);
-  const totals = bars.map((_, i) => series.reduce((sum, s) => sum + s.values[i], 0)), tall = Math.max(...totals) * 0.04;
-  assertShown([...bars.map((b, i) => [`${b.label}, total`, totals[i]]),
-    ...bars.flatMap((b, i) => series.map(s => [`${b.label}, ${s.name}`, s.values[i]])).filter(([, v]) => v > tall)], decimals);
 
   const frame = drawContentHeader(slide, data, theme);
   const palette = seriesColors(theme);

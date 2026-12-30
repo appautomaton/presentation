@@ -11,15 +11,15 @@ Four agent skills for Claude Code, Codex and any agent that reads `SKILL.md`. Th
 | ![Stacked columns of solar output by region, 2019 to 2025, with totals and three takeaways](docs/samples/stacked.svg) | ![Ranked bars of the wind and solar share in ten countries, with the Netherlands and Germany highlighted](docs/samples/ranked.svg) |
 | ![Table of the eight largest electricity producers, with Brazil highlighted](docs/samples/table.svg) | ![Line chart of solar output indexed to 2019 for China, India, the United States and the EU](docs/samples/pdf.svg) |
 
-The first four pages are PowerPoint files, and the last one is a PDF. The data is real: [Our World in Data](https://github.com/owid/energy-data), December 2026. Each picture is the exported slide, not a mock-up.
+These previews show four slides exported from PowerPoint decks and one from a PDF, not mock-ups. The data is real: [Our World in Data](https://github.com/owid/energy-data), downloaded in December 2026.
 
 ## What you get
 
 - **Charts you can edit.** Right-click a chart in PowerPoint and change the data. Stacked totals follow. Bars, tables and rating grids are native objects; bubble matrices, 2×2s and workplans are drawn from shapes.
-- **Numbers that hold.** The builder calculates totals and growth. It stops when a breakout does not add up or a real value would print as zero.
+- **Numbers that hold.** The builder calculates totals and growth. It stops when a breakout does not add up. The exhibit, stacked, ranked and bubble pages also stop before they print a chart value as zero.
 - **Titles that carry the argument.** Each title states a finding. Read in order, the titles alone should make the case.
 - **Three house styles.** McKinsey, BCG and Bain differ in how they word a title and arrange a page. [firm-voice.md](deck-design-ppt/references/firm-voice.md) shows one finding written three ways.
-- **Typefaces that travel.** McKinsey-style decks embed [Delineate](https://github.com/appautomaton/delineate), our own typeface, so they look the same on another computer.
+- **Typefaces that travel.** McKinsey-style decks carry [Delineate](https://github.com/appautomaton/delineate), our own typeface, inside the file. PowerPoint shows it without an install.
 
 ## Install
 
@@ -53,7 +53,7 @@ To check a finished PPTX, the agent uses the `pptx` skill from [document-SKILLs]
 | Skill | Give it | It returns |
 |---|---|---|
 | [consultant](consultant/) | A business question and your data | A storyboard: the argument, and what each slide has to prove |
-| [brand-system](brand-system/) | Brand material, or nothing yet | A palette, typefaces and a preview, saved as `identity.js` |
+| [brand-system](brand-system/) | Brand material, or nothing yet | `brand-brief.md`, `identity.js` with the palette and typefaces, and a preview PDF |
 | [deck-design-ppt](deck-design-ppt/) | A brief or storyboard, with or without an identity | An editable PPTX, from 22 slide patterns |
 | [deck-design-pdf](deck-design-pdf/) | A brief or storyboard, with or without an identity | A PDF designed in HTML, with 46 chart examples to start from |
 
