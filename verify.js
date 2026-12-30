@@ -577,6 +577,28 @@ async function builds() {
     }
   });
 
+  await checkAsync('bars start at zero and keep one color per series', async () => {
+    const theme = require('./deck-design-ppt/masters/theme').loadTheme('founder');
+    const build = (name, data) => {
+      const charts = [];
+      require(`./deck-design-ppt/masters/patterns/${name}`)({ addText() {}, addShape() {}, addChart: (type, series, options) => charts.push(options) },
+        { charts: { BAR: 'bar', LINE: 'line' }, ShapeType: {} }, { title: 'x', ...data }, theme);
+      return charts[0];
+    };
+    const chart = (type, values) => ({ type, series: [{ name: 'Rate', labels: ['A', 'B', 'C'], values }] });
+    for (const [name, wrap] of [['p03-evidence', c => ({ chart: c })], ['c01-multi-evidence', c => ({ chart: c, sidebar: { drivers: ['A'] } })],
+      ['c04-facts-perspectives', c => ({ facts: { bullets: ['A'], chart: c }, perspectives: { bullets: ['B'] } })]]) {
+      assert(build(name, wrap(chart('bar', [91, 93, 95]))).valAxisMinVal === 0, `${name} lets PowerPoint cut the axis under a bar`);
+      assert(build(name, wrap(chart('bar', [-91, -93, -95]))).valAxisMaxVal === 0, `${name} cuts the axis above negative bars`);
+      assert(build(name, wrap(chart('line', [91, 93, 95]))).valAxisMinVal === undefined, `${name} forces a line to start at zero`);
+    }
+    assert(build('p03-evidence', { chart: chart('bar', [91, 93, 95]) }).chartColors.length === 1, 'p03 paints every other bar in a second color');
+    assert(build('c02-waterfall', { bars: [{ label: 'FY26', value: 91 }, { label: 'New', delta: 4 }, { label: 'FY27', value: 95 }] }).valAxisMinVal === 0, 'the bridge can lose the bottom of its totals');
+    let stopped = false;
+    try { build('p03-evidence', { chart: { ...chart('bar', [91, 93, 95]), yMin: 90 } }); } catch { stopped = true; }
+    assert(stopped, 'p03 accepts a bar axis that starts at 90');
+  });
+
   await checkAsync('native charts keep signed movement, valid axes and independent themes', async () => {
     const { createDeck } = require('./deck-design-ppt/masters');
     const JSZip = require('./deck-design-ppt/node_modules/jszip');

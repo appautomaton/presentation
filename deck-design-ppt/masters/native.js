@@ -34,6 +34,12 @@ function assertShown(shown, decimals) {
   if (lost) throw new Error(`"${lost[0]}" is ${lost[1]} and would print as zero with decimals set to ${decimals}. Use a smaller unit, more decimals, or leave it out.`);
 }
 
+// The length of a bar is its value, so the axis has to include zero. PowerPoint cuts it when the values are close.
+function zeroBase(type, series) {
+  const values = series.flatMap(s => s.values);
+  return type !== 'bar' ? {} : values.every(v => v >= 0) ? { valAxisMinVal: 0 } : values.every(v => v <= 0) ? { valAxisMaxVal: 0 } : {};
+}
+
 // One hue from strong to faint, then the comparison color of a brand identity.
 function seriesColors(theme) {
   const main = theme.chartPrimary || theme.accent, other = theme.chartSecondary;
@@ -147,4 +153,4 @@ function sidebar(slide, { x, y, w, title, points, theme }) {
   });
 }
 
-module.exports = { stackedColumns, rankedBars, table, sidebar, seriesColors, decimalsOf, assertShown, readable };
+module.exports = { stackedColumns, rankedBars, table, sidebar, seriesColors, decimalsOf, assertShown, readable, zeroBase };

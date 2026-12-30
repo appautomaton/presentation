@@ -10,10 +10,7 @@
     - `.metric-value`: <= 12 chars.
     - `.metric-label`: <= 60 chars (2 lines max).
   - Sidebar bullets: 3–5 per box; each <= 80 chars.
-- **Computed (from data):** bar heights.
-  - Choose a y-axis max (`Ymax`) matching the top tick.
-  - `height_pt = round((value / Ymax) * 150)`.
-  - Values up to ~80% of Ymax fit without clipping.
+- **Chart:** native, drawn from `chart`. Bars start at zero.
 - Source line (`source`): <= 110 chars, single line (footer lane, shrink-to-fit).
 
 **Data schema:**

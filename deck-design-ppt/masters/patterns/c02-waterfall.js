@@ -10,6 +10,7 @@
  */
 const G = require('../grid');
 const { drawContentHeader, drawSource, estimateTextHeight } = require('../content-frame');
+const { zeroBase } = require('../native');
 
 // PowerPoint stacks positive and negative values on opposite sides of zero.
 // A step across zero needs one visible segment on each side of the axis.
@@ -71,7 +72,7 @@ module.exports = function(slide, pptx, data, theme) {
   slide.addChart(pptx.charts.BAR, series, {
     x: G.marginL, y: frame.bodyY, w: G.contentW, h: chartH,
     barGrouping: 'stacked', barDir: 'col', barOverlapPct: 100,
-    showLegend: false, showValue: false, chartColors: colors,
+    showLegend: false, showValue: false, chartColors: colors, ...zeroBase('bar', series),
     valAxisLabelFontSize: 12, catAxisLabelFontSize: 12,
     valAxisLabelColor: theme.textSec, catAxisLabelColor: theme.text,
     catAxisLabelPos: 'low', catAxisLabelFontFace: theme.font,
