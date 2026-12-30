@@ -154,6 +154,8 @@ function openFrame(slide, pptx, data, theme) {
 /** A heading with its unit over a hairline. Returns the y where the exhibit can start. */
 function exhibitHead(F, { heading, unit, note }, x, w) {
   const y = F.main.y;
+  if (lines(heading, w, 16, true) > 1) throw new Error(`The exhibit heading "${heading}" runs past one line. Shorten it.`);
+  if ((unit ? textWidth(unit, 15) : 0) + (note ? textWidth(note, 14) + 12 : 0) > w) throw new Error(`The unit "${unit || ''}"${note ? ` and the total "${note}"` : ''} need more than one line. Shorten them.`);
   F.t([{ text: heading, options: { bold: true, breakLine: true } }, { text: unit || '' }], x, y, w, 42, { size: 16 });
   if (note) F.t(note, x + w * 0.4, y + 20, w * 0.6, 22, { size: 14, align: 'right' });
   F.rule(x, y + 48, w, 0, F.X.ink);
@@ -198,6 +200,7 @@ function sideColumn(F, panel) {
     throw new Error('The bridge takes 2 to 6 steps with numbers, and a name for its total.');
   }
   const pad = tabs ? 22 : 0, w = side.w - 2 * pad - (tabs ? 6 : 0), dot = tabs ? 15 : 0;
+  if (panel.bridge && lines(`${panel.bridge.heading}, ${panel.bridge.unit || ''}`, w, 15, true) > 1) throw new Error(`The bridge heading "${panel.bridge.heading}" runs past one line. Shorten it.`);
   const lead = p => /[.:,;?!\u3002\uff1a\uff0c\uff1b\uff1f\uff01]$/.test(p.heading) ? p.heading : `${p.heading}${wide(p.heading) ? '\u3002' : '.'}`;
   const pointH = (p, s) => (tabs ? lines(`${lead(p)} ${p.text}`, w - dot, s) : lines(p.heading, w, s, true) + lines(p.text, w, s)) * s * 1.27;
   const endH = s => !end ? 0 : tabs ? lines(`${end.lead || ''} ${end.text}`, side.w - 40, s) * s * 1.27 + 30 : (lines(end.text, w, s) + (end.lead ? 1 : 0)) * s * 1.27 + 22;

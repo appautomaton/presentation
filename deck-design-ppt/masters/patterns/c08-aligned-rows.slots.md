@@ -25,7 +25,7 @@ A full page for a working deck. The side column is required: it says what the ro
 
 ## Side column
 - **Title**: ≤ 34 chars. In the BCG frame it continues the page title, so end the title with "…"
-- **Bridge** (optional): 2–6 steps, label ≤ 14 chars, for one column broken down
+- **Bridge** (optional): heading ≤ 32 chars with its unit; 2–6 steps, label ≤ 14 chars, for one column broken down
 - **Points**: 3 with a bridge, text ≤ 95 chars; 4 without, text ≤ 125 chars. Heading ≤ 36 chars
 - **Conclusion** (optional): ≤ 120 chars, with 3 points and no bridge
 

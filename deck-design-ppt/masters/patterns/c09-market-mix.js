@@ -176,5 +176,5 @@ module.exports = function(slide, pptx, data, theme) {
     t(c.label, mid - lw / 2, base + 6, lw, 20, { size: labelSize, bold: Boolean(c.highlight), align: 'center' });
     if (c.note) t(c.note, mid - step / 2 - 6, base + 32, step + 12, 20, { size: 14, align: 'center', color: X.quiet });
   });
-  if (compare.noteLabel) t(compare.noteLabel, cx0, base + 54, cw, 18, { size: 13, align: 'center', color: X.quiet });
+  if (compare.noteLabel && list.some(c => c.note)) t(compare.noteLabel, cx0, base + 54, cw, 18, { size: 13, align: 'center', color: X.quiet });
 };

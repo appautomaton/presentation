@@ -649,6 +649,7 @@ async function builds() {
     const column = c => ({ ...rows, columns: [rows.columns[0], c] }), part = m => ({ ...mix, mix: { ...mix.mix, ...m } });
     for (const [data, why] of [[{ ...rows, title: 'A long title '.repeat(12) }, /title runs to/], [{ ...rows, notes: ['A long note '.repeat(20)] }, /more than one line/],
       [{ ...rows, panel: {} }, /side column needs points/], [{ ...rows, panel: { points: Array(5).fill({ heading: 'Point', text: 'Text '.repeat(50) }) } }, /side column needs \d+ px/],
+      [{ ...rows, panel: { ...base.panel, bridge: { heading: 'A heading that is far too long for such a small bridge', unit: '€M', total: 'All', steps: [{ label: 'A', value: 1 }, { label: 'B', value: 2 }] } } }, /bridge heading/],
       [{ ...rows, rows: rows.rows.slice(0, 2) }, /3 to 10 rows/], [column({ label: 'Rate', values: [1, 2] }), /needs 3 numbers/], [column({ label: 'Rate', values: [1, NaN, 2] }), /needs 3 numbers/],
       [column({ label: 'Rate', values: [900, 0.001, 2] }), /print as zero/], [column({ label: 'Rate', bars: [{ name: 'A', values: [0, 0, 0] }] }), /nothing to draw/]]) throws(() => page(data)('c08-aligned-rows'), why);
     for (const [data, why] of [[part({ segments: mix.mix.segments.map((s, i) => ({ ...s, highlight: i !== 1 })) }), /next to each other/],

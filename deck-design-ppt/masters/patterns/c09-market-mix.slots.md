@@ -22,6 +22,7 @@ A full page for a working deck. The side column is required: it says what the mi
 - **Size**: the unit prints once, beside the total. A currency sign goes in `prefix`
 
 ## Second measure (optional)
+- **Heading**: ≤ 25 chars; unit ≤ 24 chars
 - **Columns**: 2–7, in the same order as the segments; name ≤ 10 chars, value ≤ 5 digits
 - **Average**: label ≤ 7 chars. **Note** under a column: ≤ 6 chars, explained once in `noteLabel`
 - Leave it out when the mix alone proves the title. The mix then takes the full width
@@ -30,7 +31,7 @@ A full page for a working deck. The side column is required: it says what the mi
 - **Title**: ≤ 34 chars. In the BCG frame it continues the page title, so end the title with "…"
 - **Points**: 3, text ≤ 125 chars; or 4, text ≤ 90 chars. Heading ≤ 36 chars
 - **Conclusion** (optional): ≤ 120 chars
-- **Bridge** (optional): in place of the conclusion. 2–6 steps, label ≤ 14 chars
+- **Bridge** (optional): in place of the conclusion. heading ≤ 32 chars with its unit; 2–6 steps, label ≤ 14 chars
 
 ## Notes and source
 - One line each, ≤ 150 chars. Say that the width shows size: many readers do not know the chart
