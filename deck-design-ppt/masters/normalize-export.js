@@ -15,16 +15,8 @@ function readable(hex) {
   return 0.2126 * r + 0.7152 * g + 0.0722 * b > 0.3 ? '1A1A1A' : 'FFFFFF';
 }
 
-// PptxGenJS repeats paragraph properties before every run. The schema allows them once, at the start.
-// It also numbers title placeholders, which hides the slide title from outline view and screen readers.
-function slideXml(xml) {
-  return xml
-    .replace(/<a:p>[\s\S]*?<\/a:p>/g, p => {
-      let n = 0;
-      return p.replace(/<a:pPr\b[^>]*?(?:\/>|>[\s\S]*?<\/a:pPr>)/g, m => n++ ? '' : m);
-    })
-    .replace(/<p:ph\b[^>]*type="title"[^>]*?(\/?)>/g, '<p:ph type="title"$1>');
-}
+// PptxGenJS numbers title placeholders, which hides the slide title from outline view and screen readers.
+const slideXml = xml => xml.replace(/<p:ph\b[^>]*type="title"[^>]*?(\/?)>/g, '<p:ph type="title"$1>');
 
 function chartXml(xml) {
   xml = xml.replace(/<c:ser>[\s\S]*?<\/c:ser>/g, series => {
@@ -40,25 +32,7 @@ function chartXml(xml) {
   xml = xml.replace(/<c:dLbls>[\s\S]*?<\/c:dLbls>/g, labels => labels.replace(/<a:bodyPr\/>/g, '<a:bodyPr wrap="none"/>'));
   // What is left is the default for a series that someone adds later in PowerPoint. Fills keep their color.
   xml = xml.replace(/<c:dLbls>[\s\S]*?<\/c:dLbls>/g, labels => labels.replaceAll(`<a:srgbClr val="${AUTO_LABEL}"`, `<a:srgbClr val="${readable('FFFFFF')}"`));
-  return xml.replace(/<c:(barChart|areaChart|lineChart)>([\s\S]*?)<\/c:\1>/g, (_, type, body) => {
-    // The third ID belongs to the series axis of a 3-D chart.
-    let axes = 0;
-    body = body.replace(/<c:axId val="\d+"\/>/g, id => ++axes <= 2 ? id : '');
-    if (type === 'lineChart' && !body.includes('<c:grouping ')) {
-      body = '<c:grouping val="standard"/>' + body;
-    }
-    if (type !== 'barChart') body = body.replace(/<c:invertIfNegative [^>]*\/>/g, '');
-    // PptxGenJS puts markers and individual point colors after data labels.
-    body = body.replace(/<c:ser>[\s\S]*?<\/c:ser>/g, series => {
-      const labels = series.match(/<c:dLbls>[\s\S]*?<\/c:dLbls>/)?.[0];
-      if (!labels) return series;
-      const points = series.match(/<c:(marker|dPt)>[\s\S]*?<\/c:\1>/g) || [];
-      if (!points.length) return series;
-      for (const point of points) series = series.replace(point, '');
-      return series.replace(labels, () => points.join('') + labels);
-    });
-    return `<c:${type}>${body}</c:${type}>`;
-  });
+  return xml;
 }
 
 // A stacked chart whose totals are a line series named Total keeps those totals as formulas,
@@ -143,31 +117,11 @@ async function normalizeExport(buffer, fonts = [], eastAsian) {
     }
   }
 
-  await update(zip.file('ppt/presentation.xml'), xml => xml.replace(
-    /(<p:sldIdLst>[\s\S]*?<\/p:sldIdLst>)(\s*)(<p:notesMasterIdLst>[\s\S]*?<\/p:notesMasterIdLst>)/,
-    '$3$2$1'
-  ));
   for (const part of zip.file(/^ppt\/slide(?:s|Layouts)\/slide\w*\d+\.xml$/)) await update(part, slideXml);
   for (const chart of zip.file(/^ppt\/charts\/chart\d+\.xml$/)) await update(chart, chartXml);
   for (const chart of zip.file(/^ppt\/charts\/chart\d+\.xml$/)) if (await fixWorkbook(zip, chart)) changed = true;
   await eastAsianText(zip, update, eastAsian);
 
-  // Duplicate only a theme actually shared with the slide master. A second
-  // pass must leave the notes master and its existing relationship alone.
-  const notes = zip.file('ppt/notesMasters/_rels/notesMaster1.xml.rels');
-  const slides = zip.file('ppt/slideMasters/_rels/slideMaster1.xml.rels');
-  if (notes && slides) {
-    const rel = (await notes.async('string')).match(/Target="\.\.\/theme\/(theme\d+\.xml)"/);
-    if (rel && (await slides.async('string')).includes(rel[0])) {
-      let n = 2;
-      while (zip.file(`ppt/theme/theme${n}.xml`)) n++;
-      const name = `theme${n}.xml`;
-      zip.file('ppt/theme/' + name, await zip.file('ppt/theme/' + rel[1]).async('nodebuffer'));
-      await update(notes, xml => xml.replace(rel[0], rel[0].replace(rel[1], name)));
-      await update(zip.file('[Content_Types].xml'), xml => xml.replace('</Types>',
-        `<Override PartName="/ppt/theme/${name}" ContentType="application/vnd.openxmlformats-officedocument.theme+xml"/></Types>`));
-    }
-  }
   if (fonts.length && !zip.file(/^ppt\/fonts\//).length && await embedFonts(zip, fonts)) changed = true;
   return changed ? zip.generateAsync({ type: 'nodebuffer', compression: 'DEFLATE' }) : buffer;
 }
