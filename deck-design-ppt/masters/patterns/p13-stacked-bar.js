@@ -1,6 +1,5 @@
 /**
  * P13 Stacked Bar — vertical stacked bar chart with legend and annotations.
- * Borrows segment-stacking logic from Louisiana-DOT-21.
  *
  * data: {
  *   sectionTag?, title, subtitle?,
