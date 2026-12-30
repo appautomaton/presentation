@@ -52,22 +52,25 @@ function chartXml(xml) {
   });
 }
 
-// A last column named Total that equals the sum of the columns before it becomes a formula,
-// so totals follow when someone edits the chart data in PowerPoint.
-async function sumTotals(zip, file) {
+// A stacked chart whose totals are a line series named Total (c07) keeps those totals as
+// formulas, so they follow when someone edits the chart data in PowerPoint. Any other column
+// named Total belongs to the user and stays as it is.
+async function sumTotals(zip, chart) {
+  const xml = await chart.async('string');
+  const line = xml.match(/<c:lineChart>[\s\S]*?<\/c:lineChart>/)?.[0];
+  if (!line || !xml.includes('<c:grouping val="stacked"/>') || line.split('<c:ser>').length !== 2 || !/<c:tx>[\s\S]*?<c:v>Total<\/c:v>/.test(line)) return false;
+  const rels = await zip.file(chart.name.replace('charts/', 'charts/_rels/') + '.rels').async('string');
+  const file = zip.file('ppt/' + rels.match(/Target="\.\.\/(embeddings\/[^"]+\.xlsx)"/)[1]);
   const book = await JSZip.loadAsync(await file.async('nodebuffer'));
-  const names = [...(await book.file('xl/sharedStrings.xml').async('string')).matchAll(/<si><t[^>]*>([\s\S]*?)<\/t><\/si>/g)].map(m => m[1]);
-  const xml = await book.file('xl/worksheets/sheet1.xml').async('string');
-  const head = xml.match(/<row r="1"[\s\S]*?<\/row>/)?.[0].match(/<c r="([A-Z]+)1" t="s"><v>(\d+)<\/v><\/c><\/row>$/);
-  if (!head || names[head[2]] !== 'Total') return false;
-  const next = xml.replace(/<row r="(\d+)"[\s\S]*?<\/row>/g, (row, r) => {
+  const sheet = await book.file('xl/worksheets/sheet1.xml').async('string');
+  if (sheet.includes('<f>')) return false;        // done on an earlier pass
+  const next = sheet.replace(/<row r="(\d+)"[\s\S]*?<\/row>/g, (row, r) => {
     const cells = [...row.matchAll(/<c r="([A-Z]+)\d+"><v>([^<]*)<\/v><\/c>/g)];
+    if (cells.length < 2) return row;             // the header
     const total = cells.pop();
-    if (!total || total[1] !== head[1] || cells.length < 1) return row;
-    if (Math.abs(cells.reduce((a, c) => a + Number(c[2]), 0) - Number(total[2])) > 1e-9) return row;
     return row.replace(total[0], `<c r="${total[1]}${r}"><f>SUM(${cells[0][1]}${r}:${cells.at(-1)[1]}${r})</f><v>${total[2]}</v></c>`);
   });
-  if (next === xml) return false;
+  if (next === sheet) return false;
   book.file('xl/worksheets/sheet1.xml', next);
   zip.file(file.name, await book.generateAsync({ type: 'nodebuffer', compression: 'DEFLATE' }));
   return true;
@@ -91,7 +94,7 @@ async function normalizeExport(buffer, fonts = []) {
   ));
   for (const part of zip.file(/^ppt\/slide(?:s|Layouts)\/slide\w*\d+\.xml$/)) await update(part, slideXml);
   for (const chart of zip.file(/^ppt\/charts\/chart\d+\.xml$/)) await update(chart, chartXml);
-  for (const book of zip.file(/^ppt\/embeddings\/[^/]+\.xlsx$/)) if (await sumTotals(zip, book)) changed = true;
+  for (const chart of zip.file(/^ppt\/charts\/chart\d+\.xml$/)) if (await sumTotals(zip, chart)) changed = true;
 
   // Duplicate only a theme actually shared with the slide master. A second
   // pass must leave the notes master and its existing relationship alone.

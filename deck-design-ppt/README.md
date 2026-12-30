@@ -76,7 +76,7 @@ Each of these produced a deck that looked fine at first.
 - **Combo charts take their options as the second argument**, `addChart([...types], options)`. With a third argument the position is ignored and the charts pile up in the corner.
 - **Text with several styles needs the normalizer.** PptxGenJS repeats paragraph properties before every run, which strict readers reject. Always export through `createDeck()`.
 - **Embedding a font takes a flag as well as the file.** Without `embedTrueTypeFonts="1"` in `presentation.xml`, PowerPoint 16.115 on a Mac named our font in the ribbon and drew another one. LibreOffice asks a person before it loads an embedded font, so a background render shows a substitute unless the font is installed.
-- **Totals must be formulas.** A typed total stays put when someone edits the chart data. The exporter turns a last column named `Total` into a `SUM`.
+- **Totals must be formulas.** A typed total stays put when someone edits the chart data. The exporter writes the totals of `c07` as `SUM` formulas and leaves every other column alone.
 - **Try every theme.** A page with a fixed white background was unreadable in the one dark palette.
 - **Never commit a page rebuilt from a client deck,** even as a coding example. Use invented data.
 - **A check that has never failed proves nothing.** Break the code once and see the check catch it.

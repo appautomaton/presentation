@@ -359,7 +359,10 @@ check('c07 stops when the breakout does not explain the focus series', () => {
   let stopped = false;
   try { run([1, 2]); } catch { stopped = true; }
   assert(stopped, 'accepted a breakout of 3 for a series that ends at 2.04');
-  for (const [label, periods, want] of [['uneven years', ['2015', '2025'], 'Growth a year'], ['quarters', ['Q1', 'Q4'], 'Growth per period']]) {
+  const tiny = page([0, 0]);
+  tiny.trend.series[0].values = [0.1, 0.1];
+  require('node:assert/strict').throws(() => c07(slide, { charts: {} }, tiny, loadTheme('founder')), /zero/);
+  for (const [label, periods, want] of [['uneven years', ['FY15', '2025E'], 'Growth a year'], ['quarters', ['Q1', 'Q4'], 'Growth per period']]) {
     const said = [], data = page([1, 1]);
     data.trend.periods = periods;
     c07({ ...slide, addText: t => said.push(t) }, { charts: {} }, data, loadTheme('founder'));
@@ -403,6 +406,9 @@ check('embedded fonts travel inside the deck unchanged', () => {
         if (!deck.includes('embedTrueTypeFonts="1"')) throw new Error('the deck does not say that it carries fonts');
         const book = await JSZip.loadAsync(await zip.file(/embeddings\\/.*xlsx$/)[0].async('nodebuffer'));
         if (!(await book.file('xl/worksheets/sheet1.xml').async('string')).includes('<f>SUM(B2:C2)</f>')) throw new Error('chart totals are typed in');
+        const { normalizeExport } = require('./deck-design-ppt/masters/normalize-export');
+        const bytes = fs.readFileSync(out);
+        if (!bytes.equals(await normalizeExport(bytes, THEMES.verify.embed))) throw new Error('normalizing a second time changed the file');
         const { eot } = require('./deck-design-ppt/masters/embed-fonts');
         for (const [fsType, allowed] of [[0, true], [8, true], [2, false], [4, false], [0x200, false], [0x208, false]]) {
           const copy = Buffer.from(ttf);
@@ -523,7 +529,7 @@ async function builds() {
         perspectives: { bullets: ['回访客户'], implication: '续约承压', nextStep: '核对合同' },
       } },
       { pattern: 'p03-evidence', data: { title: 'Revenue', chart: {
-        type: 'line', series: [{ name: 'Actual', labels: ['A', 'B'], values: [1, 2] }],
+        type: 'line', series: [{ name: 'Actual', labels: ['A', 'B'], values: [1, 2] }, { name: 'Total', labels: ['A', 'B'], values: [1, 9] }],
       } } },
     ], out);
     const bytes = fs.readFileSync(out);
@@ -538,6 +544,10 @@ async function builds() {
     for (const chart of charts) {
       const block = chart.match(/<c:(barChart|lineChart)>[\s\S]*?<\/c:\1>/)[0];
       assert((block.match(/<c:axId /g) || []).length === 2, 'each 2-D chart needs two axis IDs');
+    }
+    for (const f of zip.file(/^ppt\/embeddings\/[^/]+\.xlsx$/)) {
+      const book = await JSZip.loadAsync(await f.async('nodebuffer'));
+      assert(!(await book.file('xl/worksheets/sheet1.xml').async('string')).includes('<f>'), "a user's own Total column became a formula");
     }
     const bars = charts.find(c => c.includes('<c:barChart>'));
     assert(bars.includes('+15') && /[−-]10/.test(bars), 'waterfall signs missing');

@@ -39,7 +39,11 @@ function runs(text, style = {}) {
 
 // Growth needs the real distance between the first and last period: 2015, 2020, 2025 spans ten years.
 function growthSpan(periods) {
-  const years = periods.map(p => Number(String(p).match(/^(?:FY|CY)?\s?'?(\d{4}|\d{2})[A-Z]?$/i)?.[1] ?? NaN));
+  const years = periods.map(p => {
+    const digits = String(p).match(/^(?:FY|CY)?\s?'?(\d{4}|\d{2})[A-Z]?$/i)?.[1];
+    if (!digits) return NaN;
+    return digits.length === 4 ? Number(digits) : Number(digits) + (Number(digits) < 70 ? 2000 : 1900);
+  });
   const yearly = years.every((y, i) => Number.isFinite(y) && (!i || y > years[i - 1]));
   return yearly ? { name: 'Growth a year', steps: years.at(-1) - years[0] } : { name: 'Growth per period', steps: periods.length - 1 };
 }
@@ -85,6 +89,7 @@ function check(data) {
   const whole = focus[0].values.at(-1), parts = breakout.series.flatMap(s => s.values);
   if (!(whole > 0)) throw new Error(`"${focus[0].name}" ends at zero, so there is nothing to break out.`);
   const tolerance = 0.5 * 10 ** -decimals * (parts.length + 1) + 1e-9;
+  if (!(sum(parts) > 0)) throw new Error('Every value in the breakout is zero, so there is nothing to draw.');
   if (Math.abs(sum(parts) - whole) > tolerance) {
     throw new Error(`The breakout adds up to ${sum(parts)}, but "${focus[0].name}" ends at ${whole}.`);
   }
