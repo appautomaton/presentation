@@ -11,7 +11,7 @@
 const { heading } = require('../headings');
 const G = require('../grid');
 const { drawContentHeader, drawSource, estimateTextHeight } = require('../content-frame');
-const { zeroBase } = require('../native');
+const { valueAxis, colorsFor } = require('../native');
 
 module.exports = function(slide, pptx, data, theme) {
   const frame = drawContentHeader(slide, data, theme);
@@ -64,9 +64,10 @@ module.exports = function(slide, pptx, data, theme) {
     const chartType = facts.chart.type === 'bar' ? pptx.charts.BAR : pptx.charts.LINE;
     slide.addChart(chartType, facts.chart.series, {
       x: factsX + 0.1333, y: fy + 0.1333, w: factsW - 0.2667, h: colH - (fy - colY) - 0.4,
-      showLegend: false, chartColors: facts.chart.colors || [theme.chartPrimary || theme.accent],
+      showLegend: facts.chart.series.length > 1, legendPos: 'b', legendFontSize: 10,
+      chartColors: facts.chart.colors || colorsFor(theme, facts.chart.series),
       valAxisLabelFontSize: 10, catAxisLabelFontSize: 10,
-      ...zeroBase(facts.chart.type, facts.chart.series),
+      ...valueAxis(facts.chart.type, facts.chart.series),
       catAxisLineShow: false, valAxisLineShow: false,
       valGridLine: { style: 'none' },
       catGridLine: { style: 'none' },

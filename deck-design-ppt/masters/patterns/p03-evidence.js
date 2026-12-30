@@ -10,7 +10,7 @@
  */
 const G = require('../grid');
 const { drawContentHeader, drawSource, estimateTextHeight } = require('../content-frame');
-const { zeroBase } = require('../native');
+const { valueAxis, colorsFor } = require('../native');
 
 module.exports = function(slide, pptx, data, theme) {
   const frame = drawContentHeader(slide, data, theme);
@@ -25,9 +25,8 @@ module.exports = function(slide, pptx, data, theme) {
   const chartOpts = {
     x: G.marginL, y: chartStartY, w: 7.3333, h: chartH,
     showLegend: true, legendPos: 'b', legendFontSize: 12,
-    // With one series, a second color would repaint every other bar.
-    chartColors: data.chart.colors || [theme.chartPrimary || theme.accent, theme.chartSecondary || theme.negative].slice(0, data.chart.series.length),
-    ...zeroBase(data.chart.type, data.chart.series),
+    chartColors: data.chart.colors || colorsFor(theme, data.chart.series),
+    ...valueAxis(data.chart.type, data.chart.series, data.chart.yMin, data.chart.yMax),
     valAxisLabelFontSize: 12, catAxisLabelFontSize: 12,
     catAxisLineShow: false, valAxisLineShow: false,
     valGridLine: { style: 'none' },
@@ -38,11 +37,6 @@ module.exports = function(slide, pptx, data, theme) {
     chartOpts.lineDataSymbol = 'circle';
     chartOpts.lineDataSymbolSize = 8;
   }
-  if (data.chart.type === 'bar' && (data.chart.yMin > 0 || data.chart.yMax < 0)) {
-    throw new Error('Bars have to start at zero. Remove yMin or yMax, or use type "line" to look closer.');
-  }
-  if (data.chart.yMin != null) chartOpts.valAxisMinVal = data.chart.yMin;
-  if (data.chart.yMax != null) chartOpts.valAxisMaxVal = data.chart.yMax;
   if (data.chart.yStep) chartOpts.valAxisMajorUnit = data.chart.yStep;
   if (data.chart.yTitle) {
     chartOpts.valAxisTitle = data.chart.yTitle;

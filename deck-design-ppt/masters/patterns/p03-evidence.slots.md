@@ -9,7 +9,7 @@
 - `.chart-annotation`: <= 140 chars.
 - Callouts: up to 3 (founder: 1–2). Each `.callout-secondary-text` <= 140 chars.
 - Key takeaway: `.callout-text` <= 180 chars.
-- **Note:** the chart is a native PowerPoint chart. Bars always start at zero: `yMin` above zero stops the build. Use a line to look closer.
+- **Note:** the chart is a native PowerPoint chart. Bars start at zero. `yMin` and `yMax` may add room, and the build stops if they would hide a bar or part of one. Use a line to look closer.
 - Source line (`source`): <= 110 chars, single line (footer lane, shrink-to-fit).
 
 **Data schema:**

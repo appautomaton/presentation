@@ -35,15 +35,30 @@ function assertShown(shown, decimals) {
 }
 
 // The length of a bar is its value, so the axis has to include zero. PowerPoint cuts it when the values are close.
-function zeroBase(type, series) {
-  const values = series.flatMap(s => s.values);
-  return type !== 'bar' ? {} : values.every(v => v >= 0) ? { valAxisMinVal: 0 } : values.every(v => v <= 0) ? { valAxisMaxVal: 0 } : {};
+// Limits a caller sets may add room. Under bars they must not hide a value or zero. A line may be cropped.
+function valueAxis(type, series, min, max) {
+  const values = series.flatMap(s => s.values).filter(v => v != null), low = Math.min(0, ...values), high = Math.max(0, ...values);
+  for (const limit of [min, max]) if (limit != null && !Number.isFinite(limit)) throw new Error(`The axis limit "${limit}" is not a number.`);
+  if (min != null && max != null && min >= max) throw new Error(`The axis runs from ${min} to ${max}. The first limit has to be lower.`);
+  if (type === 'bar') {
+    if (min > low || max < high) throw new Error(`The axis has to cover ${low} to ${high}: bars start at zero and show their full length. Use type "line" to look closer.`);
+    if (low === 0) min ??= 0;
+    else if (high === 0) max ??= 0;
+  }
+  return { ...(min != null ? { valAxisMinVal: min } : {}), ...(max != null ? { valAxisMaxVal: max } : {}) };
 }
 
 // One hue from strong to faint, then the comparison color of a brand identity.
 function seriesColors(theme) {
   const main = theme.chartPrimary || theme.accent, other = theme.chartSecondary;
   return [main, other || mix(main, 0.42, theme.canvas), mix(other || main, other ? 0.45 : 0.2, theme.canvas), mix(theme.textSec, 0.85, theme.canvas), mix(theme.textSec, 0.35, theme.canvas)];
+}
+
+// One color per series. A second color on a single series would repaint every other bar.
+function colorsFor(theme, series) {
+  const colors = seriesColors(theme);
+  if (series.length > colors.length) throw new Error(`A chart takes up to ${colors.length} series, and got ${series.length}. Group the smallest or set colors.`);
+  return colors.slice(0, series.length);
 }
 
 /**
@@ -153,4 +168,4 @@ function sidebar(slide, { x, y, w, title, points, theme }) {
   });
 }
 
-module.exports = { stackedColumns, rankedBars, table, sidebar, seriesColors, decimalsOf, assertShown, readable, zeroBase };
+module.exports = { stackedColumns, rankedBars, table, sidebar, seriesColors, decimalsOf, assertShown, readable, valueAxis, colorsFor };

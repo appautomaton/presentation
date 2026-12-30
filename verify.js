@@ -260,9 +260,13 @@ check('built-in themes present with core keys', () => {
 
 check('chart patterns thread identity chart colors (accent fallback, no hardcoded fill)', () => {
   const chartPatterns = ['p03-evidence', 'c01-multi-evidence', 'c02-waterfall', 'c04-facts-perspectives'];
+  const { loadTheme } = require('./deck-design-ppt/masters/theme');
   for (const p of chartPatterns) {
     const src = read(`deck-design-ppt/masters/patterns/${p}.js`);
-    assert(src.includes('theme.chartPrimary'), `${p} does not read theme.chartPrimary`);
+    const drawn = [], chart = { type: 'bar', series: [{ name: 'S', labels: ['A'], values: [1] }] }, bars = [{ label: 'A', value: 1 }, { label: 'B', delta: 1 }, { label: 'C', value: 2 }];
+    require(`./deck-design-ppt/masters/patterns/${p}`)({ addText() {}, addShape() {}, addChart: (type, series, options) => drawn.push(...options.chartColors) },
+      { charts: {}, ShapeType: {} }, { title: 'x', chart, facts: { chart }, bars }, { ...loadTheme('founder'), chartPrimary: 'ABCDEF' });
+    assert(drawn.includes('ABCDEF'), `${p} does not use the identity's chart color`);
     assert(!src.includes('F3F6FA'), `${p} hardcodes a chart fill color`);
   }
   assert(read('deck-design-ppt/SKILL.md').includes('chartPrimary'), 'SKILL.md intake snippet does not register chart colors');
@@ -592,11 +596,21 @@ async function builds() {
       assert(build(name, wrap(chart('bar', [-91, -93, -95]))).valAxisMaxVal === 0, `${name} cuts the axis above negative bars`);
       assert(build(name, wrap(chart('line', [91, 93, 95]))).valAxisMinVal === undefined, `${name} forces a line to start at zero`);
     }
-    assert(build('p03-evidence', { chart: chart('bar', [91, 93, 95]) }).chartColors.length === 1, 'p03 paints every other bar in a second color');
+    const p03 = (type, values, limits) => build('p03-evidence', { chart: { ...chart(type, values), ...limits } });
+    assert(p03('bar', [91, 93, 95]).chartColors.length === 1, 'p03 paints every other bar in a second color');
+    for (const [name, wrap] of [['c01-multi-evidence', c => ({ chart: c })], ['c04-facts-perspectives', c => ({ facts: { chart: c } })]]) {
+      const two = build(name, wrap({ type: 'bar', series: ['Plan', 'Actual'].map(n => ({ name: n, labels: ['A'], values: [1] })) }));
+      assert(new Set(two.chartColors).size === 2 && two.showLegend, `${name} does not tell two series apart`);
+    }
     assert(build('c02-waterfall', { bars: [{ label: 'FY26', value: 91 }, { label: 'New', delta: 4 }, { label: 'FY27', value: 95 }] }).valAxisMinVal === 0, 'the bridge can lose the bottom of its totals');
-    let stopped = false;
-    try { build('p03-evidence', { chart: { ...chart('bar', [91, 93, 95]), yMin: 90 } }); } catch { stopped = true; }
-    assert(stopped, 'p03 accepts a bar axis that starts at 90');
+    for (const [values, limits] of [[[91, 93, 95], { yMin: 90 }], [[91, 93, 95], { yMax: 92 }], [[91, 93, 95], { yMax: 0 }], [[-20, 0, 40], { yMin: 0 }],
+      [[-20, 0, 40], { yMax: 0 }], [[-3, -2, -1], { yMin: 0 }], [[1, 2, 3], { yMin: NaN }], [[1, 2, 3], { yMin: 5, yMax: 5 }]]) {
+      let stopped = false;
+      try { p03('bar', values, limits); } catch { stopped = true; }
+      assert(stopped, `p03 accepts ${JSON.stringify(limits)} for bars of ${values}`);
+    }
+    const roomy = p03('bar', [-20, 0, 40], { yMin: -50, yMax: 100 }), cropped = p03('line', [91, 93, 95], { yMin: 90, yMax: 96 });
+    assert(roomy.valAxisMinVal === -50 && roomy.valAxisMaxVal === 100 && cropped.valAxisMinVal === 90, 'p03 ignores limits that hide nothing');
   });
 
   await checkAsync('native charts keep signed movement, valid axes and independent themes', async () => {
