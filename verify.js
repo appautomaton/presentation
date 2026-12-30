@@ -604,12 +604,16 @@ async function builds() {
     }
     assert(build('c02-waterfall', { bars: [{ label: 'FY26', value: 91 }, { label: 'New', delta: 4 }, { label: 'FY27', value: 95 }] }).valAxisMinVal === 0, 'the bridge can lose the bottom of its totals');
     for (const [values, limits] of [[[91, 93, 95], { yMin: 90 }], [[91, 93, 95], { yMax: 92 }], [[91, 93, 95], { yMax: 0 }], [[-20, 0, 40], { yMin: 0 }],
-      [[-20, 0, 40], { yMax: 0 }], [[-3, -2, -1], { yMin: 0 }], [[1, 2, 3], { yMin: NaN }], [[1, 2, 3], { yMin: 5, yMax: 5 }]]) {
+      [[-20, 0, 40], { yMax: 0 }], [[-3, -2, -1], { yMin: 0 }], [[1, 2, 3], { yMin: NaN }], [[1, 2, 3], { yMin: 5, yMax: 5 }],
+      [[91, NaN, 95], { yMax: 92 }], [[91, 'N/A', 95], {}], [[91, Infinity, 95], {}]]) {
       let stopped = false;
       try { p03('bar', values, limits); } catch { stopped = true; }
       assert(stopped, `p03 accepts ${JSON.stringify(limits)} for bars of ${values}`);
     }
     const roomy = p03('bar', [-20, 0, 40], { yMin: -50, yMax: 100 }), cropped = p03('line', [91, 93, 95], { yMin: 90, yMax: 96 });
+    const same = (options, min, max) => options.valAxisMinVal === min && options.valAxisMaxVal === max;
+    assert(same(p03('bar', [91, null, 95], { yMin: null, yMax: null }), 0, undefined) && same(p03('bar', [-91, -95], { yMin: null }), undefined, 0), 'p03 treats an empty limit or a gap as zero');
+    assert(same(p03('bar', [0, 0, 0], { yMax: 0 }), undefined, 0) && same(p03('bar', [0, 0, 0], {}), 0, undefined), 'p03 writes an axis from zero to zero');
     assert(roomy.valAxisMinVal === -50 && roomy.valAxisMaxVal === 100 && cropped.valAxisMinVal === 90, 'p03 ignores limits that hide nothing');
   });
 

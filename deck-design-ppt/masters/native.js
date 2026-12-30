@@ -37,13 +37,19 @@ function assertShown(shown, decimals) {
 // The length of a bar is its value, so the axis has to include zero. PowerPoint cuts it when the values are close.
 // Limits a caller sets may add room. Under bars they must not hide a value or zero. A line may be cropped.
 function valueAxis(type, series, min, max) {
-  const values = series.flatMap(s => s.values).filter(v => v != null), low = Math.min(0, ...values), high = Math.max(0, ...values);
+  const values = series.flatMap(s => s.values).filter(v => v != null); // null is a gap
+  const odd = values.find(v => !Number.isFinite(v));
+  if (odd !== undefined) throw new Error(`"${odd}" is not a number. Use null for a missing value.`);
   for (const limit of [min, max]) if (limit != null && !Number.isFinite(limit)) throw new Error(`The axis limit "${limit}" is not a number.`);
   if (min != null && max != null && min >= max) throw new Error(`The axis runs from ${min} to ${max}. The first limit has to be lower.`);
   if (type === 'bar') {
-    if (min > low || max < high) throw new Error(`The axis has to cover ${low} to ${high}: bars start at zero and show their full length. Use type "line" to look closer.`);
-    if (low === 0) min ??= 0;
-    else if (high === 0) max ??= 0;
+    const low = Math.min(0, ...values), high = Math.max(0, ...values);
+    if ((min != null && min > low) || (max != null && max < high)) {
+      throw new Error(`The axis has to cover ${low} to ${high}: bars start at zero and show their full length. Use type "line" to look closer.`);
+    }
+    // Pin the side where zero is the edge, unless the other limit is already zero.
+    if (low === 0 && min == null && max !== 0) min = 0;
+    else if (high === 0 && max == null && min !== 0) max = 0;
   }
   return { ...(min != null ? { valAxisMinVal: min } : {}), ...(max != null ? { valAxisMaxVal: max } : {}) };
 }
