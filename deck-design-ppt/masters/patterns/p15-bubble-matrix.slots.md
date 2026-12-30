@@ -13,9 +13,9 @@
 
 ## Bubble sizing
 - Area-proportional: diameter = refDiam × √(value / refValue)
-- Default reference: value 10 → 0.45" diameter
+- Default reference: value 10 → 0.6" diameter
 - Values of 0 produce no bubble (skipped)
-- Values inside bubble displayed if diameter > 0.35"
+- The value sits inside a bubble wider than 0.47", and beside a smaller one
 
 ## Sidebar (optional)
 - **Title**: ≤ 20 chars (e.g., "KEY INSIGHT")
@@ -33,7 +33,7 @@
   values: { [rowKey]: { [colKey]: number } },  // value drives bubble size
   referenceValue?: number,        // value that produces the reference diameter (default: 10)
   unit?: string,                  // after the reference value in the key (default: '%')
-  referenceDiameter?: number,     // diameter in inches at referenceValue (default: 0.45)
+  referenceDiameter?: number,     // diameter in inches at referenceValue (default: 0.6)
   sidebar?: { title, bullets: [string | { heading?, text }] },
   source?
 }

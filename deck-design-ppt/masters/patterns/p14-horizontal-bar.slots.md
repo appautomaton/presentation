@@ -23,7 +23,7 @@
 {
   sectionTag?, title, subtitle?,
   bars: [{ label, value, unit?, color?, highlight? }],
-  maxValue?,       // auto-derived if omitted
+  maxValue?,       // end of the scale; never cuts off a longer bar
   sidebar?: { title?, bullets: [string | { heading?, text }] },
   source?
 }

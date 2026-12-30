@@ -7,7 +7,6 @@ const { estimateLines, estimateTextHeight } = require('./content-frame');
 const { mix } = require('./theme');
 
 const NONE = { type: 'none' };
-const plain = name => String(name).replace(/\^\d/g, '');
 const sum = values => values.reduce((a, b) => a + b, 0);
 
 function numberFormat(decimals, unit = '', signed = false) {
@@ -15,9 +14,13 @@ function numberFormat(decimals, unit = '', signed = false) {
   return signed ? `${number};\u2212${number}` : number;
 }
 
-// The most decimals any value uses, up to two, so 9.0 and 4.1 line up.
+// As many decimals as the data uses: up to two, or more when the smallest value needs them to show at all.
 function decimalsOf(values) {
-  return Math.min(2, Math.max(0, ...values.map(v => (String(Math.round(v * 100) / 100).split('.')[1] || '').length)));
+  const sizes = values.map(Math.abs), top = Math.max(...sizes), real = sizes.filter(v => v > top * 1e-9);
+  if (!real.length) return 0;
+  if (top < 5e-4) throw new Error(`The largest value is ${top}. Use a smaller unit, so the numbers can be read.`);
+  const used = Math.max(...real.map(v => (v.toFixed(6).replace(/0+$/, '').split('.')[1] || '').length));
+  return Math.min(used, 4, Math.max(2, Math.ceil(-Math.log10(Math.min(...real))) + 1));
 }
 
 // One hue from strong to faint, then the comparison color of a brand identity.
@@ -37,7 +40,7 @@ function stackedColumns(slide, pptx, { x, w, top, baseline, labels, series, colo
   const thin = Number((look.thin * max / plot).toPrecision(3));
   slide.addChart([
     { type: pptx.charts.BAR,
-      data: series.map(s => ({ name: plain(s.name), labels, values: s.values })),
+      data: series.map(s => ({ name: s.name, labels, values: s.values })),
       options: { barGrouping: 'stacked', barGapWidthPct: gap, chartColors: colors, dataBorder: { pt: 0.75, color: look.page },
         showValue: true, dataLabelPosition: 'ctr', dataLabelFormatCode: `[<${thin}]"";${format}`, dataLabelFontSize: look.valueSize,
         dataLabelFontFace: look.font, dataLabelColor: AUTO_LABEL } },
@@ -58,18 +61,22 @@ function stackedColumns(slide, pptx, { x, w, top, baseline, labels, series, colo
 }
 
 /** Ranked bars: one series, one color per bar, names on the axis and values at the bar ends. */
-function rankedBars(slide, pptx, { x, y, w, h, labelW, labels, values, colors, max, format, alt, theme }) {
-  const low = Math.min(0, ...values), high = Math.max(0, max ?? Math.max(...values));
-  const room = (high - low) * 0.14 || 1;            // space for the value labels
+function rankedBars(slide, pptx, { x, y, w, h, labelW, labels, values, colors, max = 0, decimals, unit, alt, theme }) {
+  const low = Math.min(0, ...values), high = Math.max(0, max, ...values);
+  // The axis runs past the longest bar on each side by the width of its value label.
+  const share = list => list.length ? (Math.max(...list.map(v => v.toLocaleString('en-US', { minimumFractionDigits: decimals }).length + unit.length)) * 0.105 + 0.15) / (w - labelW) : 0;
+  const after = share(values.filter(v => v >= 0)), before = share(values.filter(v => v < 0));
+  if (after + before > 0.6) throw new Error('The value labels leave no room for the bars. Round the values or shorten the unit.');
+  const range = ((high - low) || 1) / (1 - after - before);
   slide.addChart(pptx.charts.BAR, [{ name: alt, labels, values }], {
     x, y, w, h, altText: alt, barDir: 'bar', barGapWidthPct: 55, chartColors: colors,
     layout: { x: labelW / w, y: 0, w: 1 - labelW / w, h: 1 },
     showLegend: false, showTitle: false,
-    valAxisHidden: true, valAxisMinVal: low < 0 ? low - room : 0, valAxisMaxVal: high + room,
+    valAxisHidden: true, valAxisMinVal: low - before * range, valAxisMaxVal: high + after * range,
     valGridLine: { style: 'none' }, catGridLine: { style: 'none' }, catAxisLineShow: low < 0, catAxisMajorTickMark: 'none',
     catAxisOrientation: 'maxMin', catAxisLabelPos: 'low',
     catAxisLabelFontSize: 13, catAxisLabelFontFace: theme.font, catAxisLabelColor: theme.text,
-    showValue: true, dataLabelPosition: 'outEnd', dataLabelFormatCode: format,
+    showValue: true, dataLabelPosition: 'outEnd', dataLabelFormatCode: numberFormat(decimals, unit, true),
     dataLabelFontSize: 13, dataLabelFontBold: true, dataLabelFontFace: theme.font, dataLabelColor: theme.text,
   });
 }
@@ -117,4 +124,4 @@ function sidebar(slide, { x, y, w, title, points, theme }) {
   return at - y;
 }
 
-module.exports = { stackedColumns, rankedBars, table, sidebar, seriesColors, numberFormat, decimalsOf, readable };
+module.exports = { stackedColumns, rankedBars, table, sidebar, seriesColors, decimalsOf, readable };

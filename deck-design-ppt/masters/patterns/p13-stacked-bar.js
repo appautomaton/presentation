@@ -16,7 +16,8 @@ const { stackedColumns, sidebar, seriesColors, decimalsOf } = require('../native
 // One series per segment name, in the order the names first appear. A bar without a segment gets zero.
 function toSeries(bars) {
   const names = [...new Set(bars.flatMap(b => b.segments.map(s => s.name)))];
-  for (const bar of bars) for (const s of bar.segments) {
+  for (const bar of bars) for (const [i, s] of bar.segments.entries()) {
+    if (bar.segments.findIndex(o => o.name === s.name) !== i) throw new Error(`"${bar.label}" has two segments named "${s.name}". Merge them or rename one.`);
     if (!Number.isFinite(s.value) || s.value < 0) throw new Error(`"${bar.label}", "${s.name}": a stacked bar needs numbers of zero or more.`);
   }
   return names.map(name => {
@@ -29,7 +30,7 @@ module.exports = function(slide, pptx, data, theme) {
   const bars = data.bars || [];
   if (!bars.length) throw new Error('p13 needs at least one bar.');
   const series = toSeries(bars);
-  if (series.length > 5) throw new Error(`p13 takes up to 5 segments, and got ${series.length}. Group the smallest as "Other".`);
+  if (series.length > 5) throw new Error(`p13 takes up to 5 different segment names, and got ${series.length}. Group the smallest as "Other".`);
   if (!series.some(s => s.values.some(v => v > 0))) throw new Error('p13 has nothing to draw: every value is zero.');
 
   const frame = drawContentHeader(slide, data, theme);
@@ -38,12 +39,16 @@ module.exports = function(slide, pptx, data, theme) {
   const notes = data.annotations || [];
 
   const nameW = 1.75, chartW = (notes.length ? 8.2 : G.contentW) - nameW;
-  const top = frame.bodyY + 0.42, baseline = G.bodyEndY - 0.36;
   const pitch = chartW / bars.length, column = Math.min(1.15, pitch * 0.72);
+  // Bar labels shrink to fit one line, down to 9 points. Below that they take two.
+  const wide = Math.max(...bars.map(b => [...String(b.label)].reduce((n, c) => n + (c > '\u2e7f' ? 1 : 0.56), 0)));
+  const axisSize = Math.max(9, Math.min(13, Math.floor(pitch * 70 / wide * 2) / 2)), lines = wide * axisSize > pitch * 72 ? 2 : 1;
+  const foot = 0.14 + lines * axisSize * 1.3 / 72;
+  const top = frame.bodyY + 0.42, baseline = G.bodyEndY - foot;
   const chart = stackedColumns(slide, pptx, {
     x: G.marginL, w: chartW, top, baseline, labels: bars.map(b => b.label), series, colors,
     gap: Math.round(100 * (pitch - column) / column), decimals: decimalsOf(series.flatMap(s => s.values)), alt: data.subtitle || data.title,
-    look: { page: theme.canvas, ink: theme.text, font: theme.font, valueSize: 12, totalSize: 14, axisSize: 13, thin: 0.2, headroom: 0.34, foot: 0.36 },
+    look: { page: theme.canvas, ink: theme.text, font: theme.font, valueSize: 12, totalSize: 14, axisSize, thin: 0.2, headroom: 0.34, foot },
   });
 
   // Name each segment beside the last bar. Names keep their distance when segments are thin or absent.

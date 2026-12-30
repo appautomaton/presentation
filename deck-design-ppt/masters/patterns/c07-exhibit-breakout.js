@@ -120,7 +120,8 @@ module.exports = function(slide, pptx, data, theme) {
 
   // Page pixels in, page pixels out: the shared chart works in inches.
   function stack({ x, w, labels, series, colors, gap, alt }) {
-    const c = stackedColumns(slide, pptx, { x: u(x), w: u(w), top: u(CHART_TOP), baseline: u(BASELINE), labels, series, colors, gap, decimals, alt,
+    const c = stackedColumns(slide, pptx, { x: u(x), w: u(w), top: u(CHART_TOP), baseline: u(BASELINE), labels, colors, gap, decimals, alt,
+      series: series.map(s => ({ ...s, name: s.name.replace(/\^\d/g, '') })),
       look: { page: X.page, ink: X.ink, font: X.font, valueSize: 9.5, totalSize: 11, axisSize: 10.5, thin: u(12) } });
     return { totals: c.totals, cw: c.cw * 96, y: v => c.y(v) * 96, cx: i => c.cx(i) * 96 };
   }

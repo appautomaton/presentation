@@ -4,14 +4,14 @@
  * data: {
  *   sectionTag?, title, subtitle?,
  *   bars: [{ label, value, unit?, color?, highlight? }],   // one unit for the whole chart
- *   maxValue?,       // auto-derived if omitted
+ *   maxValue?,       // end of the scale; never cuts off a longer bar
  *   sidebar?: { title?, bullets: [string | { heading?, text }] },
  *   source?
  * }
  */
 const G = require('../grid');
 const { drawContentHeader, drawSource } = require('../content-frame');
-const { rankedBars, sidebar, numberFormat, decimalsOf } = require('../native');
+const { rankedBars, sidebar, decimalsOf } = require('../native');
 const { mix } = require('../theme');
 
 module.exports = function(slide, pptx, data, theme) {
@@ -28,7 +28,7 @@ module.exports = function(slide, pptx, data, theme) {
   rankedBars(slide, pptx, {
     x: G.marginL, y, w, h: Math.min(G.bodyEndY - y, bars.length * 0.95), labelW: Math.min(3.6, Math.max(1.6, longest * 0.105 + 0.25)),
     labels: bars.map(b => b.label), values, colors: bars.map(b => (b.color || (b.highlight ? main : other)).replace('#', '')),
-    max: data.maxValue, format: numberFormat(decimalsOf(values), units[0], true), alt: data.subtitle || data.title, theme,
+    max: data.maxValue || 0, decimals: decimalsOf(values), unit: units[0], alt: data.subtitle || data.title, theme,
   });
 
   if (data.sidebar) {

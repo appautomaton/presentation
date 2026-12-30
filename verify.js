@@ -533,7 +533,14 @@ async function builds() {
     assert(slides.every(s => s.includes('<a:tbl>')), 'a table is drawn from shapes');
     const fills = [...slides[1].matchAll(/<\/a:lnB><a:solidFill><a:srgbClr val="(\w{6})"/g)].map(m => m[1]);
     assert(new Set(fills).size > 1, 'Strong and Weak look the same in a one-color palette');
+    const pages = [], native = require('./deck-design-ppt/masters/native');
+    const page = { addText() {}, addShape() {}, addChart: (type, data, options) => pages.push(options) };
+    const ranked14 = require('./deck-design-ppt/masters/patterns/p14-horizontal-bar'), founder = require('./deck-design-ppt/masters/theme').loadTheme('founder');
+    for (const maxValue of [80, 0, 300]) ranked14(page, { charts: { BAR: 'bar' } }, { title: 'x', maxValue, bars: [120, 90].map(value => ({ label: 'A', value })) }, founder);
+    assert(pages.every(o => o.valAxisMaxVal > 120) && pages[2].valAxisMaxVal > 300, 'maxValue cuts off a bar or is ignored');
+    assert(native.decimalsOf([0.004, 0.001]) === 3 && native.decimalsOf([33.3333, 0.1 + 0.2]) === 2 && native.decimalsOf([5, 4]) === 0, 'small values would print as zero');
     for (const [pattern, data] of [['p13-stacked-bar', { title: 'x', bars: [{ label: 'A', segments: segments(-1, 2) }] }],
+      ['p13-stacked-bar', { title: 'x', bars: [{ label: 'A', segments: [...segments(3, 2), { name: 'Old', value: 1 }] }] }],
       ['p14-horizontal-bar', { title: 'x', bars: [{ label: 'A', value: 1, unit: '%' }, { label: 'B', value: 2, unit: 'M' }] }],
       ['p09-data-table', { ...table, rows: [{ cells: ['North'] }] }]]) {
       let stopped = false;

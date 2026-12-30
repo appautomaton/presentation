@@ -7,8 +7,8 @@
 
 ## Bar data
 - **Bars**: 3–10 bars (one per time period or category)
-- **Bar label**: ≤ 12 chars (appears below x-axis)
-- **Segments per bar**: 2–4; the builder stops above 5. Put the segment the title is about first: it sits on the baseline in the strongest color
+- **Bar label**: ≤ 12 chars up to six bars, ≤ 6 chars above that ("Q1 26", not "FY 2026 Q1")
+- **Segments**: 2–4 different names across the whole chart; the builder stops above 5. Each name once per bar. Put the segment the title is about first: it sits on the baseline in the strongest color
 - **Segment name**: ≤ 16 chars; it sits beside the last bar
 - **Segment value**: a number of zero or more. The total is calculated, and a segment too thin for its number shows none
 
