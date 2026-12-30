@@ -60,7 +60,7 @@ module.exports = function(slide, pptx, data, theme) {
   });
 
   // Name each segment beside the last bar. Names keep their distance when segments are thin or absent.
-  let base = 0, above = Infinity;
+  let base = 0, above = baseline + 0.16;    // the lowest name stays clear of the axis
   const at = series.map(s => {
     const v = s.values.at(-1), y = Math.min(chart.y(base + v / 2), above - 0.32);
     base += v;
