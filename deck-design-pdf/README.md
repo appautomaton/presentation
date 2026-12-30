@@ -1,46 +1,15 @@
-# Deck Design PDF: Web-Native Slide Builder
+# PDF deck skill
 
-High-fidelity PDF slide decks built with HTML/CSS and rendered via Playwright. Same palette system as `deck-design-ppt`, but with the full expressiveness of web layout (CSS Grid, Tailwind utilities, web fonts).
+This skill builds a slide deck from HTML and CSS and saves it as a PDF. Use it when the look of the slides matters more than editing them later, because web pages give you finer control over layout and typography than PowerPoint does. If people need to change the deck afterwards, use `deck-design-ppt`. Both skills offer the same consulting, founder and sequoia styles.
 
-**Entry point:** `SKILL.md`: operational playbook (agent reads this first).
+The agent starts with `SKILL.md`, and that file tells it which of the others to open.
 
-## Structure
+## How a deck gets built
 
-```
-deck-design-pdf/
-├── SKILL.md                    ← operational playbook (start here)
-├── build-reference.md          ← slide construction: shell, typography, ECharts, layouts
-├── ghost-deck.md               ← consulting ghost deck: layers, dependencies, quality gates
-├── engagement-archetypes.md    ← 8 archetypes, transitions, rising-stakes
-├── evidence-recipes.md         ← 10 data-shape compositions
-├── chart-taxonomy.md           ← exhibit decision tree, firm visual DNA
-├── firm-dna.md                 ← McKinsey/BCG/Bain conventions
-├── density-adaptation.md       ← L1/L2/L3 compression/expansion
-├── skeletons/                  ← pillar architecture per engagement type
-├── engine/
-│   ├── index.js                ← createDeck(options) orchestrator
-│   ├── render.js               ← Playwright HTML → PDF pipeline
-│   └── canvas.css              ← base slide CSS (@page, overflow, print fixes)
-├── examples/
-│   └── *.js                    ← 46 self-contained atomic exhibit modules
-└── palettes/                   ← CSS custom property files
-    ├── consulting-mckinsey.css
-    ├── consulting-bcg.css
-    ├── consulting-bain.css
-    ├── founder.css
-    ├── sequoia.css
-    ├── anthropic-consulting.css
-    └── meridian-google.css
-```
-
-## How It Works
-
-1. Claude writes a build script that imports `createDeck` from `engine/`
-2. Slides are plain HTML strings using local Tailwind, CSS custom properties, and optional ECharts SVG charts
-3. The engine wraps slides in a full HTML document with vendored fonts, Font Awesome, palette CSS, and render-size CSS variables
-4. Playwright renders the HTML to PDF at the requested slide size; default is `1280×720`
-
-## Quick Example
+1. The agent writes a build script that calls `createDeck()` from `engine/`.
+2. Each slide in that script is a piece of HTML. It can use Tailwind classes, the colors of the palette, and ECharts for charts.
+3. The engine puts the slides into one web page, together with the bundled fonts and icons.
+4. Playwright opens the page in Chrome and prints it to PDF. A slide is 1280 × 720 pixels unless you ask for another size.
 
 ```js
 // <this-skill> = the skill's base directory (e.g. ~/.claude/skills/deck-design-pdf)
@@ -71,23 +40,36 @@ createDeck({
 });
 ```
 
-## Example Contract
+## Where things are
 
-`examples/*.js` are atomic exhibit modules, not full-slide examples. Each module exports:
+```
+deck-design-pdf/
+├── SKILL.md                    the instructions, start here
+├── ghost-deck.md               how to write the argument before any slide exists
+├── engagement-archetypes.md    eight kinds of consulting project and how their decks run
+├── skeletons/                  an outline for each of those eight
+├── chart-taxonomy.md           which chart to use for what you want to show
+├── evidence-recipes.md         ten ways to arrange evidence on a slide
+├── firm-dna.md                 what McKinsey, BCG and Bain do differently
+├── density-adaptation.md       how much to put on a slide
+├── build-reference.md          how to write the HTML, the type sizes and the charts
+├── engine/                     the code that turns the slides into a PDF
+├── examples/                   46 charts for the agent to learn from
+├── palettes/                   seven sets of colors and fonts
+└── vendor/                     Tailwind, ECharts, Font Awesome and the fonts
+```
 
-- metadata: `id`, `title`, `tier`, `proves`, `data`
-- shell metadata: `sectionLabel`, `actionTitle`, `source`, `exhibitId`
-- optional `minSize`: smallest canvas width the pattern supports
-- `renderExhibit({ tokens })`: `tokens = { width, height }`; returns a full HTML string (markup + inline ECharts init script)
+## The chart examples
 
-Every module is **self-contained**: there is no shared helper module. Each template marks three edit zones (brand variables, data, sizing limits), computes its responsive sizing inline from the actual width and height, and records the ECharts gotchas it already solved in its header comment. Layout geometry, data mapping, label placement, and one-off emphasis stay local to each template by design.
+Each file in `examples/` is one chart, not a whole slide. It exports:
 
-## Responsive Support Model
+- `id`, `title`, `tier`, `proves` and `data`
+- `sectionLabel`, `actionTitle`, `source` and `exhibitId`, for the slide around it
+- `minSize`, if the chart needs a minimum width
+- `renderExhibit({ tokens })`, which takes `{ width, height }` and returns the HTML with its chart script
 
-The reference canvas is `1280x720`, but each exhibit adapts to the actual target size rather than hardwired `sm/md/lg` buckets:
+An example uses no other file. The comments mark the three places to edit (the brand colors, the data and the size limits), and the top of the file lists the ECharts problems it already works around.
 
-- Text interpolates linearly across the supported width range (300–1120px), clamped to declared `[min, max]` ranges.
-- Bar/row thickness derives from the vertical budget: height ÷ item count × fill ratio, clamped.
-- Width thresholds drive structural switches (label wrapping, legend position).
+The charts adjust to the space they get. Text grows with the width, from 300 to 1120 pixels, but stays between a smallest and a largest size. Bars get thinner when there are more of them. When a chart becomes too narrow, it wraps its labels or moves the legend.
 
-`generate-previews.js` (repo root) renders every example at 540×540 for visual QA: plus 300×300 and 720×720 with `--all`.
+`node generate-previews.js` in the root folder draws every example at 540 × 540. With `--all` it also draws them at 300 × 300 and 720 × 720.

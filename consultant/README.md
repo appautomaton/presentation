@@ -1,93 +1,29 @@
-# Consultant Skill
+# Consultant skill
 
-MBB-grade strategy analysis, problem structuring, and executive deliverables.
+This skill helps an agent work through a business question the way a consulting team would, and then write down the result. It produces text: an analysis, an executive summary, a decision memo, or a storyboard for a deck. It doesn't draw anything. For slides, hand the storyboard to `deck-design-ppt` or `deck-design-pdf`.
 
-Produces structured analysis and deliverable **content** (markdown). Does not produce visuals: hands off to deck-design-ppt, docx, or xlsx for production.
+## What you can ask for
 
-## Capabilities
+- **Break down a problem.** The agent splits the question into parts that don't overlap, says what it expects to find in each one, and plans how to check it.
+- **Analyze a strategy question,** such as the size of a market, the position of a competitor or the case for an investment. There is extra guidance for pricing, acquisitions, due diligence, risk, customers, organizational change, performance measures and financial analysis.
+- **Work the way one firm does.** McKinsey, BCG and Bain run a project differently, and the agent can follow any of the three. If you don't name one, it suggests a firm that suits the problem, or uses a general method.
+- **Write the result for the people who will read it,** including investors, a leadership team or a conference audience.
 
-**Problem structuring**: MECE decomposition, issue trees, hypothesis generation, validation planning. Three decomposition architectures: McKinsey issue trees, BCG Strategic Prism lenses, Bain option maps.
+The skill also has notes on healthcare, defense, financial services, software, manufacturing and energy, where the usual methods can lead you to a wrong answer.
 
-**Strategy analysis**: Framework selection and application with synthesis. Covers market sizing, competitive positioning, financial modeling, and 8 domain specializations (pricing, M&A, due diligence, risk, customer insights, change management, KPIs, financial analysis).
+## Where things are
 
-**Firm-specific methodology**: Full engagement processes for McKinsey (4-tier linear stack), BCG (modular lens architecture), and Bain (3-loop decision spiral). Each with quality gates, named artifacts, and deck anchor specifications.
-
-**Executive deliverables**: Executive summaries (SCR-framed), decision memos, deck storyboards, problem decompositions. Each with testable output contracts.
-
-**Industry adaptation**: Analytical recalibration cues for healthcare, defense/government, financial services, SaaS, manufacturing, and energy. Targets specific traps where default methodology produces structurally wrong results.
-
-**Composition**: Storyboard handoff to deck-design-ppt (6-field spec), document structure handoff to docx, model structure handoff to xlsx.
-
-## Architecture
-
-Progressive disclosure: load only what the task needs.
+The agent always reads `SKILL.md`, which tells it which of the other files to open for the task. It never loads everything at once.
 
 ```
 consultant/
-├── SKILL.md                          ← Layer 0: always loaded (orchestrator)
-├── README.md
-├── examples/                         ← Layer 4: loaded for calibration
-│   ├── scr-worked.md
-│   ├── storyboard-walkthrough.md
-│   ├── issue-trees.md
-│   ├── cross-firm-comparison.md
-│   ├── framework-application.md
-│   ├── market-sizing.md
-│   └── anti-patterns.md
+├── SKILL.md                 the instructions, and a table that says which file to open when
+├── examples/                worked examples: issue trees, market sizing, a storyboard, a decision memo and more
 └── references/
-    ├── method/                       ← Layer 1: loaded for most tasks
-    │   ├── thinking.md                 analytical method (MECE, issue trees, hypothesis, synthesis)
-    │   ├── communication.md            delivery method (pyramid, SCR, action titles, storyboarding)
-    │   └── frameworks.md               framework selection and pairing rules
-    ├── firms/                        ← Layer 2: loaded when firm mode active
-    │   ├── mckinsey/
-    │   │   ├── process.md              4-tier engagement workflow
-    │   │   └── catalog.md              per-framework specs (on-demand lookup)
-    │   ├── bcg/
-    │   │   ├── process.md              Strategic Prism lens architecture
-    │   │   └── catalog.md
-    │   └── bain/
-    │       ├── process.md              3-loop decision spiral
-    │       └── catalog.md
-    └── domains/                      ← Layer 3: loaded on demand per routing table
-        ├── financial-analysis.md
-        ├── pricing.md
-        ├── customer-insights.md
-        ├── risk.md
-        ├── change-management.md
-        ├── due-diligence.md
-        ├── m-and-a.md
-        ├── kpi-reference.md
-        └── industry-context.md
+    ├── method/              how to think, choose a framework and write (used for most tasks)
+    ├── firms/               for each firm, how it runs a project (process.md) and its frameworks (catalog.md)
+    ├── domains/             pricing, acquisitions, risk and the other subjects above
+    └── contexts.md          pitches, internal strategy and public talks
 ```
 
-### Context budget
-
-| Task type | Files loaded | ~Lines |
-|---|---|---|
-| Quick problem structure | SKILL.md + thinking.md | 590 |
-| Strategy analysis | SKILL.md + thinking.md + frameworks.md | 740 |
-| Full McKinsey engagement | SKILL.md + thinking.md + communication.md + mckinsey/process.md | 1,130 |
-| Above + domain + catalog | all above + domain ref + catalog | ~1,700 |
-
-### Layer summary
-
-- **Layer 0**: SKILL.md. Execution algorithm, behavioral instincts, routing table, firm epistemologies, output contracts, quality gates. Always loaded.
-- **Layer 1**: Method references (3 files). How to think, communicate, and select frameworks. Loaded for most tasks.
-- **Layer 2**: Firm process files (one per firm). Full engagement workflows with quality gates and artifacts. One firm loaded per engagement.
-- **Layer 3**: Domain references (9 files). Specialized analytical guidance per domain. Loaded on demand.
-- **Layer 4**: Catalogs and examples. Lookup and calibration. Loaded when producing specific output types.
-
-## Status
-
-Architecture and content are complete. Ready for live testing against real consulting tasks. Next improvement frontier is empirical: calibrate examples based on observed failure modes.
-
-## Usage
-
-The runtime discovers skills under `workspace/skills/`. This skill is stored under `wip-skills/`, so it will not load unless linked.
-
-From workspace root:
-
-```bash
-ln -s ../wip-skills/consultant skills/consultant
-```
+The skill has no code and nothing to install. The [main README](../README.md) explains how to link it to your agent.

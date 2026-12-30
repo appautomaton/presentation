@@ -1,40 +1,12 @@
-# Deck Design: Native PPTX Builder
+# PowerPoint deck skill
 
-A modular JS build kit that generates professional slide decks as native editable PowerPoint files. Five style families (McKinsey, BCG, Bain, Founder, Sequoia) share one set of pattern functions: the palette controls the visual identity.
+This skill builds a slide deck as a PowerPoint file that people can edit. It has 24 kinds of page, which we call patterns, and five styles: McKinsey, BCG, Bain, founder and sequoia. Every pattern works in every style.
 
-**Entry point:** `SKILL.md`: routing, composition rules, algorithm.
+The agent starts with `SKILL.md`, which helps it pick a style and a pattern for each slide.
 
-## Structure
+## Try it
 
-```
-deck-design-ppt/
-├── SKILL.md                           ← operational playbook (agent reads this first)
-├── masters/                           ← JS build kit (the core)
-│   ├── index.js                       ← createDeck(palette, slides, output) orchestrator
-│   ├── grid.js                        ← spatial constants (margins, body zone, footer)
-│   ├── theme.js                       ← palette → theme object (colors, fonts, flags)
-│   ├── layouts.js                     ← slide masters parameterized by theme
-│   ├── native.js                      ← shared native charts, tables and sidebar
-│   ├── frames.js                      ← house frames for full pages: title, navigation, side column
-│   └── patterns/                      ← 24 pattern functions + slot budgets
-│       ├── p01-cover.js … p15-bubble-matrix.js
-│       ├── c01-multi-evidence.js … c09-market-mix.js
-│       └── *.slots.md                 ← character budgets per pattern
-├── palettes/                          ← pre-built color + typography systems
-│   ├── consulting-mckinsey.md
-│   ├── consulting-bcg.md
-│   ├── consulting-bain.md
-│   ├── founder.md
-│   └── sequoia.md
-├── references/                        ← quality layer + firm style guides
-│   ├── craft.md                       ← density levels, typography, evidence layering
-│   ├── mckinsey.md
-│   ├── bcg.md
-│   └── bain.md
-└── libs/                              ← Vendored fonts and icons (FontAwesome, Delineate, Arimo, etc.)
-```
-
-## Quick Start
+You need Node.js 18 or later. Run `npm install` in this folder once, and then:
 
 ```javascript
 // <this-skill> = the skill's base directory (e.g. ~/.claude/skills/deck-design-ppt)
@@ -48,36 +20,52 @@ createDeck('consulting-mckinsey', [
 ], 'output/deck.pptx');
 ```
 
-Change `'consulting-mckinsey'` to `'consulting-bcg'`, `'consulting-bain'`, `'founder'`, or `'sequoia'`: same patterns, different visual identity.
+To see the same slides in another style, change `'consulting-mckinsey'` to `'consulting-bcg'`, `'consulting-bain'`, `'founder'` or `'sequoia'`.
 
-## Prerequisites
+The agent checks the finished deck with the `pptx` skill, which needs uv, LibreOffice and Poppler. You can build decks without it.
 
-- Node.js 18 or later. Run `npm install` inside this folder once
-- To check finished decks: the `pptx` skill, which needs uv, LibreOffice and Poppler. Decks build without it
+## Where things are
 
-## Key Concepts
+```
+deck-design-ppt/
+├── SKILL.md                 the instructions, start here
+├── masters/                 the code that builds the deck
+│   ├── index.js             createDeck(palette, slides, output)
+│   ├── theme.js             the colors and fonts of each style
+│   ├── grid.js              the margins and the area that a pattern can fill
+│   ├── layouts.js           the slide masters
+│   ├── frames.js            title, side column and notes of the full pages
+│   ├── native.js            charts and tables that several patterns share
+│   ├── normalize-export.js  corrects the file that PptxGenJS writes
+│   ├── embed-fonts.js       puts the fonts into the file
+│   └── patterns/            the 24 patterns, each with a .slots.md that says how much text fits
+├── palettes/                when to use each style, and its colors
+├── references/              how each firm writes and lays out slides, and how to fill them
+└── libs/                    the bundled fonts and icons
+```
 
-- **Pattern**: a named communication move (p01–p15) or consulting composition (c01–c09)
-- **Palette**: color + typography system that controls the visual identity
-- **Theme**: runtime object derived from palette, passed to masters and pattern functions
-- **Grid**: shared spatial constants for the margins and the body zone
-- **House frame**: the chrome of a full page (`c08`, `c09`): panel, split or tabs. The palette picks it, a client identity can choose
-- **Slot budget**: character limits per text element in a pattern (loaded just-in-time)
-- **Density level**: L1 Narrative → L2 Structured → L3 Dense (governs composition rules)
+## Words we use
 
-## Pitfalls when you extend the builder
+- A **pattern** is one kind of page. `p01` to `p15` suit any deck, and `c01` to `c09` are denser pages for consulting work.
+- A **palette** is a style's colors and fonts. The code turns it into a **theme**.
+- A **house frame** is the layout around a full page (`c08` and `c09`). There are three: `panel`, `split` and `tabs`. The palette picks one, and a client's own identity can choose another.
+- A **slot** is a place for text in a pattern. Its limit is in the pattern's `.slots.md` file.
+- The **density level** says how much goes on a slide, from L1 (one message) to L3 (several pieces of evidence).
 
-Each of these produced a deck that looked fine at first.
+## Mistakes we have made
 
-- **Round for display only.** Totals built from rounded parts drift by 0.1 and contradict the table beside them. Pass full precision and let the number format round.
-- **Test with real data, at the edges of the slot budget.** Made-up data has short names and five periods. Seven periods and a long series name are what break a layout.
-- **Table cell margins are inches, text box margins are points.** A cell margin of `3` makes the table wider than the slide.
-- **Combo charts take their options as the second argument**, `addChart([...types], options)`. With a third argument the position is ignored and the charts pile up in the corner.
-- **Text with several styles needs the normalizer.** PptxGenJS repeats paragraph properties before every run, which strict readers reject. Always export through `createDeck()`.
-- **Embedding a font takes a flag as well as the file.** Without `embedTrueTypeFonts="1"` in `presentation.xml`, PowerPoint 16.115 on a Mac named our font in the ribbon and drew another one. LibreOffice needs the same flag.
-- **Totals must be formulas.** A typed total stays put when someone edits the chart data. The exporter writes the totals of the stacked patterns, `c07` and `p13`, as `SUM` formulas and leaves every other column alone.
-- **Fill every slot to its documented limit once.** Short sample text hides the page that breaks. Our first budgets for the side column were a third too generous.
-- **Chinese, Japanese and Korean need their own typeface name.** PptxGenJS writes the Latin font for them, and PowerPoint then picks a serif. The exporter names Microsoft YaHei, Yu Gothic or Malgun Gothic, run by run. Text in Chinese characters alone follows its slide, then the deck. Set `eastAsian` in the theme to a typeface, or to `{ lang: 'ja-JP', typeface }`, to decide it yourself.
-- **Try every theme.** A page with a fixed white background was unreadable in the one dark palette.
-- **Never commit a page rebuilt from a client deck,** even as a coding example. Use invented data.
-- **A check that has never failed proves nothing.** Break the code once and see the check catch it.
+We have had to fix each of these at least once.
+
+- **We added up rounded numbers.** The total was off by 0.1 and didn't match the table next to it. Pass the exact values and let the number format round them.
+- **We tested with made-up data.** Invented names are short, and there are always five periods. Real data had seven periods and a long series name, and the layout broke. Fill every slot to its limit at least once.
+- **We mixed up units.** PptxGenJS measures table cell margins in inches and text box margins in points. A cell margin of `3` makes the table wider than the slide.
+- **We gave a combo chart three arguments.** It takes two, `addChart([...types], options)`. With three, PptxGenJS ignores the position and stacks the charts in the corner.
+- **We exported without `createDeck()`.** PptxGenJS repeats some settings when a paragraph has several styles, and stricter programs refuse to open the file. `createDeck()` corrects that.
+- **We embedded a font and forgot the flag.** Without `embedTrueTypeFonts="1"` in `presentation.xml`, PowerPoint 16.115 for Mac showed the name of our font and drew a different one. LibreOffice needs the flag too.
+- **We typed chart totals as numbers.** They stayed the same when someone edited the chart. `c07` and `p13` now write them as `SUM` formulas.
+- **We left Chinese, Japanese and Korean text in the Latin font.** PowerPoint then picks a serif font by itself. The exporter now names Microsoft YaHei, Yu Gothic or Malgun Gothic for each piece of text. If a text has only Chinese characters, it follows the slide it's on, and then the rest of the deck. To decide this yourself, set `eastAsian` in the theme to a font, or to `{ lang: 'ja-JP', typeface }`.
+- **We looked at one theme only.** A page with a white background was unreadable in the dark style. Try all five.
+
+When you add a check, break the code on purpose once and make sure the check notices.
+
+Never commit a page that you rebuilt from a client's deck, even as an example. Use invented data.
