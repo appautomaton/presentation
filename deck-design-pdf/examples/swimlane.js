@@ -78,7 +78,7 @@ module.exports = {
       ]},
     ];
 
-    const callout = 'Finance credit review (4d) + Legal contract review (5d) = 9 days of sequential review. Parallelizing would cut cycle time by 40%.';
+    const callout = 'Finance credit review (4d) + Legal contract review (5d) = 9 days of sequential review. Running both at once would cut the review to 5 days.';
 
     // ── 3. Sizing limits ────────────────────────────────────────────────
     const headerFontRange  = [9, 13];     // [min, max] px for stage headers

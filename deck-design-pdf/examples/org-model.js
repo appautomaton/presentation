@@ -36,7 +36,7 @@ module.exports = {
   proves: 'target operating model structure with design rationale',
   data: 'Product-aligned BUs with centralized shared services',
   sectionLabel: 'Target Operating Model',
-  actionTitle: 'Product-aligned BUs with centralized shared services reduce layers from 7 to 4 and cut decision cycle by 60%',
+  actionTitle: 'Product-aligned business units own their P&L, while shared services save about $45M',
   source: 'Source: Organizational design team, target state March 2026',
   exhibitId: 'Exhibit 8.1',
 

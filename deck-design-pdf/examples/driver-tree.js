@@ -13,6 +13,7 @@ const textStrong = '#101A27';
 const textMuted  = '#4E6176';
 const textLight  = '#8BA5BD';
 const border     = '#D7E4EE';
+const line       = '#8BA5BD';
 const danger     = '#A43C35';
 
 module.exports = {
@@ -22,7 +23,7 @@ module.exports = {
   proves: 'value-driver decomposition with algebraic relationships (×, +, =)',
   data: 'Revenue decomposition: Total → Volume × Price → leaf drivers with variance',
   sectionLabel: 'Profitability Decomposition',
-  actionTitle: 'Margin decline is driven by volume erosion in mid-tier, not pricing: market share loss is the root cause',
+  actionTitle: 'The revenue miss comes from mid-tier volume, not pricing: market share loss is the root cause',
   source: 'Source: Financial model, team analysis',
   exhibitId: 'Exhibit 3.1',
   renderExhibit({ tokens }) {
@@ -71,69 +72,46 @@ module.exports = {
       return `<div style="font-family:${fontFamily};font-weight:700;color:${navy};font-size:${opSize}px;text-align:center;line-height:1;">${symbol}</div>`;
     }
 
-    // Connector column: horizontal line spanning to the midpoints of the nodes it connects
-    function connectorCol() {
-      return `<div style="position:relative;height:100%;display:flex;align-items:stretch;">
-        <div style="width:${connW}px;position:relative;">
-          <div style="position:absolute;top:50%;left:0;right:0;height:1px;background:${border};transform:translateY(-50%);"></div>
-        </div>
-      </div>`;
-    }
-
-    // Left connector: single horizontal line from root to L1 column midpoint
-    const leftConn = `<div style="display:flex;align-items:center;height:100%;">
-      <div style="width:${connW}px;height:1px;background:${border};"></div>
+    // One parent on the left, two equal rows on the right: the arms meet the middle of each row.
+    const bracket = `<div style="position:relative;height:100%;width:${connW}px;">
+      <div style="position:absolute;top:50%;left:0;width:50%;height:1px;background:${line};"></div>
+      <div style="position:absolute;top:25%;bottom:25%;left:50%;width:1px;background:${line};"></div>
+      <div style="position:absolute;top:25%;left:50%;right:0;height:1px;background:${line};"></div>
+      <div style="position:absolute;bottom:25%;left:50%;right:0;height:1px;background:${line};"></div>
     </div>`;
-
-    // Right connector: vertical spine + horizontal branches to each leaf row
-    // We use a flex column matching the L1 column layout
-    const rightConn = `<div style="display:flex;flex-direction:column;gap:${gap}px;height:100%;width:${connW}px;position:relative;">
-      <div style="flex:1;position:relative;display:flex;align-items:center;">
-        <div style="position:absolute;top:50%;left:0;width:100%;height:1px;background:${border};"></div>
-      </div>
-      <div style="height:${opSize + gap * 2}px;"></div>
-      <div style="flex:1;position:relative;display:flex;align-items:center;">
-        <div style="position:absolute;top:50%;left:0;width:100%;height:1px;background:${border};"></div>
-      </div>
-    </div>`;
+    const straight = `<div style="display:flex;align-items:center;"><div style="width:${connW}px;height:1px;background:${line};"></div></div>`;
 
     const callout = `<div style="border-left:3px solid ${navy};padding-left:${nodePad}px;">
-      <span style="font-family:${fontFamily};font-size:${labelFont}px;font-weight:600;color:${textMuted};">Key insight: </span><span style="font-family:${fontFamily};font-size:${labelFont}px;color:${textMuted};">Volume erosion (−8% vs plan) in mid-tier segment is the primary driver of revenue miss — market share loss of 3.2pp, not pricing, is the root cause.</span>
+      <span style="font-family:${fontFamily};font-size:${labelFont}px;font-weight:600;color:${textMuted};">Key insight: </span><span style="font-family:${fontFamily};font-size:${labelFont}px;color:${textMuted};">Volume erosion (−8% vs plan) in mid-tier segment is the primary driver of revenue miss — market share loss of 2.8pp, not pricing, is the root cause.</span>
     </div>`;
 
     return `<style>${INTER_CSS}</style>
 <div class="h-full w-full" style="display:grid;grid-template-rows:minmax(0,1fr) auto;gap:${gap}px;padding:2px;overflow:hidden;">
-  <!-- Main driver tree -->
-  <div style="display:grid;grid-template-columns:minmax(0,1fr) ${connW}px minmax(0,1fr) ${connW}px minmax(0,1fr);align-items:stretch;gap:0;min-height:0;">
-
-    <!-- Col 1: Root node -->
-    ${rootNode('Total Revenue', '$4.2B', '−$180M vs plan')}
-
-    <!-- Col 2: Left connector -->
-    ${leftConn}
-
-    <!-- Col 3: L1 nodes stacked with operator -->
-    <div style="display:flex;flex-direction:column;gap:${gap}px;justify-content:center;">
-      ${l1Node('Volume', '12.4M', '−8% vs plan', danger)}
-      ${operator('×')}
-      ${l1Node('Avg Price', '$338', '+2% vs plan', blue)}
-    </div>
-
-    <!-- Col 4: Right connectors -->
-    ${rightConn}
-
-    <!-- Col 5: 2×2 leaf grid -->
-    <div style="display:flex;flex-direction:column;gap:${gap}px;justify-content:center;">
-      <div style="display:grid;grid-template-columns:1fr 1fr;gap:${gap}px;">
-        ${leafNode('Mkt Size', '48M', '+2% vs plan', blue)}
-        ${leafNode('Mkt Share', '25.8%', '−3.2pp vs plan', danger, true)}
+  <!-- Main driver tree: every branch is a row of equal height, so the connectors stay aligned -->
+  <div style="display:grid;grid-template-columns:minmax(0,1fr) ${connW}px minmax(0,3fr);align-items:center;min-height:0;">
+    ${rootNode('Total Revenue', '$4.2B', '−$280M vs plan')}
+    <div style="align-self:stretch;">${bracket}</div>
+    <div style="position:relative;display:grid;grid-template-rows:1fr 1fr;height:100%;">
+      <div style="display:grid;grid-template-columns:minmax(0,1fr) ${connW}px minmax(0,1.6fr);align-items:center;">
+        ${l1Node('Volume', '12.4M', '−8% vs plan', danger)}
+        ${straight}
+        <div style="display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:${gap}px;">
+          ${leafNode('Mkt Size', '48M', '+2% vs plan', blue)}
+          ${operator('×')}
+          ${leafNode('Mkt Share', '25.8%', '−2.8pp vs plan', danger, true)}
+        </div>
       </div>
-      <div style="display:grid;grid-template-columns:1fr 1fr;gap:${gap}px;">
-        ${leafNode('List Price', '$395', '+4% vs plan', blue)}
-        ${leafNode('Discount', '14.4%', '+1.8pp vs plan', danger)}
+      <div style="display:grid;grid-template-columns:minmax(0,1fr) ${connW}px minmax(0,1.6fr);align-items:center;">
+        ${l1Node('Avg Price', '$338', '+2% vs plan', blue)}
+        ${straight}
+        <div style="display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:${gap}px;">
+          ${leafNode('List Price', '$395', '+4% vs plan', blue)}
+          ${operator('less')}
+          ${leafNode('Discount', '14.4%', '+1.8pp vs plan', danger)}
+        </div>
       </div>
+      <div style="position:absolute;top:50%;left:0;width:calc((100% - ${connW}px) / 2.6);transform:translateY(-50%);">${operator('×')}</div>
     </div>
-
   </div>
 
   <!-- Callout -->

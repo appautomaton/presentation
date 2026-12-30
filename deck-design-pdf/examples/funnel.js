@@ -28,7 +28,7 @@ module.exports = {
   proves: 'pipeline conversion by stage with dropoff rates',
   data: 'Sales pipeline: awareness through closed-won with conversion rates',
   sectionLabel: 'Pipeline Conversion',
-  actionTitle: 'Proposal-to-close is the critical bottleneck at 22% conversion vs. 35% industry benchmark',
+  actionTitle: 'Proposals are the weakest step: only 44% reach negotiation, and half of those close',
   source: 'Source: CRM pipeline analytics, trailing 12 months',
   exhibitId: 'Exhibit T4.6',
 
@@ -106,7 +106,9 @@ module.exports = {
     // value, and conversion rate from the previous stage — all in one
     // label, no graphic elements needed.
     const dataItems = stages.map((name, i) => {
-      const lblColor = contrastColor(stageColors[i]);
+      // A stage too narrow for its label gets it on the right, in dark text.
+      const outside = values[i] / values[0] < 0.25;
+      const lblColor = outside ? textColor : contrastColor(stageColors[i]);
       const convRate = i > 0 ? Math.round(values[i] / values[i - 1] * 100) + '% conv.' : '';
       // Muted color for conversion annotation — lighter on dark bg, darker on light bg
       const convColor = lblColor === labelOnDark ? '#BFCFDF' : textMuted;
@@ -116,6 +118,7 @@ module.exports = {
         value: values[i],
         itemStyle: { color: stageColors[i], borderWidth: 0 },
         label: {
+          position: outside ? 'right' : 'inside',
           color: lblColor,
           rich: {
             name: {

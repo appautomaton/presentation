@@ -94,7 +94,7 @@ module.exports = {
       chart.setOption({
         animation: false,
         tooltip: { show: false },
-        grid: { left: 2, right: 2, top: 2, bottom: 2 },
+        grid: { left: 2, right: 2, top: 2, bottom: ${vmFont + 22} },
         xAxis: {
           type: 'category',
           data: ${JSON.stringify(periods)},
@@ -106,7 +106,7 @@ module.exports = {
         },
         yAxis: {
           type: 'category',
-          data: ${JSON.stringify(cohorts)},
+          data: ${JSON.stringify(cohorts)}, inverse: true,
           axisLine: { show: false },
           axisTick: { show: false },
           axisLabel: { fontSize: ${axisFont}, fontFamily: '${fontFamily}', color: '${textColor}' },
@@ -126,14 +126,14 @@ module.exports = {
         },
         series: [{
           type: 'heatmap',
-          data: ${JSON.stringify(data)},
+          data: ${JSON.stringify(data.map(([cohort, period, pct]) => ({
+            value: [period, cohort, pct], label: { color: pct > 95 ? '#ffffff' : textColor } })))},
           label: {
             show: true,
             fontSize: ${fontSize},
             fontWeight: 'bold',
             fontFamily: '${fontFamily}',
-            color: (p) => p.data[2] >= 75 ? '#ffffff' : '${textColor}',
-            formatter: (p) => p.data[2] + '%',
+            formatter: (p) => p.value[2] + '%',
           },
           itemStyle: { borderColor: 'transparent', borderWidth: 0 },
         }],

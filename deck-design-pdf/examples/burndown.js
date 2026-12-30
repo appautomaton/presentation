@@ -40,7 +40,7 @@ module.exports = {
   proves: 'progress toward target over time',
   data: 'Cost reduction initiative tracking versus plan',
   sectionLabel: 'Cost Reduction Tracker',
-  actionTitle: 'Cost take-out is tracking 8% ahead of plan with $127M captured through March',
+  actionTitle: 'Cost take-out is tracking 8% ahead of plan with $52M captured through March',
   source: 'Source: Transformation Office, cumulative savings tracker',
   exhibitId: 'Exhibit 18.1',
 
@@ -60,7 +60,7 @@ module.exports = {
     // ── 2. Data ─────────────────────────────────────────────────────────
     const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
     const planData   = [12, 28, 48, 72, 98, 128, 156, 182, 210, 238, 264, 290];
-    const actualData = [15, 38, 127];         // partial year — only months with actuals
+    const actualData = [15, 31, 52];          // partial year — only months with actuals
     const targetValue = 290;                  // horizontal threshold line value
     const targetLabel = 'Target: $' + targetValue + 'M';
     const valueUnit = 'M';
@@ -130,7 +130,7 @@ module.exports = {
             // align:'right' grows text leftward into the grid.
             // offset:[-4,0] nudges anchor inside; grid.right:'10%' catches overflow.
             endLabel: {
-              show: true, formatter: 'Plan', align: 'right', offset: [-4, 0],
+              show: true, formatter: 'Plan', align: 'right', offset: [-12, ${fontSize + 4}],
               fontSize: ${fontSize}, fontFamily: '${fontFamily}', fontWeight: 'bold', color: '${planColor}',
               valueAnimation: false,
             },
@@ -159,7 +159,7 @@ module.exports = {
             itemStyle: { color: '${accent}' },
             // endLabel at the last actual data point (mid-chart, no overflow risk)
             endLabel: {
-              show: true, align: 'right', distance: 8,
+              show: true, distance: 8, offset: [0, -${fontSize}],
               fontSize: ${fontSize}, fontFamily: '${fontFamily}', fontWeight: 'bold', color: '${accent}',
               formatter: 'Actual\\n$${actualData[actualData.length - 1]}${valueUnit}',
               valueAnimation: false,

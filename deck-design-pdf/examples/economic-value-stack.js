@@ -63,14 +63,14 @@ module.exports = {
 
     // Build series
     const seriesConfig = segments.map((seg) => ({
-      name: seg.name,
+      name: seg.name + ' $' + seg.value + valueUnit,
       type: 'bar',
       stack: 'eve',
       data: [seg.value],
       barWidth: barWidth,
       itemStyle: { color: seg.color, borderRadius: 0 },
       label: {
-        show: seg.value >= 80,
+        show: seg.value / total * tokens.width > 4.5 * fontSize,
         position: 'inside',
         fontSize: fontSize,
         fontFamily: fontFamily,
@@ -97,7 +97,7 @@ module.exports = {
           textStyle: { fontSize: ${fontSize - 1}, fontFamily: '${fontFamily}', color: '${textMuted}' },
           itemWidth: 12, itemHeight: 12,
         },
-        grid: { left: 2, right: 2, top: 2, bottom: 2 },
+        grid: { left: 2, right: 2, top: 2, bottom: ${(tokens.width < 900 ? 3 : 2) * (fontSize + 8) + 14} },
         xAxis: {
           type: 'value', max: ${total},
           axisLine:  { lineStyle: { color: '${axisLine}' } },

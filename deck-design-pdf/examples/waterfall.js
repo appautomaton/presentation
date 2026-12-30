@@ -58,7 +58,6 @@ module.exports = {
     // ── 3. Sizing limits ────────────────────────────────────────────────
     const fontSizeRange   = [9, 16];          // [min, max] px for axis/value labels
     const barWidthRange   = [14, 52];         // [min, max] px bar thickness
-    const rotateRange     = [40, 15];         // [min, max] degrees — more rotation at small sizes
     const valueFontRange  = [8, 16];          // [min, max] px for bar value labels
 
     // ── Responsive sizing (computed — don't edit) ───────────────────────
@@ -71,7 +70,6 @@ module.exports = {
 
     const fontSize  = lerp(fontSizeRange);
     const barWidth  = lerp(barWidthRange);
-    const labelRotate = lerp(rotateRange);
     const valueFont = lerp(valueFontRange);
 
     // ── Build waterfall bar data ────────────────────────────────────────
@@ -89,7 +87,9 @@ module.exports = {
       running = next;
     }
     bars.push({ label: endLabel, base: 0, value: running, raw: running, total: true });
-    const floor = Math.min(...bars.map(b => b.total ? 0 : Math.min(b.base, b.base + b.value))) - 160;
+    const floor = Math.min(...bars.map(b => b.total ? 0 : Math.min(b.base, b.base + b.value)));
+
+    const ceiling = Math.ceil(Math.max(...bars.map(b => b.base + b.value)) * 1.08 / 500) * 500;
 
     // ── Template ────────────────────────────────────────────────────────
     return `<div class="h-full w-full">
@@ -113,11 +113,11 @@ module.exports = {
           axisLine:  { lineStyle: { color: '${axisLine}' } },
           axisTick:  { show: false },
           axisLabel: { fontSize: ${fontSize}, fontFamily: '${fontFamily}', color: '${textMuted}',
-                       interval: 0, rotate: ${labelRotate} },
+                       interval: 0, width: ${Math.floor(tokens.width / (bars.length + 2))}, overflow: 'break' },
         },
         yAxis: {
           type: 'value',
-          min: ${floor},
+          min: ${floor}, max: ${ceiling},
           axisLine:  { show: false },
           axisTick:  { show: false },
           axisLabel: { fontSize: ${fontSize}, fontFamily: '${fontFamily}', color: '${textMuted}',
@@ -154,7 +154,7 @@ module.exports = {
               color: '${textColor}',
               formatter: (params) => {
                 if (params.data.total) return '$' + (params.data.raw / 1000).toFixed(1) + 'B';
-                return (params.data.raw >= 0 ? '+' : '') + '$' + params.data.raw + '${valueUnit}';
+                return (params.data.raw >= 0 ? '+$' : '\u2212$') + Math.abs(params.data.raw) + '${valueUnit}';
               },
             },
           },

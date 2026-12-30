@@ -45,7 +45,7 @@ module.exports = {
   proves:       'current vs. recommended resource allocation across channels and segments',
   data:         'Sales coverage reallocation across 4 channels × 4 segments',
   sectionLabel: 'Commercial Reallocation',
-  actionTitle:  'Shift 40 sales reps from low-ROI SMB field coverage to high-growth Mid-Market digital',
+  actionTitle:  'Move 25 field and inside sales roles to channel and digital coverage without adding headcount',
   source:       'Source: Sales capacity model, CRO planning team',
   exhibitId:    'Exhibit 13.1',
 

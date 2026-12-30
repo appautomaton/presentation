@@ -55,6 +55,9 @@ module.exports = {
       return `background:${background};color:${color};font-weight:${accent ? 700 : 600};`;
     };
 
+    // Scores come from the ratings and weights above, never typed in
+    const score = (vendor) => (criteria.reduce((sum, c) => sum + c[vendor] * parseFloat(c.weight), 0) / 100).toFixed(1);
+
     const rows = criteria.map((item) => `<tr style="border-bottom:1px solid ${borderSoft};">
       <td style="padding:${cellPadY}px ${cellPadX}px;text-align:left;color:${textStrong};font-weight:500;font-size:${bodyFont}px;">${item.name}</td>
       <td style="padding:${cellPadY}px ${cellPadX}px;text-align:center;font-size:${bodyFont}px;border-left:1px solid rgba(18,58,99,0.10);border-right:1px solid rgba(18,58,99,0.10);${scoreCell(item.a, true)}">${item.a}</td>
@@ -100,10 +103,10 @@ module.exports = {
       ${rows}
       <tr style="border-top:2px solid ${navy};">
         <td style="padding:${cellPadY}px ${cellPadX}px;font-size:${bodyFont}px;font-weight:700;color:${navy};">Weighted score</td>
-        <td style="padding:${cellPadY}px ${cellPadX}px;text-align:center;font-size:${bodyFont}px;font-weight:700;color:${navy};background:rgba(18,58,99,0.08);border-left:1px solid rgba(18,58,99,0.10);border-right:1px solid rgba(18,58,99,0.10);">4.2 <span style="font-size:${microFont}px;font-weight:400;color:${textMuted};">/ 5.0</span></td>
-        <td style="padding:${cellPadY}px ${cellPadX}px;text-align:center;font-size:${bodyFont}px;font-weight:700;color:${navy};">3.7</td>
-        <td style="padding:${cellPadY}px ${cellPadX}px;text-align:center;font-size:${bodyFont}px;font-weight:700;color:${navy};">3.5</td>
-        <td style="padding:${cellPadY}px ${cellPadX}px;text-align:center;font-size:${bodyFont}px;font-weight:700;color:${navy};">2.7</td>
+        <td style="padding:${cellPadY}px ${cellPadX}px;text-align:center;font-size:${bodyFont}px;font-weight:700;color:${navy};background:rgba(18,58,99,0.08);border-left:1px solid rgba(18,58,99,0.10);border-right:1px solid rgba(18,58,99,0.10);">${score('a')} <span style="font-size:${microFont}px;font-weight:400;color:${textMuted};">/ 5.0</span></td>
+        <td style="padding:${cellPadY}px ${cellPadX}px;text-align:center;font-size:${bodyFont}px;font-weight:700;color:${navy};">${score('b')}</td>
+        <td style="padding:${cellPadY}px ${cellPadX}px;text-align:center;font-size:${bodyFont}px;font-weight:700;color:${navy};">${score('c')}</td>
+        <td style="padding:${cellPadY}px ${cellPadX}px;text-align:center;font-size:${bodyFont}px;font-weight:700;color:${navy};">${score('d')}</td>
         <td style="padding:${cellPadY}px ${cellPadX}px;text-align:center;font-size:${bodyFont}px;color:${textMuted};">100%</td>
       </tr>
     </tbody>

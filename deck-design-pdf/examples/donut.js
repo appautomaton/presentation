@@ -98,7 +98,7 @@ module.exports = {
     const cardPad     = lerp(cardPadRange);
 
     const compact = minDim < 400;
-    const donutRadius = compact ? ['34%', '58%'] : ['30%', '48%'];
+    const donutRadius = compact ? ['34%', '68%'] : [0.5, 1].map(k => Math.round(k * Math.min(84, 76 * tokens.width / tokens.height)) + '%');
     const donutCenterY = compact ? '46%' : '50%';
     const cardColumns = compact ? 1 : 2;
     const chartGap = Math.max(8, lerp([8, 16]));
@@ -121,9 +121,12 @@ module.exports = {
     `).join('');
 
     // ── Per-donut ECharts data ────────────────────────────────────────
+    // Light slices take dark text. A slice under 8% puts its label outside the ring.
+    const labelColors = ['#fff', '#fff', textColor, textColor];
     const addColors = (data) => data.map((d, i) => ({
       ...d,
       itemStyle: { color: segmentColors[i] },
+      label: d.value < 8 ? { position: 'outside', color: textColor } : { color: labelColors[i] },
     }));
 
     const revenueItems = addColors(revenueData);
@@ -158,7 +161,7 @@ module.exports = {
             radius: ${JSON.stringify(donutRadius)},
             center: ['25%', '${donutCenterY}'],
             avoidLabelOverlap: false,
-            labelLine: { show: false },
+            labelLine: { show: false, length: 4, length2: 2 },
             label: {
               show: true,
               position: 'inside',
@@ -176,7 +179,7 @@ module.exports = {
             radius: ${JSON.stringify(donutRadius)},
             center: ['75%', '${donutCenterY}'],
             avoidLabelOverlap: false,
-            labelLine: { show: false },
+            labelLine: { show: false, length: 4, length2: 2 },
             label: {
               show: true,
               position: 'inside',

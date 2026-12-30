@@ -41,7 +41,7 @@ module.exports = {
     // ── 2. Data ─────────────────────────────────────────────────────────
     const rows = ['BU Alpha', 'BU Beta', 'BU Gamma', 'BU Delta', 'BU Epsilon'];
     const cols = ['Product Dev', 'Analytics', 'Customer Exp', 'Supply Chain', 'Digital Mktg', 'Talent Mgmt'];
-    // [colIndex, rowIndex, value]
+    // [rowIndex, colIndex, value]
     const data = [
       [0,0,4.2],[0,1,3.8],[0,2,3.5],[0,3,2.1],[0,4,3.9],[0,5,3.2],
       [1,0,3.6],[1,1,4.5],[1,2,3.0],[1,3,2.4],[1,4,2.8],[1,5,3.6],
@@ -81,16 +81,17 @@ module.exports = {
       chart.setOption({
         animation: false,
         tooltip: { show: false },
-        grid: { left: 2, right: 2, top: 2, bottom: 2 },
+        grid: { left: 2, right: 2, top: 2, bottom: ${fontSize + 22} },
         xAxis: {
           type: 'category', data: ${JSON.stringify(cols)}, position: 'top',
           axisLine: { show: false },
           axisTick: { show: false },
-          axisLabel: { fontSize: ${fontSize}, fontFamily: '${fontFamily}', color: '${textMuted}', interval: 0 },
+          axisLabel: { fontSize: ${fontSize}, fontFamily: '${fontFamily}', color: '${textMuted}', interval: 0,
+                       width: ${Math.floor(tokens.width / (cols.length + 2))}, overflow: 'break' },
           splitArea: { show: false },
         },
         yAxis: {
-          type: 'category', data: ${JSON.stringify(rows)},
+          type: 'category', data: ${JSON.stringify(rows)}, inverse: true,
           axisLine: { show: false },
           axisTick: { show: false },
           axisLabel: { fontSize: ${fontSize}, fontFamily: '${fontFamily}', color: '${textColor}' },
@@ -106,14 +107,14 @@ module.exports = {
         },
         series: [{
           type: 'heatmap',
-          data: ${JSON.stringify(data)},
+          data: ${JSON.stringify(data.map(([row, col, value]) => ({
+            value: [col, row, value], label: { color: value >= 3.8 ? '#ffffff' : textColor } })))},
           label: {
             show: true,
             fontSize: ${fontSize},
             fontFamily: '${fontFamily}',
             fontWeight: 'bold',
-            formatter: (p) => p.data[2].toFixed(1),
-            color: (p) => p.data[2] >= 3.5 ? '#ffffff' : '${textColor}',
+            formatter: (p) => p.value[2].toFixed(1),
           },
           itemStyle: { borderColor: 'transparent', borderWidth: 0 },
         }],

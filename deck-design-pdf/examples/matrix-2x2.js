@@ -25,7 +25,7 @@ module.exports = {
   proves: 'strategic positioning on two dimensions',
   data: 'Business units positioned by growth versus margin',
   sectionLabel: 'Portfolio Strategy',
-  actionTitle: 'Two business units warrant accelerated investment based on growth-margin position',
+  actionTitle: 'Three business units warrant accelerated investment based on growth-margin position',
   source: 'Source: BU financials FY2025',
   exhibitId: 'Exhibit 7.1',
 

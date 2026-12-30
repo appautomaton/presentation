@@ -35,7 +35,6 @@ module.exports = {
     const textLight    = '#8BA5BD';
     const priorColor   = '#C7D5E5';
     const planColor    = '#8BA5BD';
-    const actualColor  = '#2E7D9B';
     const actualAccent = '#123A63';           // actual bars that beat plan
     const axisLine     = '#C7D5E5';
     const gridLine     = '#E4EDF7';
@@ -46,8 +45,6 @@ module.exports = {
     const plan       = [900, 940, 990, 1040];
     const actual     = [880, 920, 1020, 1080];
     const valueUnit  = 'M';
-    // Actual bars that beat plan get accent color (index based)
-    const beatPlanFrom = 2;                   // Q3 onward
 
     // ── 3. Sizing limits ────────────────────────────────────────────────
     const fontSizeRange = [10, 15];           // [min, max] px for labels
@@ -80,7 +77,7 @@ module.exports = {
           textStyle: { fontSize: ${fontSize}, fontFamily: '${fontFamily}', color: '${textMuted}' },
           itemWidth: 14, itemHeight: 14,
         },
-        grid: { left: 2, right: 2, top: 2, bottom: 2 },
+        grid: { left: 2, right: 2, top: 2, bottom: ${2 * fontSize + 28} },
         xAxis: {
           type: 'category',
           data: ${JSON.stringify(categories)},
@@ -117,10 +114,7 @@ module.exports = {
             name: 'Actual', type: 'bar',
             data: ${JSON.stringify(actual)},
             barWidth: ${barWidth},
-            itemStyle: {
-              color: (params) => params.dataIndex >= ${beatPlanFrom} ? '${actualAccent}' : '${actualColor}',
-              borderRadius: [4, 4, 0, 0],
-            },
+            itemStyle: { color: '${actualAccent}', borderRadius: [4, 4, 0, 0] },
             label: { show: true, position: 'top', fontSize: ${fontSize - 1}, fontFamily: '${fontFamily}', fontWeight: 'bold', color: '${textColor}' },
           },
         ],

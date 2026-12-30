@@ -92,7 +92,7 @@ module.exports = {
         ${cell('Total',    `text-align:left;font-weight:700;color:${textStrong};`)}
         ${cell('3,880',    `text-align:right;font-variant-numeric:tabular-nums;color:${textStrong};`)}
         ${cell('+9%',      `text-align:right;font-weight:700;color:${positive};`)}
-        ${cell('23.1%',    `text-align:right;font-variant-numeric:tabular-nums;color:${textStrong};`)}
+        ${cell('23.4%',    `text-align:right;font-variant-numeric:tabular-nums;color:${textStrong};`)}
         ${cell('+130bps',  `text-align:right;font-weight:700;color:${positive};`)}
         ${cell('11,050',   `text-align:right;font-variant-numeric:tabular-nums;color:${textStrong};`)}
       </tr>

@@ -25,7 +25,7 @@ module.exports = {
   proves: 'growth initiatives mapped across time horizons with investment and expected return',
   data: 'Growth portfolio across 3 horizons with 9 initiatives',
   sectionLabel: 'Growth Strategy',
-  actionTitle: 'Portfolio is skewed toward H1: H2 and H3 pipeline needs $45M incremental investment to close the 2028 growth gap',
+  actionTitle: 'H1 takes a third of the investment but yields a fifth of returns: H2 and H3 need $45M more',
   source: 'Source: Strategy team, growth initiative portfolio review',
   exhibitId: 'Exhibit 20.1',
 
@@ -72,7 +72,7 @@ module.exports = {
       },
     ];
 
-    const callout = 'H1 accounts for 33% of investment but only 20% of 5-year returns. Shift $45M to H2 market entry and H3 incubation.';
+    const callout = 'H1 accounts for 33% of investment but only 20% of 5-year returns. Add $45M to H2 market entry and H3 incubation.';
 
     // ── 3. Sizing limits ────────────────────────────────────────────────
     const horizonIdRange    = [18, 28];     // [min, max] px for H1/H2/H3

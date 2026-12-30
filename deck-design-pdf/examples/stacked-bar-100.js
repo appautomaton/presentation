@@ -94,7 +94,7 @@ module.exports = {
           textStyle: { fontSize: ${fontSize}, fontFamily: '${fontFamily}', color: '${textMuted}' },
           itemWidth: 14, itemHeight: 14,
         },
-        grid: { left: 2, right: 2, top: 2, bottom: 2 },
+        grid: { left: 2, right: 2, top: 2, bottom: ${2 * fontSize + 28} },
         xAxis: {
           type: 'category',
           data: ${JSON.stringify(categories)},

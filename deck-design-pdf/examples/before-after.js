@@ -13,7 +13,7 @@ module.exports = {
   proves: 'impact of intervention across mixed units',
   data: 'Operational metrics before and after process automation',
   sectionLabel: 'Impact Assessment',
-  actionTitle: 'Process automation reduced cycle time by 42% and error rate by 68%',
+  actionTitle: 'Process automation reduced cycle time by 43% and error rate by 68%',
   source: 'Source: Operations dashboard, 90-day post-implementation review',
   exhibitId: 'Exhibit 19.1',
 
@@ -42,7 +42,7 @@ module.exports = {
     const metrics = [
       { name: 'Error rate',   before: '12.4%',   after: '4.0%',    delta: '−68%' },
       { name: 'Manual steps', before: '23',       after: '8',        delta: '−65%' },
-      { name: 'Cycle time',   before: '47 days',  after: '27 days',  delta: '−42%' },
+      { name: 'Cycle time',   before: '47 days',  after: '27 days',  delta: '−43%' },
       { name: 'Throughput',   before: '340/day',  after: '580/day',  delta: '+71%' },
       { name: 'Cost per txn', before: '$8.50',    after: '$3.20',    delta: '−62%' },
     ];

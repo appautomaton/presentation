@@ -50,10 +50,10 @@ module.exports = {
     // Agents should adjust these if end values change — lines ending close
     // together need vertical separation so labels don't overlap.
     const series = [
-      { name: 'Company A', data: [100, 118, 142, 175, 210, 240], color: accent,     weight: 'bold', primary: true, labelOffset: [-8, 0] },
-      { name: 'Company B', data: [100, 108, 118, 130, 138, 148], color: accentAlt,  weight: 'normal', labelOffset: [-8, -8] },
-      { name: 'Market',    data: [100, 106, 114, 122, 130, 140], color: textLight,  weight: 'normal', dashed: true, noSymbol: true, labelOffset: [-8, 0] },
-      { name: 'Company C', data: [100, 105, 112, 120, 125, 132], color: axisLineClr, weight: 'normal', labelOffset: [-8, 8] },
+      { name: 'Company A', data: [100, 118, 142, 175, 210, 240], color: accent,     weight: 'bold', primary: true, labelOffset: [0, 0] },
+      { name: 'Company B', data: [100, 108, 118, 130, 138, 148], color: accentAlt,  weight: 'normal', labelOffset: [0, -8] },
+      { name: 'Market',    data: [100, 106, 114, 122, 130, 140], color: textLight,  weight: 'normal', dashed: true, noSymbol: true, labelOffset: [0, 0] },
+      { name: 'Company C', data: [100, 105, 112, 120, 125, 132], color: axisLineClr, weight: 'normal', labelOffset: [0, 8] },
     ];
     const baseValue    = 100;                 // horizontal threshold line
     const baseLabel    = 'Base = 100';
@@ -78,6 +78,9 @@ module.exports = {
     const pointSize = Math.max(ptMin, Math.min(ptMax,
       Math.round(ptMin + (minDim - 300) / (720 - 300) * (ptMax - ptMin))));
 
+    // Room on the right for the line names
+    const labelRoom = Math.round(Math.max(...series.map(s => s.name.length)) * fontSize * 0.6) + 14;
+
     // ── Build ECharts series ────────────────────────────────────────────
     const echartsSeriesJSON = JSON.stringify(series.map((s, i) => {
       const isPrimary = !!s.primary;
@@ -101,9 +104,9 @@ module.exports = {
         show: true,
         formatter: s.name,
         fontSize, fontFamily, fontWeight: 'bold',
-        color: s.color,
-        align: 'right',
-        offset: s.labelOffset || [-8, 0],
+        color: s.primary ? s.color : textMuted,
+        distance: 8,
+        offset: s.labelOffset || [0, 0],
         valueAnimation: false,
       };
       // Attach markLine to the first series for the base threshold
@@ -137,7 +140,7 @@ module.exports = {
         animation: false,
         tooltip: { show: false },
         legend: { show: false },
-        grid: { left: 2, right: 2, top: 2, bottom: 2 },
+        grid: { left: 2, right: ${labelRoom}, top: 8, bottom: 2 },
         xAxis: {
           type: 'category',
           data: ${JSON.stringify(categories)},
@@ -153,7 +156,7 @@ module.exports = {
           axisLine:  { show: false },
           axisTick:  { show: false },
           axisLabel: { fontSize: ${fontSize}, fontFamily: '${fontFamily}', color: '${textMuted}',
-                       formatter: (v) => v + 'x' },
+                       formatter: '{value}' },
           splitLine: { lineStyle: { color: '${gridLine}', type: 'dashed' } },
         },
         series: ${echartsSeriesJSON},

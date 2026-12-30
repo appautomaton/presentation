@@ -21,7 +21,7 @@ module.exports = {
   proves: 'cumulative contribution and the 80/20 rule',
   data: 'Defect categories ranked by frequency with cumulative line',
   sectionLabel: 'Root Cause Analysis',
-  actionTitle: 'Top 3 defect categories account for 78% of all quality issues',
+  actionTitle: 'Top 3 defect categories account for 79% of all quality issues',
   source: 'Source: Quality management system, Q1 2026 (n=910 defects)',
   exhibitId: 'Exhibit T4.2',
 
@@ -71,7 +71,10 @@ module.exports = {
     const pointSize = Math.max(pointSizeRange[0], Math.min(pointSizeRange[1],
       Math.round(pointSizeRange[0] + (minDim - 300) / (720 - 300) * (pointSizeRange[1] - pointSizeRange[0]))));
 
-    const labelRotate = tokens.width < 400 ? 25 : 15;
+    // The longest word sets the axis font, so no label breaks inside a word
+    const labelWidth = Math.floor(tokens.width / (categories.length + 0.6));
+    const longest = Math.max(...categories.join(' ').split(' ').map(w => w.length));
+    const axisFont = Math.max(8, Math.min(fontSize, Math.floor(labelWidth / longest / 0.58)));
 
     // ── Template ────────────────────────────────────────────────────────
     return `<div class="h-full w-full">
@@ -85,17 +88,17 @@ module.exports = {
       chart.setOption({
         animation: false,
         tooltip: { show: false },
-        grid: { left: 2, right: 2, top: 2, bottom: 2 },
+        grid: { left: 2, right: 2, top: ${fontSize + 14}, bottom: 2 },
         xAxis: {
           type: 'category', data: ${JSON.stringify(categories)},
           axisLine:  { lineStyle: { color: '${axisLine}' } },
           axisTick:  { show: false },
-          axisLabel: { fontSize: ${fontSize}, fontFamily: '${fontFamily}', color: '${textMuted}',
-                       interval: 0, rotate: ${labelRotate} },
+          axisLabel: { fontSize: ${axisFont}, fontFamily: '${fontFamily}', color: '${textMuted}',
+                       interval: 0, width: ${labelWidth}, overflow: 'break' },
         },
         yAxis: [
           {
-            type: 'value', position: 'left',
+            type: 'value', position: 'left', max: ${total},
             axisLine: { show: false }, axisTick: { show: false },
             axisLabel: { fontSize: ${fontSize}, fontFamily: '${fontFamily}', color: '${textMuted}' },
             splitLine: { lineStyle: { color: '${gridLine}', type: 'dashed' } },
@@ -110,7 +113,8 @@ module.exports = {
         series: [
           {
             name: 'Count', type: 'bar', yAxisIndex: 0,
-            data: ${JSON.stringify(counts)},
+            // Tall bars carry their count inside, clear of the cumulative line
+            data: ${JSON.stringify(counts.map(c => c > counts[0] * 0.3 ? { value: c, label: { position: 'insideTop', color: '#ffffff' } } : c))},
             barWidth: ${barWidth},
             itemStyle: {
               color: (p) => p.dataIndex < ${topN} ? '${accent}' : '${mutedBar}',
@@ -125,7 +129,7 @@ module.exports = {
             smooth: false, symbol: 'circle', symbolSize: ${pointSize},
             lineStyle: { width: ${lineWidth}, color: '${lineColor}' },
             itemStyle: { color: '${lineColor}' },
-            label: { show: true, position: 'bottom',
+            label: { show: true, position: 'top', backgroundColor: '#ffffff', padding: [1, 3],
               fontSize: ${fontSize - 1}, fontFamily: '${fontFamily}', color: '${lineColor}',
               formatter: (p) => p.value + '%' },
           },

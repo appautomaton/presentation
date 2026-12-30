@@ -26,7 +26,7 @@ module.exports = {
   proves: 'how value flows from sources through channels to products',
   data: 'Revenue allocation: customer segment → channel → product line',
   sectionLabel: 'Revenue Flow',
-  actionTitle: 'Enterprise services generate 40% of total revenue, flowing primarily through direct sales',
+  actionTitle: 'Enterprise customers bring 47% of revenue, and three quarters of that comes through direct sales',
   source: 'Source: Revenue allocation model FY2025, $M',
   exhibitId: 'Exhibit T4.4',
 
@@ -97,6 +97,11 @@ module.exports = {
     const rightPad  = lerp(rightPadRange);
     const vertPad   = lerp(vertPadRange);
 
+    // Labels of the last column sit inside, or they fall off the right edge.
+    const depth = {};
+    for (const l of links) depth[l.target] = Math.max(depth[l.target] || 0, (depth[l.source] || 0) + 1);
+    const lastDepth = Math.max(...Object.values(depth));
+
     // ── Per-node ECharts data ─────────────────────────────────────────
     const nodeData = nodes.map(n => ({
       name: n.name,
@@ -133,6 +138,7 @@ module.exports = {
           },
           lineStyle: { color: 'gradient', curveness: 0.5, opacity: 0.3 },
           itemStyle: { borderWidth: 0 },
+          levels: [{ depth: ${lastDepth}, label: { position: 'left' } }],
           data: ${JSON.stringify(nodeData)},
           links: ${JSON.stringify(links)},
         }],
