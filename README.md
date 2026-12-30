@@ -6,12 +6,7 @@ Four agent skills for Claude Code, Codex and any agent that reads `SKILL.md`. Th
 
 ![Slide titled "Wind and solar supplied two thirds of world electricity growth since 2019, and almost all of it in 2025", with two stacked charts, growth rates, a regional table and three conclusions](docs/samples/exhibit.svg)
 
-| | |
-|---|---|
-| ![Stacked columns of solar output by region, 2019 to 2025, with totals and three takeaways](docs/samples/stacked.svg) | ![Ranked bars of the wind and solar share in ten countries, with the Netherlands and Germany highlighted](docs/samples/ranked.svg) |
-| ![Table of the eight largest electricity producers, with Brazil highlighted](docs/samples/table.svg) | ![Line chart of solar output indexed to 2019 for China, India, the United States and the EU](docs/samples/pdf.svg) |
-
-These previews show four slides exported from PowerPoint decks and one from a PDF, not mock-ups. The data is real: [Our World in Data](https://github.com/owid/energy-data), downloaded in December 2026.
+This is a slide exported from a PowerPoint deck, not a mock-up. The data is real: [Our World in Data](https://github.com/owid/energy-data), downloaded in December 2026.
 
 ## What you get
 
