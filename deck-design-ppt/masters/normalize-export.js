@@ -4,6 +4,7 @@
  */
 const JSZip = require('jszip');
 const { embedFonts } = require('./embed-fonts');
+const { repairExport } = require('./pptxgenjs-repairs');
 
 // Set dataLabelColor to this value to get dark or light labels, chosen by the fill of the series or the single bar.
 const AUTO_LABEL = '010203';
@@ -60,18 +61,6 @@ function chartXml(xml) {
   });
 }
 
-// PptxGenJS writes a zero as an empty cell, so Edit Data would show a gap. Put the zero back
-// where the chart itself has one, and leave real gaps empty.
-function restoreZeros(sheet, chart) {
-  const zeros = new Set();
-  for (const [, column, first, points] of chart.matchAll(/<c:val>[\s\S]*?<c:f>[^<]*?\$([A-Z]+)\$(\d+)[^<]*<\/c:f>([\s\S]*?)<\/c:val>/g)) {
-    for (const [, index, value] of points.matchAll(/<c:pt idx="(\d+)">\s*<c:v>([^<]*)<\/c:v>/g)) {
-      if (value.trim() && Number(value) === 0) zeros.add(column + (Number(first) + Number(index)));
-    }
-  }
-  return sheet.replace(/<c r="([A-Z]+\d+)"><v><\/v><\/c>/g, (cell, at) => zeros.has(at) ? `<c r="${at}"><v>0</v></c>` : cell);
-}
-
 // A stacked chart whose totals are a line series named Total keeps those totals as formulas,
 // so they follow when someone edits the chart data in PowerPoint. Any other column named Total
 // belongs to the user and stays as it is.
@@ -94,7 +83,7 @@ async function fixWorkbook(zip, part) {
   if (!file) return false;
   const book = await JSZip.loadAsync(await file.async('nodebuffer'));
   const sheet = await book.file('xl/worksheets/sheet1.xml').async('string');
-  const next = sumTotals(restoreZeros(sheet, chart), chart);
+  const next = sumTotals(sheet, chart);
   if (next === sheet) return false;
   book.file('xl/worksheets/sheet1.xml', next);
   zip.file(file.name, await book.generateAsync({ type: 'nodebuffer', compression: 'DEFLATE' }));
@@ -144,7 +133,7 @@ async function eastAsianText(zip, update, option) {
 
 async function normalizeExport(buffer, fonts = [], eastAsian) {
   const zip = await JSZip.loadAsync(buffer);
-  let changed = false;
+  let changed = await repairExport(zip);
   async function update(file, transform) {
     const xml = await file.async('string');
     const result = transform(xml);

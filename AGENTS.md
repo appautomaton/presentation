@@ -62,7 +62,7 @@ When you add a palette, add a row for it to the style table in `SKILL.md` as wel
 
 People choose this skill because they want to edit the deck afterwards. Everything on a slide has to be a real PowerPoint object, and we use an image only for things PowerPoint can't draw.
 
-We build on PptxGenJS 4.0.1. It works well, but one person maintains it and new versions are rare. When it writes something wrong, we correct the file ourselves in `normalize-export.js` or work around it in the pattern. It can also turn text on its side with `textDirection`, which helps with labels in workplans and matrices.
+We build on PptxGenJS 4.0.1. It works well, but one person maintains it and new versions are rare. When it writes something wrong, we correct the file afterwards in `pptxgenjs-repairs.js` or work around it in the pattern. The documents repository uses the same repairs, and its copy is the one to edit. Its `AGENTS.md` says how to copy it here and how to update PptxGenJS. `normalize-export.js` calls the repairs and then adds what our own decks need: label colors, totals, fonts and Asian typefaces. It can also turn text on its side with `textDirection`, which helps with labels in workplans and matrices.
 
 Most patterns share one grid. They fill the space between the title and the footer, and the slide master draws the rest. The full pages `c08` and `c09` are different. There, `frames.js` draws the title, the side column and the notes, because we lay them out together.
 

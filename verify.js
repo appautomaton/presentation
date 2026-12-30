@@ -392,6 +392,20 @@ check('grid charts put every value inside their axes', () => {
   }
 });
 
+check('faults of PptxGenJS are repaired', () => {
+  try {
+    require('child_process').execFileSync(process.execPath, ['pptxgenjs-repairs.test.js', 'deck-design-ppt/masters'], { cwd: ROOT, stdio: 'pipe' });
+  } catch (e) { throw new Error(String(e.stdout || e.stderr).split('\n').filter(l => !l.startsWith('  ok')).join(' ')); }
+});
+
+check('the PptxGenJS repairs match the copy in the documents repository', () => {
+  const documents = path.join(ROOT, '..', 'documents');
+  if (!fs.existsSync(path.join(documents, 'pptx', 'scripts', 'pptxgenjs-repairs.js'))) return 'skipped, documents is not next to this repository';
+  for (const [ours, theirs] of [['deck-design-ppt/masters/pptxgenjs-repairs.js', 'pptx/scripts/pptxgenjs-repairs.js'], ['pptxgenjs-repairs.test.js', 'tests/pptxgenjs-repairs.test.js']]) {
+    assert(fs.readFileSync(path.join(ROOT, ours)).equals(fs.readFileSync(path.join(documents, theirs))), `${ours} differs from ${path.join(documents, theirs)}`);
+  }
+});
+
 check('embedded fonts travel inside the deck unchanged', () => {
   const script = `
     const { createDeck } = require('./deck-design-ppt/masters');

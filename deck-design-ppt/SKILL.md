@@ -191,6 +191,7 @@ The build kit lives in `masters/`:
 | `masters/theme.js` | Palette name → theme object (colors, fonts, flags) |
 | `masters/layouts.js` | Defines slide masters (COVER, CONTENT, DIVIDER, CLOSER) parameterized by theme |
 | `masters/native.js` | Native charts, tables and the sidebar that several patterns share. Use it for custom slides too |
+| `masters/pptxgenjs-repairs.js` | Corrects the mistakes of PptxGenJS. `createDeck` runs it. A build that calls `pptx.write()` itself has to pass the result through `normalizeExport()` |
 | `masters/frames.js` | House frames for full pages: title, navigation, side column, notes |
 | `masters/patterns/*.js` | 24 pattern functions. Each fills content into the body zone. |
 | `masters/patterns/*.slots.md` | Character budgets per pattern (loaded just-in-time) |
@@ -281,6 +282,8 @@ When density level requires [references/craft.md](references/craft.md) (L2+), th
 ### Visuals without a pattern
 
 Dumbbell charts, gauges, process diagrams and scenario cards have no pattern. Build them from native shapes on the grid, driven by one data array, so a changed number moves the shape. Use a native chart whenever PowerPoint has that chart type: shapes cannot be edited as data.
+
+A drawing or a logo can go in as an SVG: `slide.addImage({ path: 'logo.svg', x, y, w, h })`, with the proportions of its `viewBox`. It stays sharp and needs PowerPoint for Windows 1611, for Mac 16.13 or later. It is a picture, so never draw numbers this way. python-pptx cannot read it with `picture.image`.
 
 ## Composition Rules
 

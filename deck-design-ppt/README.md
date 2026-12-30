@@ -36,7 +36,8 @@ deck-design-ppt/
 │   ├── layouts.js           the slide masters
 │   ├── frames.js            title, side column and notes of the full pages
 │   ├── native.js            charts and tables that several patterns share
-│   ├── normalize-export.js  corrects the file that PptxGenJS writes
+│   ├── normalize-export.js  finishes the file: labels, totals, fonts
+│   ├── pptxgenjs-repairs.js corrects the mistakes of PptxGenJS, same file as in the documents repository
 │   ├── embed-fonts.js       puts the fonts into the file
 │   └── patterns/            the 24 patterns, each with a .slots.md that says how much text fits
 ├── palettes/                when to use each style, and its colors
