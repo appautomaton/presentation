@@ -10,8 +10,8 @@ This page and the two below come from editable PowerPoint files. The data is rea
 
 ## What you get
 
-- **Charts you can edit.** Right-click a chart in PowerPoint and change the data. Stacked totals follow. Bars, tables and rating grids are native objects; market maps, bubble matrices, 2×2s and workplans are drawn from shapes.
-- **Numbers that hold.** The builder calculates totals, shares and growth. It stops when a breakout does not add up. The full pages also stop when text does not fit or a real value would print as zero.
+- **Charts you can edit.** Right-click a chart in PowerPoint and change the data. Stacked totals follow. Charts, data tables and rating grids are native objects. Market maps, bubble matrices, 2×2s and workplans are drawn from shapes.
+- **Numbers that hold.** The builder calculates totals, shares and growth. It stops when a breakout does not add up. The full pages also stop before a real value prints as zero, and when they have no room for the text.
 - **Titles that carry the argument.** Each title states a finding. Read in order, the titles alone should make the case.
 - **Typefaces that travel.** McKinsey- and Bain-style decks carry [Delineate](https://github.com/appautomaton/delineate), our own typeface, inside the file. PowerPoint shows it without an install. BCG-style decks use Trebuchet MS, which comes with Windows and macOS.
 
@@ -73,7 +73,7 @@ Decks build offline. Brand previews and custom palettes can request web fonts, s
 
 - The deck is a strong draft. Check its claims against your sources before you present.
 - Embedded fonts are tested in PowerPoint 16.115 for Mac and LibreOffice 26.8, not in PowerPoint for Windows.
-- Chart axes are fixed. After a large change in Edit Data, build the page again: a taller column is cut off, and labels and text beside the chart do not move.
+- Chart axes are fixed. After a large change in Edit Data, build the page again: a taller column is cut off, and totals, targets and text outside the chart stay as they were.
 - Chinese, Japanese and Korean text uses Microsoft YaHei, Yu Gothic or Malgun Gothic from Office. LibreOffice shows another typeface when they are missing.
 
 ## For maintainers

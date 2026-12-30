@@ -19,15 +19,15 @@ A full page for a working deck. The side column is required: it says what the ro
 - **Bars**: 1–2 series, name ≤ 16 chars. Mark the one that carries the claim with `focus: true`
 - **Target**: a dashed line across the bars; label ≤ 14 chars
 - **Pills**: one column at most, for the number the title relies on
-- **Text**: ≤ 45 chars a cell with six rows
-- **Total**: ≤ 20 chars. The page adds the rows up. A rate needs its own `total` value, or `total: null`
+- **Text**: ≤ 45 chars a cell with six rows, or 30 Chinese characters
+- **Total**: ≤ 20 chars. The page adds the rows up. A rate needs its own `total` value, or `total: null`. With a missing value the sum prints as "n/a"
 - **Reading**: ≤ 200 chars under the table. State a pattern across rows, never one row's number again
 
 ## Side column
 - **Title**: ≤ 34 chars. In the BCG frame it continues the page title, so end the title with "…"
 - **Bridge** (optional): heading ≤ 32 chars with its unit; 2–6 steps, label ≤ 14 chars, for one column broken down
 - **Points**: 3 with a bridge, text ≤ 95 chars; 4 without, text ≤ 125 chars. Heading ≤ 36 chars
-- **Conclusion** (optional): ≤ 120 chars, with 3 points and no bridge
+- **Conclusion** (optional): a full sentence, ≤ 120 chars, with 3 points and no bridge
 
 ## Notes and source
 - One line each, ≤ 150 chars

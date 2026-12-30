@@ -31,10 +31,6 @@ deck-design-ppt/
 │   ├── mckinsey.md
 │   ├── bcg.md
 │   └── bain.md
-├── composite-reference-decks/         ← 3 worked example decks (HTML: narrative arc reference only, not used at runtime)
-│   ├── bain-spatial-defense/
-│   ├── bcg-spatial-intelligence-command/
-│   └── mckinsey-visual-reasoning/
 └── libs/                              ← Vendored fonts and icons (FontAwesome, Delineate, Arimo, etc.)
 ```
 

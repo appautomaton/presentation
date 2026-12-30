@@ -19,7 +19,7 @@ A full page for a working deck. The side column is required: it says what the mi
 - **Values**: amounts, never percentages. Widths, shares and the total are calculated
 - **Highlight**: neighbors only, so put them next to each other
 - **Claim**: ≤ 28 chars. It follows a calculated share: "69% **of world coal power**"
-- **Size**: the unit prints once, beside the total. A currency sign goes in `prefix`
+- **Size**: the unit prints once, beside the total. A currency sign goes in `prefix`. Pick a `scale` that leaves ≤ 5 digits
 
 ## Second measure (optional)
 - **Heading**: ≤ 25 chars; unit ≤ 24 chars
@@ -30,7 +30,7 @@ A full page for a working deck. The side column is required: it says what the mi
 ## Side column
 - **Title**: ≤ 34 chars. In the BCG frame it continues the page title, so end the title with "…"
 - **Points**: 3, text ≤ 125 chars; or 4, text ≤ 90 chars. Heading ≤ 36 chars
-- **Conclusion** (optional): ≤ 120 chars
+- **Conclusion** (optional): a full sentence, ≤ 120 chars
 - **Bridge** (optional): in place of the conclusion. heading ≤ 32 chars with its unit; 2–6 steps, label ≤ 14 chars
 
 ## Notes and source

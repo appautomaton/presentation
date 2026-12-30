@@ -31,7 +31,7 @@ function decimalsOf(values, wanted) {
 // A real value must never be printed as zero. shown: [[name, value]] for every number the page prints.
 function assertShown(shown, decimals) {
   const lost = shown.find(([, v]) => v && !Number(v.toFixed(decimals)));
-  if (lost) throw new Error(`"${lost[0]}" is ${lost[1]} and would print as zero with decimals set to ${decimals}. Use a smaller unit, more decimals, or leave it out.`);
+  if (lost) throw new Error(`"${lost[0]}" is ${Number(lost[1].toPrecision(4))} and would print as zero with decimals set to ${decimals}. Use a smaller unit, more decimals, or leave it out.`);
 }
 
 // The length of a bar is its value, so the axis has to include zero. PowerPoint cuts it when the values are close.

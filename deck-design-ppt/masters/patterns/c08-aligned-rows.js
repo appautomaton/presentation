@@ -8,7 +8,7 @@
  *   rows: [{ label, highlight? }],            // 3 to 10
  *   columns: [                                // 2 to 6, at most one with bars
  *     { label, values: [number | null], decimals?, signed?, good?: 'up' | 'down', pill?, total? },
- *     { label, bars: [{ name, values, focus? }], decimals?, signed?, total?: null,     // 1 or 2 series, a native chart
+ *     { label, bars: [{ name, values, focus? }], decimals?, signed?, total?,           // 1 or 2 series, a native chart
  *       target?: { label, value } },                                                   // dashed line across the rows
  *     { label, text: [string], width? } ],
  *   total?: string,                           // name of the total row
@@ -17,14 +17,15 @@
  * }
  *
  * The total row adds up the rows. A column whose numbers do not add up, such as a rate, takes
- * its own `total` value, or `total: null` for none. `good` colors the changes that help. With one
+ * its own `total` value (two of them for two series), or `total: null` for none. With a missing
+ * value the sum is unknown and prints as n/a. `good` colors the changes that help. With one
  * series of bars, highlighted rows keep the color and the others turn gray.
  */
-const { openFrame, sideColumn, lines, textWidth, num, formatCode, NONE, u, pt } = require('../frames');
+const { openFrame, sideColumn, lines, textWidth, num, addUp, formatCode, NONE, u, pt } = require('../frames');
 const { assertShown } = require('../native');
 const { AUTO_LABEL } = require('../normalize-export');
 
-const sum = values => values.reduce((a, v) => a + (v ?? 0), 0);
+const sum = values => values.reduce((a, v) => a + v, 0);
 
 function check(data) {
   const { rows, columns } = data;
@@ -41,6 +42,12 @@ function check(data) {
       continue;
     }
     if (c.bars && (c.bars.length < 1 || c.bars.length > 2)) throw new Error(`${what} takes one or two series of bars.`);
+    if (c.bars?.filter(s => s.focus).length > 1) throw new Error(`Mark one series of ${what} with focus. Both would get the same color.`);
+    const own = c.total == null ? [] : [c.total].flat();
+    if (own.length && (own.length !== (c.bars || [c]).length || !own.every(v => Number.isFinite(v) || (!c.bars && typeof v === 'string')))) {
+      throw new Error(`The total of ${what} needs ${c.bars?.length === 2 ? 'two numbers, one for each series' : 'one number'}. Use null for none.`);
+    }
+    if (c.target) assertShown([[`${c.target.label}, ${c.label}`, c.target.value]], c.decimals ?? 0);
     if (c.target && (!c.bars || !c.target.label || !Number.isFinite(c.target.value))) throw new Error(`The target of ${what} needs bars, a label and a number.`);
     for (const s of c.bars || [c]) {
       if (s.values?.length !== rows.length || !Array.from(s.values).every(v => v === null || Number.isFinite(v))) {
@@ -59,14 +66,16 @@ module.exports = function(slide, pptx, data, theme) {
 
   // ── Widths. The last column stops short of the edge, so a band or an outline has room around it. ──
   const GAP = 24, size = rows.length > 7 ? 15 : 16;
-  const total = c => c.total !== undefined ? c.total : c.values ? sum(c.values) : null;
+  // One total per series: given by the caller, added up, or null when a value is missing. No total row, no total.
+  const totals = c => !data.total || c.text || c.total === null ? [] : c.total !== undefined ? [c.total].flat() : (c.bars || [c]).map(s => addUp(s.values));
+  columns.forEach(c => assertShown(totals(c).filter(Number.isFinite).map(v => [`${data.total}, ${c.label}`, v]), c.decimals ?? 0));
   const print = (c, v) => v === null || v === undefined ? 'n/a' : typeof v === 'string' ? v : num(v, c.decimals ?? 0, c.signed);
   const labelW = Math.min(230, Math.max(110, Math.max(...[...rows.map(r => r.label), data.total || ''].map(l => textWidth(l, size, true))) + 22));
   const widths = columns.map(c => {
     if (c.bars) return 0;
     if (c.text) return c.width || 170;
     // Wide enough for the longest number, and for a heading of two lines.
-    let w = Math.max(c.pill ? 92 : 78, ...[...c.values, data.total ? total(c) : null].map(v => textWidth(print(c, v), size, true) + (c.pill ? 26 : 4)));
+    let w = Math.max(c.pill ? 92 : 78, ...[...c.values, ...totals(c)].map(v => textWidth(print(c, v), size, true) + (c.pill ? 26 : 4)));
     while (w < 150 && lines(c.label, w, 13.5, true) > 2) w += 4;
     return w;
   });
@@ -86,6 +95,14 @@ module.exports = function(slide, pptx, data, theme) {
   const y0 = main.y + 52, rh = Math.min(rows.length < 5 ? 88 : 64, (main.bottom - y0 - totalH - readingH) / rows.length), bars = columns[wide]?.bars;
   const least = bars?.length === 2 ? 36 : 28;
   if (rh < least) throw new Error(`Each row gets ${Math.round(rh)} px and needs ${least}. Use fewer rows, or drop the reading.`);
+
+  const fits = (text, w, z, bold) => lines(text, w, z, bold) * z * 1.22 <= rh - 6;
+  const tall = rows.find(r => !fits(r.label, labelW - 10, size, true));
+  if (tall) throw new Error(`The row label "${tall.label}" does not fit its row. Shorten it.`);
+  // One size for all cells of a text column: the largest that every cell fits.
+  const cellSizes = columns.map((c, j) => c.text && [size - 1, 14, 13, 12].find(z => z < size && c.text.every(cell => fits(cell || '', widths[j], z))));
+  const full = columns.find((c, j) => c.text && !cellSizes[j]);
+  if (full) throw new Error(`A text in "${full.label}" needs more lines than its row has. Shorten it, or use fewer rows.`);
 
   // ── Header ──
   const headColor = F.style === 'tabs' ? X.ink : X.accent;
@@ -110,7 +127,7 @@ module.exports = function(slide, pptx, data, theme) {
     t(row.label, main.x + 10, y, labelW - 10, rh, o);
     columns.forEach((c, j) => {
       const x = xs[j], w = widths[j];
-      if (c.text) return t(c.text[i] || '', x, y, w, rh, { ...o, size: size - 1, bold: false });
+      if (c.text) return t(c.text[i] || '', x, y, w, rh, { ...o, size: cellSizes[j], bold: false });
       if (!c.values) return;
       const v = c.values[i], helps = c.good && v && (c.good === 'up' ? v > 0 : v < 0);
       if (c.pill && v !== null) return F.pill(print(c, v), x + w / 2, y + rh / 2, Math.min(w, textWidth(print(c, v), 14.5, true) + 30), Math.min(30, rh - 8), c.good ? (helps ? X.good : X.context[1]) : X.strong);
@@ -154,7 +171,15 @@ module.exports = function(slide, pptx, data, theme) {
       dataLabelFontSize: pt(13), dataLabelFontFace: X.font, dataLabelColor: inside ? AUTO_LABEL : X.ink,
     });
     F.rule(x + (0 - min) / scale, y0 + 2, 0, rh * rows.length - 4, X.quiet);
-    if (c.target) F.rule(x + (goal - min) / scale, y0 + 2, 0, rh * rows.length - 4, X.mark, 1.5, { dashType: 'dash' });
+    // Where each number stands, for a missing bar and for a target line that would strike it out.
+    const zero = (0 - min) / scale, two = bars.length === 2, bh = rh / (two ? 2.59 : 1.8), gaps = [], line = (goal - min) / scale;
+    bars.forEach((s, k) => s.values.forEach((v, i) => {
+      const cy = rh * (i + 0.5) + (two ? (k ? 0.52 : -0.52) * bh : 0), wide = v == null ? textWidth('n/a', 13) + 8 : room(v);
+      if (v == null) t('n/a', x + zero + 6, y0 + cy - 9, 30, 18, { size: 13, valign: 'middle', color: X.quiet });
+      const end = zero + (v ?? 0) / scale, from = v < 0 ? end - wide : end;
+      if (!inside && line > from - 2 && line < from + wide + 2) gaps.push([cy - 13, cy + 9]);
+    }));
+    if (c.target) F.dashed(x + line, y0 + 2, rh * rows.length - 4, true, gaps, X.mark, 1.5);
   }
   // An outline goes on top of the rows, a band went behind them.
   if (F.style === 'tabs') mark();
@@ -166,9 +191,10 @@ module.exports = function(slide, pptx, data, theme) {
     F.rule(main.x, y, main.w, 0, X.strong, 1.25);
     t(data.total, main.x + 10, y, labelW - 10, totalH, o);
     columns.forEach((c, j) => {
+      const own = totals(c);
+      if (!own.length) return undefined;
       if (c.bars) {
-        if (c.total === null) return undefined;
-        const parts = c.bars.map(s => `${c.bars.length > 1 ? `${s.name} ` : ''}${num(sum(s.values), c.decimals ?? 0, c.signed)}`);
+        const parts = own.map((v, k) => `${c.bars.length > 1 ? `${c.bars[k].name} ` : ''}${print(c, v)}`);
         const small = [15, 14, 13, 12].find(z => textWidth(parts.join('   '), z, true) <= widths[j]);
         if (!small) throw new Error(`The totals of "${c.label}" do not fit their column. Shorten the series names.`);
         let px = xs[j];
@@ -179,12 +205,9 @@ module.exports = function(slide, pptx, data, theme) {
         });
         return undefined;
       }
-      const v = c.values ? total(c) : null;
-      if (v === null) return;
-      if (typeof v === 'number') assertShown([[`${data.total}, ${c.label}`, v]], c.decimals ?? 0);
-      const helps = c.good && typeof v === 'number' && v && (c.good === 'up' ? v > 0 : v < 0);
-      if (c.pill) return F.pill(print(c, v), xs[j] + widths[j] / 2, y + totalH / 2, Math.min(widths[j], textWidth(print(c, v), 14.5, true) + 30), 30, c.good ? (helps ? X.good : X.context[1]) : X.strong);
-      t(print(c, v), xs[j], y, widths[j], totalH, { ...o, align: 'right', fontFace: X.numFont });
+      const [v] = own, helps = c.good && typeof v === 'number' && v && (c.good === 'up' ? v > 0 : v < 0);
+      if (c.pill && typeof v === 'number') return F.pill(print(c, v), xs[j] + widths[j] / 2, y + totalH / 2, Math.min(widths[j], textWidth(print(c, v), 14.5, true) + 30), 30, c.good ? (helps ? X.good : X.context[1]) : X.strong);
+      t(print(c, v), xs[j], y, widths[j], totalH, { ...o, align: c.pill ? 'center' : 'right', fontFace: X.numFont });
     });
     y += totalH;
     F.rule(main.x, y, main.w, 0, X.strong);

@@ -655,6 +655,23 @@ async function builds() {
     for (const [data, why] of [[part({ segments: mix.mix.segments.map((s, i) => ({ ...s, highlight: i !== 1 })) }), /next to each other/],
       [part({ segments: mix.mix.segments.map(s => ({ ...s, values: [1, -1] })) }), /none below zero/], [part({ segments: mix.mix.segments.map(s => ({ ...s, values: [0, 5] })) }), /zero everywhere/],
       [part({ series: ['Direct'] }), /2 to 5 series/], [part({ segments: mix.mix.segments.map(s => ({ ...s, highlight: false })) }), /claim needs/]]) throws(() => page(data)('c09-market-mix'), why);
+    // What a page prints, and how it handles missing values, tiny values and shares close to nothing or everything.
+    const said = (pattern, data) => { const out = []; require(`./deck-design-ppt/masters/patterns/${pattern}`)({ addText: t => out.push([].concat(t).map(r => r.text ?? r).join('')), addShape() {}, addChart() {} },
+      { charts: {} }, data, loadTheme('consulting-bain')); return out; };
+    const rate = c => ({ ...rows, columns: [{ label: 'Rate', bars: [{ name: 'A', values: [90, 70, 50] }], ...c }, rows.columns[0]] });
+    const lastOf = data => said('c08-aligned-rows', data).slice(said('c08-aligned-rows', data).indexOf('Group') + 1)[0];
+    assert(lastOf(rate({ total: 70 })) === '70' && lastOf(rate({})) === '210', 'the total of a rate is added up');
+    assert(lastOf(rate({ bars: [{ name: 'A', values: [90, null, 30] }] })) === 'n/a' && lastOf(column({ label: 'Rate', values: [1, 2, 3] })) === '801', 'a missing value counts as zero');
+    assert(said('c08-aligned-rows', column({ label: 'Net', values: [0.1, 0.2, -0.3], decimals: 1 })).includes('0.0'), 'binary noise stops a sum of zero');
+    const shared = values => said('c09-market-mix', part({ segments: [{ label: 'A', values: values[0], highlight: true }, { label: 'B', values: values[1] }] })).find(t => t.endsWith('of direct sales'));
+    assert(shared([[0.1, 500], [200, 100]]).startsWith('<1%') && shared([[499, 1], [1, 250]]).startsWith('>99%') && shared([[9, 1], [0, 2]]).startsWith('100%'), 'a share close to nothing or everything is rounded away');
+    const bridge = (values, more) => ({ ...rows, panel: { ...base.panel, bridge: { heading: 'Change', total: 'Net', steps: values.map((value, i) => ({ label: ['North America', 'China', 'Europe'][i], value })), ...more } } });
+    for (const [data, why] of [[bridge([10.1, -6, -4]), /print as zero/], [bridge([127500000, -189100000, 36500000]), /no room for its bars/], [rate({ target: { label: 'Floor', value: 0.01 } }), /print as zero/],
+      [rate({ total: [1, 2] }), /needs one number/], [rate({ bars: [1, 2].map(i => ({ name: `S${i}`, values: [1, 2, 3], focus: true })) }), /Mark one series/],
+      [column({ label: 'Step', text: Array(3).fill('请区域负责人核对本月实际销量并提交新的采购计划和财务预算'.repeat(12)) }), /more lines than its row/]]) throws(() => page(data)('c08-aligned-rows', 'consulting-bain'), why);
+    for (const [data, why] of [[part({ size: { scale: 0 } }), /above zero/], [part({ size: { scale: -1 } }), /above zero/], [{ ...mix, compare: { ...mix.compare, average: { label: 'Group', value: -1 } } }, /zero or more/],
+      [{ ...mix, compare: { ...mix.compare, average: { label: 'Group', value: 0.1 } } }, /print as zero/], [{ ...mix, compare: { ...mix.compare, columns: mix.compare.columns.map(c => ({ ...c, note: 'far too long a note' })) } }, /notes under/]]) throws(() => page(data)('c09-market-mix'), why);
+    assert(said('c08-aligned-rows', { ...rows, panel: { conclusion: { lead: 'So what', text: 'iPhone prices hold.' }, points: [point] } }).some(t => t.includes('iPhone')), 'the closing sentence loses its spelling');
     const places = average => {
       let place;
       require('./deck-design-ppt/masters/patterns/c09-market-mix')({ addText() {}, addShape() {}, addChart: (type, series, o) => { place = o.dataLabelPosition; } },

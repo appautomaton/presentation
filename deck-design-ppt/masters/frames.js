@@ -11,7 +11,7 @@
  * colors and typefaces. Everything here is measured in page pixels, 1280 x 720.
  */
 const { estimateLines } = require('./content-frame');
-const { readable } = require('./native');
+const { readable, assertShown } = require('./native');
 const { mix } = require('./theme');
 const { heading } = require('./headings');
 
@@ -37,6 +37,17 @@ const num = (value, decimals = 0, signed = false) => {
 const formatCode = (decimals = 0, signed = false) => {
   const n = `#,##0${decimals ? `.${'0'.repeat(decimals)}` : ''}`;
   return signed ? `+${n};${MINUS}${n};${n}` : `${n};${MINUS}${n}`;
+};
+// Adds up numbers and drops the noise of binary fractions: 0.1 + 0.2 - 0.3 is zero. A missing number leaves the sum unknown.
+const addUp = values => {
+  if (values.some(v => v == null)) return null;
+  const total = values.reduce((a, v) => a + v, 0);
+  return Math.abs(total) < 1e-9 * Math.max(0, ...values.map(Math.abs)) ? 0 : total;
+};
+// A share in whole percent. Only nothing prints as 0% and only everything as 100%.
+const percent = (part, rest) => {
+  const share = 100 * part / (part + rest);
+  return part && share < 0.5 ? '<1%' : rest && share >= 99.5 ? '>99%' : `${Math.round(share)}%`;
 };
 // Average letter widths of the supported typefaces, with a little room to spare.
 const lines = (text, w, size, bold) => estimateLines(text, Math.max(4, Math.floor(w / (size * (bold ? 0.5 : 0.48)))));
@@ -145,10 +156,18 @@ function openFrame(slide, pptx, data, theme) {
   for (const n of notes) if (lines(n, S.notes.w, 10.5) > 1) throw new Error(`This note needs more than one line: "${n.slice(0, 60)}"`);
   if (notes.length) t(notes.join('\n'), 40, S.notes.y, S.notes.w, 30, { size: 10.5, color: X.quiet });
 
+  /** A dashed reference line that opens around the numbers it would strike out. gaps: [from, to] along the line. */
+  const dashed = (x, y, length, vertical, gaps, color, width) => {
+    let from = 0;
+    const draw = to => { if (to - from > 3) vertical ? rule(x, y + from, 0, to - from, color, width, { dashType: 'dash' }) : rule(x + from, y, to - from, 0, color, width, { dashType: 'dash' }); };
+    for (const [a, b] of gaps.sort((p, q) => p[0] - q[0])) { draw(Math.min(a, length)); from = Math.max(from, b); }
+    draw(length);
+  };
+
   /** Mark rows or columns that carry the claim: a band behind them, or an outline around them. */
   const highlight = (x, y, w, h) => style === 'tabs' ? rect(x, y, w, h, null, { color: X.mark, width: 2 }) : rect(x, y, w, h, X.band);
 
-  return { title: data.title, slide, pptx, theme, X, style, main, side, t, rect, rule, pill, polygon, highlight };
+  return { title: data.title, slide, pptx, theme, X, style, main, side, t, rect, rule, pill, polygon, dashed, highlight };
 }
 
 /** A heading with its unit over a hairline. Returns the y where the exhibit can start. */
@@ -164,13 +183,17 @@ function exhibitHead(F, { heading, unit, note }, x, w) {
 
 /** A small bridge for the side column: how several changes add up to one. */
 function sideBridge(F, bridge, x, y, w, h) {
-  const { side, X } = F, steps = bridge.steps, total = steps.reduce((a, s) => a + s.value, 0), decimals = bridge.decimals ?? 0;
+  const { side, X } = F, steps = bridge.steps, total = addUp(steps.map(s => s.value)), decimals = bridge.decimals ?? 0;
+  assertShown([...steps.map(s => [`${s.label}, in the bridge`, s.value]), [`${bridge.total}, in the bridge`, total]], decimals);
   let run = 0;
-  const bars = [...steps.map(s => { const from = run; run += s.value; return { ...s, from, to: run }; }), { label: bridge.total, value: total, from: 0, to: total, total: true }];
+  const bars = [...steps.map((s, i) => { const from = run; run = addUp(steps.slice(0, i + 1).map(p => p.value)); return { ...s, from, to: run }; }), { label: bridge.total, value: total, from: 0, to: total, total: true }];
   const low = Math.min(0, ...bars.map(b => Math.min(b.from, b.to))), high = Math.max(0, ...bars.map(b => Math.max(b.from, b.to)));
   const nameW = Math.min(130, Math.max(...bars.map(b => textWidth(b.label, 15, true))) + 6), numW = Math.max(...bars.map(b => textWidth(num(b.value, decimals, true), 15, true))) + 10;
   const left = high === 0 || low < 0, right = low === 0 || high > 0;
   const x0 = x + nameW + (left ? numW : 0), x1 = x + w - (right ? numW : 2), k = (x1 - x0) / (high - low || 1), at = v => x0 + (v - low) * k;
+  if (x1 - x0 < 60) throw new Error(`The bridge "${bridge.heading}" has no room for its bars. Use a larger unit or shorter labels.`);
+  const long = bars.find(b => textWidth(b.label, 15, true) > nameW + 2);
+  if (long) throw new Error(`The bridge label "${long.label}" is too long. Keep it under about 14 characters.`);
   const strong = side.dark ? side.ink : X.focus, soft = mix(strong, 0.45, X.panel);
   F.t([{ text: bridge.heading, options: { bold: true } }, { text: bridge.unit ? `, ${bridge.unit}` : '' }], x, y, w, 20, { size: 15, color: side.ink });
   F.rule(x, y + 26, w, 0, side.ink);
@@ -243,10 +266,10 @@ function sideColumn(F, panel) {
     y += h + between;
   });
   if (end) {
-    const runs = [...(end.lead ? [{ text: tabs ? colon(end.lead) : end.lead, options: { bold: true, breakLine: !tabs } }] : []), { text: tabs || !end.lead ? end.text : end.text[0].toUpperCase() + end.text.slice(1) }];
+    const runs = [...(end.lead ? [{ text: tabs ? colon(end.lead) : end.lead, options: { bold: true, breakLine: !tabs } }] : []), { text: end.text }];
     if (tabs) { F.rect(side.x, endTop, side.w, side.bottom - endTop, null, { color: X.mark, width: 1.5 }); F.t(runs, side.x + 20, endTop, side.w - 40, side.bottom - endTop, { size, valign: 'middle' }); }
     else { F.rule(side.x, endTop + 4, side.w, 0, side.ink, 1.25); F.t(runs, side.x, endTop + 16, side.w, side.bottom - endTop - 12, { size, color: side.ink }); }
   }
 }
 
-module.exports = { frameTokens, frameLayout, openFrame, exhibitHead, sideColumn, lines, textWidth, num, formatCode, NONE, u, pt };
+module.exports = { frameTokens, frameLayout, openFrame, exhibitHead, sideColumn, lines, textWidth, num, addUp, percent, formatCode, NONE, u, pt };
