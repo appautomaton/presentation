@@ -45,7 +45,7 @@ Run the full chain, or point a deck skill at any storyboard and identity you alr
 Clone anywhere you keep skills, then symlink each skill into your agent's skills directory.
 
 ```sh
-git clone <repo-url> ~/skills/presentation
+git clone https://github.com/appautomaton/presentation.git ~/skills/presentation
 cd ~/skills/presentation
 
 # Claude Code
@@ -59,22 +59,31 @@ for s in consultant brand-system deck-design-pdf deck-design-ppt; do
 done
 ```
 
-Three skills carry rendering engines with their own dependencies. Install once per skill:
+Three skills carry a build engine. Install each one once:
 
 ```sh
-cd brand-system && npm install
-cd ../deck-design-pdf && npm install
-cd ../deck-design-ppt && npm install
+for s in brand-system deck-design-pdf deck-design-ppt; do (cd $s && npm install); done
 ```
 
-The PDF and brand renderers use Chrome if it is installed. Otherwise, run `npx playwright install chromium` once in the relevant skill directory. Both renderers also work with a matching Playwright Chromium already in the cache. The standard PDF deck assets are local. Brand previews and custom palettes can request web fonts, so check the fonts in the exported PDF.
+### What you need
+
+| | consultant | deck-design-ppt | deck-design-pdf | brand-system |
+|---|---|---|---|---|
+| Node.js 20.9 or later | no | yes | yes | yes |
+| Google Chrome | no | no | yes | yes |
+
+Without Chrome, run `npx playwright install chromium` once in the skill that needs it.
+
+To check a finished PPTX, the agent uses the `pptx` skill from [document-SKILLs](https://github.com/appautomaton/document-SKILLs), which needs uv, LibreOffice and Poppler. Decks build without it. You can also open the file in PowerPoint and look.
+
+Decks build offline. Brand previews and custom palettes can request web fonts, so check the fonts in the exported PDF.
 
 ## Why the decks do not look generated
 
 - Action titles are full-sentence conclusions, tested by reading them in sequence with every exhibit hidden. If the titles alone fail to persuade, the argument gets fixed before any pixel exists.
 - Every slide must be load-bearing. If removing it leaves the argument intact, it goes.
 - Charts follow firm visual DNA: restrained palettes, direct labels over legends, annotation as interpretation. No chartjunk.
-- PPTX output stays fully editable. Every element is a native PowerPoint object, no image-of-a-slide shortcuts.
+- PPTX output stays editable. Text, shapes and charts are native PowerPoint objects, never a picture of a slide. The stacked-bar, ranked-bar and bubble patterns are still drawn from shapes, so their numbers are edited by hand.
 
 ## Repo map
 
@@ -97,4 +106,4 @@ Root `AGENTS.md` is the single maintainer guide: repository rules, cross-skill c
 
 ## License
 
-MIT
+[MIT](LICENSE). Bundled fonts and libraries keep their own licenses, stored beside their files.

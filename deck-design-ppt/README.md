@@ -54,8 +54,8 @@ Change `'consulting-mckinsey'` to `'consulting-bcg'`, `'consulting-bain'`, `'fou
 
 ## Prerequisites
 
-- Node.js (deps vendored in skill-local `node_modules/`: run `npm install` inside this folder if missing)
-- Python + `Pillow` + `python-pptx` (for thumbnail QA only, via `uv`)
+- Node.js 20.9 or later. Run `npm install` inside this folder once
+- To check finished decks: the `pptx` skill, which needs uv, LibreOffice and Poppler. Decks build without it
 
 ## Key Concepts
 
