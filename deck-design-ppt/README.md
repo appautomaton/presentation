@@ -81,7 +81,7 @@ Each of these produced a deck that looked fine at first.
 - **Embedding a font takes a flag as well as the file.** Without `embedTrueTypeFonts="1"` in `presentation.xml`, PowerPoint 16.115 on a Mac named our font in the ribbon and drew another one. LibreOffice needs the same flag.
 - **Totals must be formulas.** A typed total stays put when someone edits the chart data. The exporter writes the totals of the stacked patterns, `c07` and `p13`, as `SUM` formulas and leaves every other column alone.
 - **Fill every slot to its documented limit once.** Short sample text hides the page that breaks. Our first budgets for the side column were a third too generous.
-- **Chinese, Japanese and Korean need their own typeface name.** PptxGenJS writes the Latin font for them, and PowerPoint then picks a serif. The exporter names Microsoft YaHei, Yu Gothic or Malgun Gothic; set `eastAsian` in the theme for another one.
+- **Chinese, Japanese and Korean need their own typeface name.** PptxGenJS writes the Latin font for them, and PowerPoint then picks a serif. The exporter names Microsoft YaHei, Yu Gothic or Malgun Gothic, run by run. Text in Chinese characters alone follows its slide, then the deck. Set `eastAsian` in the theme to a typeface, or to `{ lang: 'ja-JP', typeface }`, to decide it yourself.
 - **Try every theme.** A page with a fixed white background was unreadable in the one dark palette.
 - **Never commit a page rebuilt from a client deck,** even as a coding example. Use invented data.
 - **A check that has never failed proves nothing.** Break the code once and see the check catch it.

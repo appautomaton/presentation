@@ -35,8 +35,8 @@ function chartXml(xml) {
       return `<c:dLbls>${own.map(([, i, hex]) => `<c:dLbl><c:idx val="${i}"/>${paint(hex).replace(/<c:showLeaderLines [^>]*\/>|<c:leaderLines>[\s\S]*?<\/c:leaderLines>/g, '')}</c:dLbl>`).join('')}${paint(fill)}</c:dLbls>`;
     }) : series;
   });
-  // What is left is the default for a series that someone adds later in PowerPoint.
-  xml = xml.replaceAll(`<a:srgbClr val="${AUTO_LABEL}"`, `<a:srgbClr val="${readable('FFFFFF')}"`);
+  // What is left is the default for a series that someone adds later in PowerPoint. Fills keep their color.
+  xml = xml.replace(/<c:dLbls>[\s\S]*?<\/c:dLbls>/g, labels => labels.replaceAll(`<a:srgbClr val="${AUTO_LABEL}"`, `<a:srgbClr val="${readable('FFFFFF')}"`));
   return xml.replace(/<c:(barChart|areaChart|lineChart)>([\s\S]*?)<\/c:\1>/g, (_, type, body) => {
     // The third ID belongs to the series axis of a 3-D chart.
     let axes = 0;
@@ -102,16 +102,42 @@ async function fixWorkbook(zip, part) {
 // PptxGenJS names the Latin typeface for East Asian text too, and PowerPoint then falls back to a serif.
 // These typefaces ship with Office on Windows and Mac.
 const CJK = /[\u2e80-\u9fff\uac00-\ud7af\uf900-\ufaff\uff00-\uffef]/;
-const SCRIPTS = [[/[\u3040-\u30ff]/, 'ja-JP', 'Yu Gothic'], [/[\uac00-\ud7af]/, 'ko-KR', 'Malgun Gothic'], [CJK, 'zh-CN', 'Microsoft YaHei']];
+const EAST_ASIAN = { 'ja-JP': 'Yu Gothic', 'ko-KR': 'Malgun Gothic', 'zh-CN': 'Microsoft YaHei' };
+const count = (text, letters) => (text.match(letters) || []).length;
 
-async function eastAsianText(zip, update, typeface) {
+// The language of a text by its own letters. Chinese characters alone can be Chinese or Japanese, so they return nothing.
+function languageOf(text, share = 0) {
+  const kana = count(text, /[\u3040-\u30ff]/g), hangul = count(text, /[\uac00-\ud7af]/g), all = count(text, /[\u3040-\u30ff\u3400-\u9fff\uac00-\ud7af]/g);
+  if (kana > share * all) return 'ja-JP';
+  return hangul > share * all ? 'ko-KR' : undefined;
+}
+
+/**
+ * Name an East Asian typeface for East Asian text, run by run. Chinese characters alone follow their paragraph,
+ * then their slide, then most slides of the deck. option: a typeface, or { lang, typeface } to settle both.
+ */
+async function eastAsianText(zip, update, option) {
+  const { lang, typeface } = typeof option === 'string' ? { typeface: option } : option || {};
   const parts = zip.file(/^ppt\/(?:slides\/slide|slideLayouts\/slideLayout|charts\/chart)\d+\.xml$/);
-  const words = (await Promise.all(parts.map(p => p.async('string')))).map(xml => (xml.match(/<(?:a:t|c:v)>[^<]*/g) || []).join(' '));
-  const script = SCRIPTS.find(([letters]) => words.some(w => letters.test(w)));
-  if (!script) return;
-  const name = typeface || script[2], rename = xml => xml.replace(/(<a:ea typeface=")[^"]*/g, `$1${name}`);
-  for (const [i, part] of parts.entries()) if (CJK.test(words[i])) await update(part, xml => part.name.includes('/charts/') ? rename(xml)
-    : xml.replace(/<a:r>(?:(?!<\/a:r>)[\s\S])*<\/a:r>/g, run => CJK.test(run.match(/<a:t>([^<]*)/)?.[1] || '') ? rename(run).replace(/(<a:rPr lang=")[^"]*/, `$1${script[1]}`) : run));
+  const words = (await Promise.all(parts.map(p => p.async('string')))).map(xml => (xml.match(/<(?:a:t|c:v)>[^<]*/g) || []).join(' ').replace(/<[^>]*>/g, ''));
+  // One foreign name does not turn a slide: a tenth of its letters has to agree.
+  const slides = words.filter((w, i) => CJK.test(w) && parts[i].name.includes('/slides/')).map(w => languageOf(w, 0.1) || 'zh-CN');
+  const votes = Object.keys(EAST_ASIAN).map(l => [l, slides.filter(s => s === l).length]).sort((a, b) => b[1] - a[1] || (b[0] === 'zh-CN') - (a[0] === 'zh-CN'));
+  const safe = text => text.replace(/[&<>"]/g, c => `&#${c.charCodeAt(0)};`);
+  const rename = (xml, l) => xml.replace(/(<a:ea typeface=")[^"]*/g, (_, start) => start + safe(typeface || EAST_ASIAN[l] || EAST_ASIAN['zh-CN']));
+  for (const [i, part] of parts.entries()) {
+    if (!CJK.test(words[i])) continue;
+    const local = lang || languageOf(words[i], 0.1) || votes[0][0];
+    await update(part, xml => part.name.includes('/charts/') ? rename(xml, local) : xml.replace(/<a:p>[\s\S]*?<\/a:p>/g, p => {
+      const text = (p.match(/<a:t>[^<]*/g) || []).join('');
+      return p.replace(/<a:r>[\s\S]*?<\/a:r>/g, run => {
+        const own = run.match(/<a:t>([^<]*)/)?.[1] || '';
+        if (!CJK.test(own)) return run;
+        const l = languageOf(own) || languageOf(text) || local;
+        return rename(run, l).replace(/(<a:rPr lang=")[^"]*/, (_, start) => start + l);
+      });
+    }));
+  }
 }
 
 async function normalizeExport(buffer, fonts = [], eastAsian) {

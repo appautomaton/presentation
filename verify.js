@@ -670,7 +670,25 @@ async function builds() {
     const { slides: [zh], charts: [bars] } = await read(), runs = zh.match(/<a:r>[\s\S]*?<\/a:r>/g);
     assert(/<a:ea typeface="Microsoft YaHei"/.test(runs.find(r => r.includes('北区'))), 'Chinese text is set in the Latin typeface');
     assert(!runs.find(r => r.includes('North')).includes('YaHei'), 'Latin text changed its typeface');
+    const { THEMES } = require('./deck-design-ppt/masters/theme');
+    const fonts = async (titles, more = {}) => {
+      THEMES.verifyFont = { ...loadTheme('founder'), ...more };
+      await createDeck('verifyFont', titles.map(title => ({ pattern: 'p08-closer', data: { title, body: 'Body', nextSteps: ['Next'] } })), out);
+      const { slides } = await read();
+      return slides.map((s, i) => { const r = s.match(/<a:r>[\s\S]*?<\/a:r>/g).find(x => x.includes(titles[i])); return `${r.match(/lang="([^"]*)/)[1]} ${r.match(/<a:ea typeface="([^"]*)/)[1]}`; });
+    };
+    const same = (a, b, why) => assert(a.join('|') === b.join('|'), `${why}: ${a.join('|')}`);
+    same(await fonts(['需要确认销售额', '売上を確認してください', '판매가 증가했습니다']), ['zh-CN Microsoft YaHei', 'ja-JP Yu Gothic', 'ko-KR Malgun Gothic'], 'one slide changed the language of another');
+    same(await fonts(['売上高推移', '売上を確認してください', '利益は増えました']), Array(3).fill('ja-JP Yu Gothic'), 'a Japanese slide in Chinese characters lost its language');
+    same(await fonts(['需要确认销售额'], { eastAsian: 'A&B $1 "CJK"' }), ['zh-CN A&#38;B $1 &#34;CJK&#34;'], 'a typeface name is not written safely');
+    same(await fonts(['売上高推移'], { eastAsian: { lang: 'ja-JP' } }), ['ja-JP Yu Gothic'], 'the language of the theme is ignored');
+    delete THEMES.verifyFont;
     const own = bars.match(/<c:dLbl>[\s\S]*?<\/c:dLbl>/g) || [], ink = x => x.match(/<a:solidFill>\s*<a:srgbClr val="(\w{6})"/)[1];
+    THEMES.verifyInk = { ...loadTheme('founder'), frame: 'split', chartPrimary: '010203' };
+    await createDeck('verifyInk', [{ pattern: 'c08-aligned-rows', data: { ...rows, columns: [rows.columns[0], { label: 'Score', bars: [{ name: 'Score', values: [80, 70, 60] }], target: { label: 'Target', value: 75 }, total: null }] } }], out);
+    const { charts: [inked] } = await read();
+    delete THEMES.verifyInk;
+    assert(/<c:spPr><a:solidFill>\s*<a:srgbClr val="010203"/.test(inked) && !/<c:dLbls>[\s\S]*?010203[\s\S]*?<\/c:dLbls>/.test(inked.replace(/<c:dPt>[\s\S]*?<\/c:dPt>/g, '')), 'a near-black brand color is taken for the automatic label color');
     assert(!bars.includes('010203') && own.length > 0 && ink(own[0]) !== ink(bars.replace(/<c:dLbl>[\s\S]*?<\/c:dLbl>/g, '').match(/<c:dLbls>[\s\S]*?<\/c:dLbls>/)[0]), 'numbers on pale and dark bars have the same color');
   });
 
