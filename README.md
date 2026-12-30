@@ -85,7 +85,6 @@ presentation/
 ├── brand-system/           identity engine, renders preview PDFs
 ├── deck-design-pdf/        HTML-to-PDF engine, 46 exhibit examples, 7 palettes
 ├── deck-design-ppt/        PPTX engine, 22 patterns, slot budgets
-├── docs/                   GitHub Pages landing
 ├── generate-previews.js    exhibit preview QA bench
 └── verify.js               behavior journal, executable checks
 ```
