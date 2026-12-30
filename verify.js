@@ -547,10 +547,19 @@ async function builds() {
     assert(pages.every(o => o.valAxisMaxVal > 120) && pages[2].valAxisMaxVal > 300, 'maxValue cuts off a bar or is ignored');
     assert(native.decimalsOf([0.004, 0.001]) === 3 && native.decimalsOf([33.3333, 0.1 + 0.2]) === 2 && native.decimalsOf([5, 4]) === 0, 'small values would print as zero');
     assert(native.decimalsOf([1.25, 2], 0) === 0, 'the decimals option is ignored');
-    const said = [], bubbles = require('./deck-design-ppt/masters/patterns/p15-bubble-matrix'), mixed = [34.274, 26, 1234.56, 0.04, 0.0005];
-    bubbles({ addText: (text, o) => said.push([text, o]), addShape() {} }, { ShapeType: {} }, { title: 'x', referenceValue: 25, rows: [{ key: 'r', label: 'R' }],
-      columns: mixed.map((_, i) => ({ key: `k${i}`, label: 'C' })), values: { r: Object.fromEntries(mixed.map((v, i) => [`k${i}`, v])) } }, founder);
-    for (const want of ['34.3', '26', '1,234.6', '0.04', '0.0005']) assert(said.some(([t, o]) => t === want && o.wrap === false), `the bubble matrix does not print ${want} on one line`);
+    const bubbles = require('./deck-design-ppt/masters/patterns/p15-bubble-matrix');
+    const row = (values, more) => {
+      const labels = [], circles = [];
+      bubbles({ addText: (text, o) => o.wrap === false && labels.push({ text, ...o }), addShape: (type, o) => type === 'circle' && circles.push(o) },
+        { ShapeType: { ellipse: 'circle' } }, { title: 'x', rows: [{ key: 'r', label: 'R' }], columns: values.map((_, i) => ({ key: `k${i}`, label: 'C' })),
+          values: { r: Object.fromEntries(values.map((v, i) => [`k${i}`, v])) }, ...more }, founder);
+      return { labels, circles };
+    };
+    assert(row([34.274, 26, 1234.56, 0.04, 0.0005]).labels.map(l => l.text).join(' ') === '34.3 26 1,235 0.04 0.0005', 'a bubble label is padded, cut or rounded to zero');
+    for (const values of [[12345.6, 6172.8, 0.04, 0.0005, 12345.6, 6172.8, 0.004], [6172.8, 12345.6, 0.04, 6172.8, 12345.6, 0.0005, 6172.8]]) {
+      const { labels, circles } = row(values, { referenceValue: 10000, sidebar: { title: 'T', bullets: ['A'] } });
+      labels.forEach((l, i) => assert(i === values.length - 1 || l.x + l.w <= circles[i + 1].x, `the next bubble covers "${l.text}"`));
+    }
     for (const [pattern, data] of [['p13-stacked-bar', { title: 'x', bars: [{ label: 'A', segments: segments(-1, 2) }] }],
       ['p13-stacked-bar', { title: 'x', bars: [{ label: 'A', segments: [...segments(3, 2), { name: 'Old', value: 1 }] }] }],
       ['p14-horizontal-bar', { title: 'x', bars: [{ label: 'A', value: 1, unit: '%' }, { label: 'B', value: 2, unit: 'M' }] }],
@@ -558,6 +567,8 @@ async function builds() {
       ['p13-stacked-bar', { title: 'x', bars: [{ label: 'A', segments: segments(0.5, 0.5) }, { label: 'B', segments: segments(0.00001, 0) }] }],
       ['p15-bubble-matrix', { title: 'x', columns: [{ key: 'a', label: 'A' }], rows: [{ key: 'r', label: 'R' }], values: { r: { a: -1 } } }],
       ['p15-bubble-matrix', { title: 'x', columns: [{ key: 'a', label: 'A' }, { key: 'b', label: 'B' }], rows: [{ key: 'r', label: 'R' }], values: { r: { a: 40, b: 0.00001 } } }],
+      ['p15-bubble-matrix', { title: 'x', columns: [...'abcdefg'].map(key => ({ key, label: key })), rows: [{ key: 'r', label: 'R' }], sidebar: { bullets: ['A'] },
+        referenceValue: 9e9, values: { r: { a: 123456789, b: 9e9, c: 1, d: 1, e: 1, f: 1, g: 1 } } }],
       ['c03-eval-grid', { ...grid, sidebar: { bullets: Array(5).fill('续约率下降的主要原因是上线太慢，而不是价格。'.repeat(5)) } }],
       ['p09-data-table', { ...table, rows: [{ cells: ['North'] }] }]]) {
       let stopped = false;

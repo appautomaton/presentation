@@ -19,7 +19,7 @@ const { drawContentHeader, drawSource } = require('../content-frame');
 const { sidebar, readable, assertShown } = require('../native');
 
 // Each bubble rounds on its own, so one small value does not lengthen every label.
-const labelOf = v => v.toLocaleString('en-US', v < 1 ? { maximumSignificantDigits: 2 } : { maximumFractionDigits: 1 });
+const labelOf = v => v.toLocaleString('en-US', v < 1 ? { maximumSignificantDigits: 2 } : { maximumFractionDigits: v < 100 ? 1 : 0 });
 
 module.exports = function(slide, pptx, data, theme) {
   const frame = drawContentHeader(slide, data, theme);
@@ -45,14 +45,37 @@ module.exports = function(slide, pptx, data, theme) {
   for (const [name, v] of all) if (!Number.isFinite(v) || v < 0) throw new Error(`"${name}" is ${v}. A bubble needs a number of zero or more.`);
   assertShown(all, 4);
   const largest = refDiam * Math.sqrt(Math.max(...all.map(([, v]) => v)) / refVal);
-  const scale = Math.min(1, Math.min(colW * 0.8, rowH * 0.88) / (largest || 1), (keyH - 0.1) / refDiam);
+  let scale = Math.min(1, Math.min(colW * 0.8, rowH * 0.88) / (largest || 1), (keyH - 0.1) / refDiam);
   const valueToDiameter = (v) => scale * refDiam * Math.sqrt(v / refVal);
+
+  // A label sits inside its bubble, or beside it when it ends before the next bubble. All labels
+  // share one size. It steps down, and then all bubbles and the key shrink, until every label fits.
+  const centerX = ci => matrixX + rowLabelW + (ci + 0.5) * colW;
+  const diameter = (row, ci) => valueToDiameter(values[row.key]?.[columns[ci].key] || 0);
+  const place = (row, ci, size) => {
+    const label = labelOf(values[row.key][columns[ci].key]), w = label.length * 0.093 * size / 12, d = diameter(row, ci);
+    if (d > 0.4667 && w <= d * 0.94) return { label, inside: true, x: centerX(ci) - d / 2, w: d };
+    const x = centerX(ci) + d / 2 + 0.06, end = ci + 1 < columns.length ? centerX(ci + 1) - diameter(row, ci + 1) / 2 - 0.04 : matrixX + matrixW + (hasSidebar ? 0.4 : 0);
+    return x + w <= end ? { label, inside: false, x, w } : null;
+  };
+  const cells = rows.flatMap(row => columns.map((c, ci) => [row, ci])).filter(([row, ci]) => values[row.key]?.[columns[ci].key]);
+  const full = scale;
+  let labelSize;
+  for (const share of [1, 0.85, 0.7, 0.55]) {
+    scale = full * share;
+    labelSize = [12, 11, 10, 9].find(size => cells.every(([row, ci]) => place(row, ci, size)));
+    if (labelSize) break;
+  }
+  if (!labelSize) {
+    const [row, ci] = cells.find(([r, c]) => !place(r, c, 9));
+    throw new Error(`"${row.label}, ${columns[ci].label}" has no room for ${labelOf(values[row.key][columns[ci].key])}. Use a larger unit, so the numbers get shorter, or fewer columns.`);
+  }
 
   // Column headers. The longest word sets the size, so no name breaks inside a word.
   const word = Math.max(...columns.flatMap(c => String(c.label).split(/\s+/).map(w => w.length)));
   const headSize = Math.max(9, Math.min(13, Math.floor((colW - 0.06) * 72 / word / 0.62 * 2) / 2));
   columns.forEach((col, ci) => {
-    const cx = matrixX + rowLabelW + ci * colW + colW / 2;
+    const cx = centerX(ci);
     slide.addText(col.label, {
       x: cx - colW / 2, y: matrixY, w: colW, h: rowH * 0.7,
       fontSize: headSize, fontFace: theme.font, color: theme.accent, margin: 0,
@@ -85,8 +108,7 @@ module.exports = function(slide, pptx, data, theme) {
       const val = (values[row.key] || {})[col.key];
       if (!val) return;
 
-      const d = valueToDiameter(val);
-      const cx = matrixX + rowLabelW + ci * colW + colW / 2;
+      const d = valueToDiameter(val), cx = centerX(ci);
       const fill = col.color?.replace('#', '') || theme.chartPrimary || theme.accent;
 
       slide.addShape(pptx.ShapeType.ellipse, {
@@ -94,12 +116,10 @@ module.exports = function(slide, pptx, data, theme) {
         fill: { color: fill },
       });
 
-      // The value sits inside a bubble that is large enough for it, and beside a smaller one
-      const label = labelOf(val), labelW = label.length * 0.093;
-      const size = Math.min(12, Math.floor(12 * d * 0.94 / labelW)), inside = d > 0.4667 && size >= 9;
+      const { label, inside, x, w } = place(row, ci, labelSize);
       slide.addText(label, {
-        x: inside ? cx - d / 2 : cx + d / 2 + 0.06, y: centerY - 0.15, w: inside ? d : Math.max(0.6, labelW), h: 0.3, wrap: false,
-        fontSize: inside ? size : 12, fontFace: theme.font, color: inside ? readable(fill) : theme.text,
+        x, y: centerY - 0.15, w, h: 0.3, wrap: false,
+        fontSize: labelSize, fontFace: theme.font, color: inside ? readable(fill) : theme.text,
         bold: true, align: inside ? 'center' : 'left', valign: 'middle', margin: 0,
       });
     });
