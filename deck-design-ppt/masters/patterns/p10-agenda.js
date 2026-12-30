@@ -6,11 +6,12 @@
  *   items: [{ num, title, page?, active? }],
  * }
  */
+const { heading } = require('../headings');
 const G = require('../grid');
 const { drawContentHeader } = require('../content-frame');
 
 module.exports = function(slide, pptx, data, theme) {
-  const frame = drawContentHeader(slide, { title: data.title || 'Agenda' }, theme, {
+  const frame = drawContentHeader(slide, { title: data.title || heading(data, 'agenda') }, theme, {
     titleFontSize: 29,
     titleLineH: 0.3733,
     titleMinH: 0.5333,

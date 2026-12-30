@@ -26,12 +26,13 @@ function defineLayouts(pptx, theme) {
     // Footer rule
     { rect: { x: G.marginL, y: G.footerRuleY, w: G.contentW, h: 0.0093,
       fill: { color: theme.border } } },
-    // Logo
-    { text: { text: theme.org || '{org-name}', options: {
-      x: G.marginL, y: G.footerTextY, w: 2.6667, h: 0.24,
-      fontSize: 13, fontFace: theme.font, color: theme.accent, bold: true
-    } } },
   ];
+  if (theme.org) {
+    footerChrome.push({ text: { text: theme.org, options: {
+      x: G.marginL, y: G.footerTextY, w: 2.6667, h: 0.24,
+      fontSize: 13, fontFace: theme.font, color: theme.accent, bold: true, fit: 'shrink'
+    } } });
+  }
 
   const headerBar = theme.headerBar !== false
     ? [{ rect: { x: 0, y: 0, w: G.slideW, h: G.headerH, fill: { color: theme.accent } } }]

@@ -3,6 +3,7 @@
  *
  * data: { sectionLabel?, sectionNum, title }
  */
+const { heading } = require('../headings');
 const G = require('../grid');
 
 module.exports = function(slide, pptx, data, theme) {
@@ -16,7 +17,7 @@ module.exports = function(slide, pptx, data, theme) {
   });
 
   // Section label
-  slide.addText(data.sectionLabel || 'SECTION', {
+  slide.addText(data.sectionLabel || heading(data, 'section'), {
     x: G.marginL, y: startY + 0.2, w: 4, h: 0.2667,
     fontSize: 12, fontFace: theme.font, color: theme.textFine, charSpacing: 4,
   });

@@ -8,6 +8,7 @@
  *   source?
  * }
  */
+const { heading } = require('../headings');
 const G = require('../grid');
 const { drawContentHeader, drawSource, estimateTextHeight } = require('../content-frame');
 
@@ -25,14 +26,14 @@ module.exports = function(slide, pptx, data, theme) {
 
   // Column headers (band)
   slide.addShape(pptx.ShapeType.rect, { x: factsX, y: colY, w: factsW, h: 0.3733, fill: { color: theme.mist } });
-  slide.addText('KEY FACTS AND DATA', {
+  slide.addText(heading(data, 'facts'), {
     x: factsX + G.cellPad, y: colY, w: factsW - G.cellPad * 2, h: 0.3733,
     fontSize: 12, fontFace: theme.font, color: theme.text, bold: true, charSpacing: 1.0667, valign: 'middle',
     margin: 0, fit: 'shrink',
   });
 
   slide.addShape(pptx.ShapeType.rect, { x: perspX, y: colY, w: perspW, h: 0.3733, fill: { color: theme.mist } });
-  slide.addText('PERSPECTIVES', {
+  slide.addText(heading(data, 'perspectives'), {
     x: perspX + G.cellPad, y: colY, w: perspW - G.cellPad * 2, h: 0.3733,
     fontSize: 12, fontFace: theme.font, color: theme.text, bold: true, charSpacing: 1.0667, valign: 'middle',
     margin: 0, fit: 'shrink',
@@ -102,7 +103,7 @@ module.exports = function(slide, pptx, data, theme) {
     const implicationH = implicationTextH + 0.32;
     slide.addShape(pptx.ShapeType.rect, { x: perspX, y: py, w: perspW, h: implicationH, fill: { color: theme.mist } });
     slide.addShape(pptx.ShapeType.rect, { x: perspX, y: py, w: 0.0533, h: implicationH, fill: { color: theme.accent } });
-    slide.addText('IMPLICATION', { x: perspX + G.cellPad, y: py + 0.04, w: perspW - 0.4, h: 0.2, fontSize: 12, fontFace: theme.font, color: theme.accent, bold: true, margin: 0, fit: 'shrink' });
+    slide.addText(heading(data, 'implication'), { x: perspX + G.cellPad, y: py + 0.04, w: perspW - 0.4, h: 0.2, fontSize: 12, fontFace: theme.font, color: theme.accent, bold: true, margin: 0, fit: 'shrink' });
     slide.addText(persp.implication, { x: perspX + G.cellPad, y: py + 0.2667, w: perspW - 0.4, h: implicationTextH, fontSize: 13, fontFace: theme.font, color: theme.text, valign: 'top', lineSpacingMultiple: 1.08, margin: 0, fit: 'shrink' });
     py += implicationH + 0.1067;
   }
@@ -118,7 +119,7 @@ module.exports = function(slide, pptx, data, theme) {
     });
     const nextStepH = nextTextH + 0.24;
     slide.addShape(pptx.ShapeType.rect, { x: perspX, y: py, w: 0.04, h: nextStepH, fill: { color: theme.border } });
-    slide.addText('NEXT STEP', { x: perspX + G.cellPad, y: py + 0.0267, w: perspW - 0.4, h: 0.2, fontSize: 12, fontFace: theme.font, color: theme.accent, bold: true, margin: 0, fit: 'shrink' });
+    slide.addText(heading(data, 'nextStep'), { x: perspX + G.cellPad, y: py + 0.0267, w: perspW - 0.4, h: 0.2, fontSize: 12, fontFace: theme.font, color: theme.accent, bold: true, margin: 0, fit: 'shrink' });
     slide.addText(persp.nextStep, { x: perspX + G.cellPad, y: py + 0.24, w: perspW - 0.4, h: nextTextH, fontSize: 13, fontFace: theme.font, color: theme.textSec, valign: 'top', margin: 0, fit: 'shrink', lineSpacingMultiple: 1.08 });
   }
 

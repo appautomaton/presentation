@@ -11,7 +11,9 @@
  *   ], 'output/deck.pptx');
  */
 
+const fs = require('node:fs/promises');
 const pptxgen = require('pptxgenjs');
+const { normalizeExport } = require('./normalize-export');
 const { loadTheme } = require('./theme');
 const { defineLayouts } = require('./layouts');
 const G = require('./grid');
@@ -70,8 +72,9 @@ async function createDeck(paletteName, slides, outputPath) {
     patternFn(slide, pptx, slideDef.data, theme);
   }
 
-  // Write
-  await pptx.writeFile({ fileName: outputPath });
+  const bytes = await pptx.write({ outputType: 'nodebuffer' });
+  if (!outputPath.toLowerCase().endsWith('.pptx')) outputPath += '.pptx';
+  await fs.writeFile(outputPath, await normalizeExport(bytes));
   console.log(`Wrote: ${outputPath} (${slides.length} slides, ${paletteName})`);
   return outputPath;
 }

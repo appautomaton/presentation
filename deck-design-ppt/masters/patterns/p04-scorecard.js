@@ -10,6 +10,15 @@
 const G = require('../grid');
 const { drawContentHeader, drawSource, estimateTextHeight } = require('../content-frame');
 
+function statusFill(value, theme, pptx) {
+  const role = String(value).toLowerCase().replace(/^\.?status-/, '');
+  const colors = { green: theme.positive, amber: theme.caution, red: theme.negative };
+  if (Object.hasOwn(colors, role) && colors[role]) return colors[role];
+  if (/^#?[a-f0-9]{6}$/i.test(value)) return value.replace(/^#/, '').toUpperCase();
+  if (Object.values(pptx.SchemeColor).includes(value)) return value;
+  throw new Error(`Unknown statusColor "${value}". Use green, amber, red, a six-digit RGB color or a scheme color.`);
+}
+
 module.exports = function(slide, pptx, data, theme) {
   const frame = drawContentHeader(slide, data, theme);
 
@@ -46,7 +55,7 @@ module.exports = function(slide, pptx, data, theme) {
     if (card.statusColor) {
       slide.addShape(pptx.ShapeType.ellipse, {
         x: x + 0.16, y: y + 0.16, w: 0.1333, h: 0.1333,
-        fill: { color: card.statusColor },
+        fill: { color: statusFill(card.statusColor, theme, pptx) },
       });
     }
 

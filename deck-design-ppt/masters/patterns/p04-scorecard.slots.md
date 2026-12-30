@@ -12,9 +12,9 @@
 - `.card-trend`: <= 55 chars.
 - `.card-benchmark`: <= 55 chars (italic).
 - `.summary-text`: <= 240 chars (consulting only).
-- Status dots: `.status-green` / `.status-amber` / `.status-red`.
+- `statusColor` accepts `green`, `amber` and `red` for the theme’s positive, caution and negative colors. You can also pass a six-digit RGB color or a PptxGenJS scheme color.
 
-**Layout:** Flex-wrap grid, 3 cards per row. Cards use `flex: 1 1 calc(33.33% - 6pt)`, add or remove cards freely, rows rebalance automatically.
+The grid has up to three cards per row. Check the assessment and footer together on a six-card slide.
 - Source line (`source`): <= 110 chars, single line (footer lane, shrink-to-fit).
 
 **Data schema:**

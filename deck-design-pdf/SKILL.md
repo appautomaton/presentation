@@ -355,7 +355,11 @@ Self-contained: `package.json` + `node_modules/` are inside the skill folder. Al
 
 **How examples relate to deck building:** The agent does NOT import or call example files at runtime. Examples exist as **read-only references**: the agent reads them to learn visual patterns, then writes original HTML in the build script. The build script uses only `engine/index.js` (`createDeck`). Each example is fully self-contained (brand variables, data, sizing limits, and responsive formulas live inline in one file), so reading a single example shows the complete pattern.
 
-The engine handles: HTML document assembly, vendored font loading, Font Awesome injection, ECharts (SVG renderer), Tailwind injection, palette CSS injection, Playwright launch, `page.pdf()` rendering. All assets are local: zero network dependency at build time.
+The engine handles: HTML document assembly, vendored font loading, Font Awesome injection, ECharts (SVG renderer), Tailwind injection, palette CSS injection, Playwright launch, `page.pdf()` rendering. The standard assets are local. For custom web fonts, verify the font actually loaded and appears in the exported file.
+
+## Check the exported PDF
+
+Open the finished PDF and compare its page count with the slide list. Inspect each page at reading size, including the bottom of the body, the source line and the smallest numbers. Look for missing glyphs, clipped labels, text collisions and charts that disagree with the supplied figures. Fix the source, rebuild and check the affected pages again.
 
 ## What NOT To Do
 

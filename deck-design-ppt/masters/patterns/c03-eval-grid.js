@@ -10,6 +10,7 @@
  *   source?
  * }
  */
+const { heading } = require('../headings');
 const G = require('../grid');
 const { drawContentHeader, drawSource, estimateTextHeight } = require('../content-frame');
 
@@ -33,7 +34,7 @@ module.exports = function(slide, pptx, data, theme) {
 
   // Header
   slide.addShape(pptx.ShapeType.rect, { x: G.marginL, y: startY, w: gridW, h: headerH, fill: { color: theme.accent } });
-  slide.addText('Criteria', { x: G.marginL + PAD, y: startY, w: critW - PAD, h: headerH, fontSize: 13, fontFace: theme.font, color: 'FFFFFF', bold: true, valign: 'middle', margin: 0, fit: 'shrink' });
+  slide.addText(heading(data, 'criteria'), { x: G.marginL + PAD, y: startY, w: critW - PAD, h: headerH, fontSize: 13, fontFace: theme.font, color: 'FFFFFF', bold: true, valign: 'middle', margin: 0, fit: 'shrink' });
   cols.forEach((c, i) => {
     const cx = G.marginL + critW + i * colW;
     slide.addText(c, { x: cx, y: startY, w: colW, h: headerH, fontSize: 13, fontFace: theme.font, color: 'FFFFFF', bold: true, align: 'center', valign: 'middle', margin: 0, fit: 'shrink' });
@@ -58,7 +59,7 @@ module.exports = function(slide, pptx, data, theme) {
     const sx = G.marginL + gridW + 0.2667;
     const sw = G.contentW - gridW - 0.2667;
     let sy = startY;
-    slide.addText(data.sidebar.title || 'KEY TAKEAWAY', {
+    slide.addText(data.sidebar.title || heading(data, 'takeaway'), {
       x: sx, y: sy, w: sw, h: 0.2667,
       fontSize: 14, fontFace: theme.font, color: theme.accent, bold: true, charSpacing: 0.6667,
       margin: 0, fit: 'shrink',

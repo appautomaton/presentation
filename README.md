@@ -67,7 +67,7 @@ cd ../deck-design-pdf && npm install
 cd ../deck-design-ppt && npm install
 ```
 
-Fonts, icons, and chart libraries are vendored inside each skill. After `npm install`, builds run with zero network dependency.
+The PDF and brand renderers use Chrome if it is installed. Otherwise, run `npx playwright install chromium` once in the relevant skill directory. Both renderers also work with a matching Playwright Chromium already in the cache. The standard PDF deck assets are local. Brand previews and custom palettes can request web fonts, so check the fonts in the exported PDF.
 
 ## Why the decks do not look generated
 

@@ -9,6 +9,7 @@
  *   source?
  * }
  */
+const { heading } = require('../headings');
 const G = require('../grid');
 const { drawContentHeader, drawSource, estimateTextHeight } = require('../content-frame');
 
@@ -59,7 +60,7 @@ module.exports = function(slide, pptx, data, theme) {
   let sy = frame.bodyY;
 
   if (sb.drivers) {
-    slide.addText('KEY DRIVERS', {
+    slide.addText(heading(data, 'drivers'), {
       x: sideX, y: sy, w: sideW, h: 0.2667,
       fontSize: 14, fontFace: theme.font, color: theme.accent, bold: true, charSpacing: 0.6667,
     });
@@ -77,7 +78,7 @@ module.exports = function(slide, pptx, data, theme) {
 
   if (sb.implications) {
     sy += 0.2;
-    slide.addText('IMPLICATIONS', {
+    slide.addText(heading(data, 'implications'), {
       x: sideX, y: sy, w: sideW, h: 0.2667,
       fontSize: 14, fontFace: theme.font, color: theme.accent, bold: true, charSpacing: 0.6667,
     });

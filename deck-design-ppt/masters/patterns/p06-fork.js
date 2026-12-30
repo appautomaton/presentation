@@ -10,6 +10,7 @@
  *   source?
  * }
  */
+const { heading } = require('../headings');
 const G = require('../grid');
 const { drawContentHeader, drawSource, estimateTextHeight } = require('../content-frame');
 
@@ -27,7 +28,7 @@ module.exports = function(slide, pptx, data, theme) {
   const startY = frame.centerY(gridH);
 
   // Column headers
-  slide.addText('CRITERIA', {
+  slide.addText(heading(data, 'criteria').toUpperCase(), {
     x: G.marginL, y: startY, w: critW, h: headH,
     fontSize: 13, fontFace: theme.font, color: theme.textFine,
     bold: true, charSpacing: 0.6667, valign: 'bottom',

@@ -1,27 +1,33 @@
 const G = require('./grid');
 
+// Budgets are expressed in average Latin characters. Full-width glyphs
+// take roughly two slots and can wrap without an intervening space.
+const fullWidth = /[\p{Script=Han}\p{Script=Hangul}\p{Script=Hiragana}\p{Script=Katakana}\u3000-\u303f\uff01-\uff60]/u;
+
 function estimateLines(text, charsPerLine = 72) {
   if (!text) return 0;
-
-  return String(text)
-    .split(/\r?\n/)
-    .reduce((total, rawLine) => {
-      const line = rawLine.trim();
-      if (!line) return total + 1;
-
-      let lines = 1;
-      let width = 0;
-      line.split(/\s+/).forEach((word) => {
-        const nextWidth = width === 0 ? word.length : width + 1 + word.length;
-        if (nextWidth > charsPerLine) {
-          lines += 1;
-          width = word.length;
-        } else {
-          width = nextWidth;
+  return String(text).split(/\r?\n/).reduce((total, line) => {
+    let lines = 1, used = 0;
+    for (const word of line.trim().split(/\s+/)) {
+      // Keep short words together. Allow a long token or run of CJK text
+      // to span as many lines as its characters need.
+      if (used && !fullWidth.test(word) && word.length <= charsPerLine &&
+          used + 1 + word.length > charsPerLine) {
+        lines++;
+        used = 0;
+      }
+      if (used) used++;
+      for (const glyph of word) {
+        const width = fullWidth.test(glyph) ? 2 : 1;
+        if (used && used + width > charsPerLine) {
+          lines++;
+          used = 0;
         }
-      });
-      return total + lines;
-    }, 0);
+        used += width;
+      }
+    }
+    return total + lines;
+  }, 0);
 }
 
 function estimateTextHeight(text, options = {}) {

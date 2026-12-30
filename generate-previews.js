@@ -22,8 +22,9 @@ const fs = require('fs');
 const path = require('path');
 const os = require('os');
 
-const SKILL_ROOT = path.join(os.homedir(), '.claude', 'skills', 'deck-design-pdf');
-const { chromium } = require(path.join(SKILL_ROOT, 'node_modules', 'playwright'));
+const SKILL_ROOT = path.join(__dirname, 'deck-design-pdf');
+const { launchBrowser } = require('./deck-design-pdf/engine/render');
+const { pathToFileURL } = require('node:url');
 const EXAMPLES_DIR = path.join(SKILL_ROOT, 'examples');
 const ENGINE_ROOT = path.join(SKILL_ROOT, 'engine');
 const VENDOR_DIR = path.join(SKILL_ROOT, 'vendor');
@@ -74,10 +75,11 @@ async function generatePreviews(filterId, generateAll) {
   const sizes = generateAll ? allSizes : defaultSizes;
 
   const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'deck-preview-'));
-  const browser = await chromium.launch();
+  let browser;
   let count = 0;
 
   try {
+    browser = await launchBrowser();
     const page = await browser.newPage();
     await page.emulateMedia({ media: 'screen' });
 
@@ -96,7 +98,7 @@ async function generatePreviews(filterId, generateAll) {
         fs.writeFileSync(tmpFile, html, 'utf8');
 
         await page.setViewportSize({ width: size.width, height: size.height });
-        await page.goto(`file://${tmpFile}`, { waitUntil: 'networkidle' });
+        await page.goto(pathToFileURL(tmpFile).href, { waitUntil: 'networkidle' });
         await page.evaluate(() => document.fonts.ready);
 
         const outFile = path.join(PREVIEW_DIR, `${example.id}${size.suffix}.jpg`);
@@ -111,8 +113,11 @@ async function generatePreviews(filterId, generateAll) {
       }
     }
   } finally {
-    await browser.close();
-    try { fs.rmSync(tmpDir, { recursive: true, force: true }); } catch {}
+    try {
+      await browser?.close();
+    } finally {
+      fs.rmSync(tmpDir, { recursive: true, force: true });
+    }
   }
 
   console.log(`\nGenerated ${count} previews in ${PREVIEW_DIR}`);

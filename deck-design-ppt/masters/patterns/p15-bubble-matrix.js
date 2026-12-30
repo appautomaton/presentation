@@ -12,6 +12,7 @@
  *   source?
  * }
  */
+const { heading } = require('../headings');
 const G = require('../grid');
 const { drawContentHeader, drawSource, estimateTextHeight } = require('../content-frame');
 
@@ -107,7 +108,7 @@ module.exports = function(slide, pptx, data, theme) {
     const sx = G.marginL + matrixW + 0.2667;
     const sw = G.contentW - matrixW - 0.2667;
     let sy = frame.bodyY;
-    slide.addText(data.sidebar.title || 'KEY TAKEAWAY', {
+    slide.addText(data.sidebar.title || heading(data, 'takeaway'), {
       x: sx, y: sy, w: sw, h: 0.2667,
       fontSize: 14, fontFace: theme.font, color: theme.accent, bold: true, charSpacing: 0.6667,
     });

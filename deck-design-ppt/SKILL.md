@@ -143,9 +143,11 @@ createDeck('consulting-mckinsey', [
 
 ### Phase 3: QA
 
-10. Generate thumbnail grid for visual review and fix any issues:
+10. Check the exported file. If the **pptx** skill is available, use its `ooxml/scripts/validate.py` and `ooxml/scripts/render.py` on the new deck. Otherwise open the file in a presentation app and inspect every slide. A thumbnail grid helps judge the sequence. It can hide a missing minus sign or a clipped source line.
 
-Use the **pptx** skill's thumbnail script to generate a preview grid of the deck.
+11. Compare the chart labels, legend, direction of change and closing totals with the input. Inspect the title, small text and footer at reading size. Fix the build script and check the exported slides again.
+
+For mixed-language briefs, set `data.locale` on the slide when the title alone is ambiguous. Use `en` or `zh-CN` for the built-in headings. A Chinese title normally selects Simplified Chinese labels. To supply your own, pass `data.headings` with keys such as `facts`, `perspectives`, `implication` and `nextStep`. The builder leaves the wording you supply intact.
 
 ## Output Organization
 

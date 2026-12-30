@@ -9,6 +9,7 @@
  *   source?
  * }
  */
+const { heading } = require('../headings');
 const G = require('../grid');
 const { drawContentHeader, drawSource } = require('../content-frame');
 
@@ -35,7 +36,7 @@ module.exports = function(slide, pptx, data, theme) {
   slide.addShape(pptx.ShapeType.rect, {
     x: G.marginL, y: startY, w: G.contentW, h: headerH, fill: { color: theme.accent },
   });
-  slide.addText('Requirement', {
+  slide.addText(heading(data, 'requirement'), {
     x: G.marginL + G.cellPad, y: startY, w: labelW - G.cellPad, h: headerH,
     fontSize: 13, fontFace: theme.font, color: 'FFFFFF', bold: true, valign: 'middle',
   });

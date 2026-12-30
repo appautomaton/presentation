@@ -34,9 +34,9 @@ module.exports = function(slide, pptx, data, theme) {
   }
 
   // Footer
-  slide.addText(data.org || '{org-name}', {
+  if (data.org) slide.addText(data.org, {
     x: G.marginL, y: 6.7333, w: 2.6667, h: 0.2667,
-    fontSize: 14, fontFace: theme.font, color: theme.accent, bold: true,
+    fontSize: 14, fontFace: theme.font, color: theme.accent, bold: true, fit: 'shrink',
   });
   if (data.location || data.date) {
     const loc = [data.location, data.date].filter(Boolean).join(' — ');

@@ -313,6 +313,37 @@ check('canvas is Widescreen and layout/grid agree (13.333 × 7.5)', () => {
   return 'LAYOUT_WIDE, grid consistent';
 });
 
+check('the line budget handles CJK, long tokens and explicit breaks', () => {
+  const { estimateLines } = require('./deck-design-ppt/masters/content-frame');
+  assert(estimateLines('A short title', 16) === 1, 'short title wrapped');
+  assert(estimateLines('a b\nc d', 3) === 2, 'line break ignored');
+  assert(estimateLines('年'.repeat(150), 74) >= 4, 'CJK width ignored');
+  assert(estimateLines('x'.repeat(150), 50) === 3, 'long token width ignored');
+});
+
+check('the waterfall reconciles totals and respects a zero delta', () => {
+  const bridge = require('./deck-design-ppt/masters/patterns/c02-waterfall');
+  const { loadTheme } = require('./deck-design-ppt/masters/theme');
+  const theme = loadTheme('consulting-mckinsey');
+  const input = (end) => [
+    { label: 'Start', value: 10 }, { label: 'Flat', value: 7, delta: 0 },
+    { label: 'Loss', delta: -15 }, { label: 'Gain', delta: 8 }, { label: 'End', value: end },
+  ];
+  let series;
+  const slide = { addText() {}, addChart(type, data) { series = data; } };
+  const run = end => bridge(slide, { charts: { BAR: 'bar' } }, { title: 'Test', bars: input(end) }, theme);
+  run(3);
+  const segments = i => series.slice(1).map(s => s.values[i]).filter(Boolean).sort((a, b) => a - b).join();
+  assert(segments(1) === '', 'zero delta replaced by a nonzero value');
+  assert(segments(2) === '-5,10' && segments(3) === '-5,3', 'crossing zero broke the bridge');
+  require('node:assert/strict').throws(() => run(4), /total/i);
+  require('node:assert/strict').throws(() => run(NaN), /finite/i);
+});
+
+check('brand previews and PDF decks use the same browser and cleanup policy', () => {
+  assert(read('brand-system/engine/render.js') === read('deck-design-pdf/engine/render.js'), 'renderers differ');
+});
+
 // ── 6. brand-system: engine and style token contract ─────────────────
 
 group('brand-system: engine');
@@ -367,6 +398,13 @@ async function builds() {
     assert(head === '%PDF-', `output is not a PDF (starts "${head}")`);
   });
 
+  await checkAsync('brand-system renders a bilingual preview', async () => {
+    const { renderPDF } = require('./brand-system/engine/render');
+    const out = path.join(tmp, 'brand preview.pdf');
+    await renderPDF('<!doctype html><p>费用合计 · Annual total 8,400</p>', out);
+    assert(fs.readFileSync(out).subarray(0, 5).toString() === '%PDF-', 'invalid brand preview');
+  });
+
   await checkAsync('deck-design-ppt builds a real PPTX', async () => {
     const { createDeck } = require(path.join(ROOT, 'deck-design-ppt', 'masters'));
     const out = path.join(tmp, 'verify.pptx');
@@ -383,6 +421,60 @@ async function builds() {
     const sldSz = presXml.match(/<p:sldSz cx="(\d+)" cy="(\d+)"/);
     assert(sldSz && sldSz[1] === '12192000' && sldSz[2] === '6858000',
       `sldSz is ${sldSz && sldSz.slice(1, 3)}, want 12192000×6858000`);
+  });
+
+  await checkAsync('native charts keep signed movement, valid axes and independent themes', async () => {
+    const { createDeck } = require('./deck-design-ppt/masters');
+    const JSZip = require('./deck-design-ppt/node_modules/jszip');
+    const out = path.join(tmp, 'native.pptx');
+    await createDeck('consulting-mckinsey', [
+      { pattern: 'p01-cover', data: { title: 'Review' } },
+      { pattern: 'c02-waterfall', data: { title: 'Revenue', bars: [
+        { label: 'Start', value: 79 }, { label: 'New', delta: 15 },
+        { label: 'Churn', value: 10, delta: -10 }, { label: 'End', value: 84 },
+      ] } },
+      { pattern: 'p04-scorecard', data: { title: 'Status', cards: [
+        { label: 'A', value: '1', statusColor: 'green' },
+        { label: 'B', value: '2', statusColor: 'amber' },
+        { label: 'C', value: '3', statusColor: 'red' },
+        { label: 'D', value: '4', statusColor: '#ABCDEF' },
+      ] } },
+      { pattern: 'c04-facts-perspectives', data: {
+        title: '新客户续约', facts: { bullets: ['续约率下降'] },
+        perspectives: { bullets: ['回访客户'], implication: '续约承压', nextStep: '核对合同' },
+      } },
+      { pattern: 'p03-evidence', data: { title: 'Revenue', chart: {
+        type: 'line', series: [{ name: 'Actual', labels: ['A', 'B'], values: [1, 2] }],
+      } } },
+    ], out);
+    const bytes = fs.readFileSync(out);
+    const zip = await JSZip.loadAsync(bytes);
+    const xml = name => zip.file('ppt/' + name).async('string');
+    const pres = await xml('presentation.xml');
+    assert(/<p:notesMasterIdLst>[\s\S]*<p:sldIdLst>/.test(pres), 'notes master is out of order');
+    const theme = async name => (await xml(name + 's/_rels/' + name + '1.xml.rels')).match(/theme\d+\.xml/)[0];
+    assert(await theme('notesMaster') !== await theme('slideMaster'), 'shared notes and slide theme');
+    const charts = await Promise.all(zip.file(/^ppt\/charts\/chart\d+\.xml$/).map(f => f.async('string')));
+    assert(charts.length === 2, 'charts no longer editable');
+    for (const chart of charts) {
+      const block = chart.match(/<c:(barChart|lineChart)>[\s\S]*?<\/c:\1>/)[0];
+      assert((block.match(/<c:axId /g) || []).length === 2, 'each 2-D chart needs two axis IDs');
+    }
+    const bars = charts.find(c => c.includes('<c:barChart>'));
+    assert(bars.includes('+15') && /[−-]10/.test(bars), 'waterfall signs missing');
+    assert(!bars.includes('<c:showVal val="1"') && bars.includes('<a:noFill/>'), 'base series is visible');
+    const kpis = await xml('slides/slide3.xml');
+    for (const hex of ['3A8F5C', 'D4A843', 'B66A5C', 'ABCDEF']) {
+      assert(kpis.includes(hex), 'missing status color ' + hex);
+      if (hex !== 'D4A843' && hex !== 'ABCDEF') assert(bars.includes(hex), 'missing chart color ' + hex);
+    }
+    const facts = await xml('slides/slide4.xml');
+    assert(facts.includes('下一步') && !facts.includes('PERSPECTIVES'), 'untranslated column labels');
+    for (const f of zip.file(/^ppt\/(slides|slideLayouts)\/[^/]+\.xml$/)) {
+      assert(!(await f.async('string')).includes('{org-name}'), 'placeholder organization leaked');
+    }
+    const { normalizeExport } = require('./deck-design-ppt/masters/normalize-export');
+    assert(bytes.equals(await normalizeExport(bytes)), 'normalizing a second time changed the file');
   });
 
   fs.rmSync(tmp, { recursive: true, force: true });

@@ -2,8 +2,9 @@
   "name": "deck-design-ppt",
   "private": true,
   "dependencies": {
+    "jszip": "^3.10.1",
     "playwright-core": "^1.61.1",
-    "pptxgenjs": "^4.0.1",
+    "pptxgenjs": "4.0.1",
     "sharp": "^0.35.3"
   }
 }
