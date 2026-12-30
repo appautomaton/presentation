@@ -33,6 +33,7 @@ module.exports = {
   id: 'org-model',
   title: 'Organizational Model',
   tier: 3,
+  minSize: 400,   // three boxes per row clip below ~400px
   proves: 'target operating model structure with design rationale',
   data: 'Product-aligned BUs with centralized shared services',
   sectionLabel: 'Target Operating Model',

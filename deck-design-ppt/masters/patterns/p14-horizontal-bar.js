@@ -1,6 +1,6 @@
 /**
  * P14 Horizontal Bar — ranked horizontal bars with labels and values.
- * Borrows from microbattle-02: bar width = value/max * fullWidth.
+ * Bar width = value/max * fullWidth.
  *
  * data: {
  *   sectionTag?, title, subtitle?,

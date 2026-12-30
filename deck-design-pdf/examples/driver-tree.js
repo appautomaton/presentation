@@ -20,6 +20,7 @@ module.exports = {
   id: 'driver-tree',
   title: 'Driver Tree / Issue Tree',
   tier: 3,
+  minSize: 400,   // three boxes per row clip below ~400px
   proves: 'value-driver decomposition with algebraic relationships (×, +, =)',
   data: 'Revenue decomposition: Total → Volume × Price → leaf drivers with variance',
   sectionLabel: 'Profitability Decomposition',

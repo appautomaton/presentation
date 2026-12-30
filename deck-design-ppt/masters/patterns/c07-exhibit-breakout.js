@@ -176,17 +176,16 @@ module.exports = function(slide, pptx, data, theme) {
     return Number.isFinite(rate) ? `${rate < 0 ? MINUS : ''}${Math.abs(rate)}%` : 'n/a';
   };
   text(trend.growthLabel || `${span.name}, ${trend.periods[0]} to ${trend.periods.at(-1)}`, 440, 142, 90, 30, { fontSize: 8.3, align: 'center' });
-  let acc = 0, above = Infinity;         // thin segments push the next marker up
-  ordered.forEach((s, i) => {
-    const v = s.values.at(-1), y = Math.min(main.y(acc + v / 2), above - 24);
-    acc += v;
-    above = y;
-    if (!i) line(446, y, ZONE_X, X.focus, 1.25, { endArrowType: 'oval' });
-    pill(growth(s.values), 485, y, trendColors[i], readable(trendColors[i]));
-  });
-  const top = Math.min(main.y(acc) - 17, above - 24);
-  text('Total', 452, top - 27, 66, 14, { fontSize: 8.3, align: 'center' });
-  pill(growth(main.totals), 485, top, X.ink, X.page);
+  // Marker centers, focus first and the total last. Thin segments push markers up; the heading pushes them down.
+  let acc = 0;
+  const at = ordered.map(s => { const v = s.values.at(-1); acc += v; return main.y(acc - v / 2); });
+  at.push(main.y(acc) - 17);
+  for (let i = 1; i < at.length; i++) at[i] = Math.min(at[i], at[i - 1] - 24);
+  for (let i = at.length - 1, top = 201; i >= 0; i--, top += 24) at[i] = Math.max(at[i], top);
+  line(446, at[0], ZONE_X, X.focus, 1.25, { endArrowType: 'oval' });
+  ordered.forEach((s, i) => pill(growth(s.values), 485, at[i], trendColors[i], readable(trendColors[i])));
+  text('Total', 452, at.at(-1) - 27, 66, 14, { fontSize: 8.3, align: 'center' });
+  pill(growth(main.totals), 485, at.at(-1), X.ink, X.page);
   rows(trend.rows, main, LEFT, 448, LEFT, 76);
   if (trend.note) text(trend.note, LEFT, 612, 460, 40, { fontSize: 9.8 });
 
