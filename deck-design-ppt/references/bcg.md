@@ -52,7 +52,7 @@ BCG's slide grammar is defined by the green rule header and the panel mini-heade
 ```
 
 - **Section label** (line 1): Section name with optional Roman numeral or hierarchical number (e.g., "I. Current State", "II. Quality and Efficacy", "3.3.2"). Font: ~9–11pt, BCG dark green (`#006A4E` to `#2D6D3F`), bold. ALL CAPS or title case.
-- **Action title** (line 2): Full-sentence conclusion. Font: Arial Bold, ~16–20pt, **black** (not green, the title is always black, contrasting with the green label above). Max 2 lines.
+- **Action title** (line 2): Full-sentence conclusion. Bold, ~16–20pt, **black**, contrasting with the green label above. Max 2 lines. This describes the classic program book. Later decks set the title in green in a regular weight, often as `Topic | finding`; the `split` frame of the full pages follows those.
 - **Green rule**: BCG green (`#5CA34A` to `#6AB648`), ~2pt thick, full content width. Sits immediately below the action title with ~4–6pt gap above, ~8–12pt below. This rule is the definitive BCG header boundary marker.
 - **Status tag** (top-right, optional): "Preliminary", "Exhibit 3", "Non-exhaustive". ~8–9pt, gray or green.
 
@@ -271,7 +271,7 @@ BCG produces three distinct document types. Pick mode first: most quality failur
 | **Color system** | Green structural + teal/gray data + RAG for scorecards | Muted, desaturated; photography-harmonized | Same as Classic |
 | **Photography** | None: data only | Heavy: 40% of pages use full-bleed or panel photos | Minimal |
 | **Density** | L2–L3 | L1–L2 | L2–L3 (on slide pages) |
-| **Font** | Arial | Arial (or Henderson BCG Sans) | Arial |
+| **Font in the originals** | Arial | Arial (or Henderson BCG Sans) | Arial |
 | **Dividers** | Repeating agenda (green highlight) | Full-bleed photo + dark overlay + section number | Repeating agenda + status overlays |
 
 ### Mode-lock rule

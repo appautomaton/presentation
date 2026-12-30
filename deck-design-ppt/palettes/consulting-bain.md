@@ -37,10 +37,9 @@ Monochrome baseline + one accent. Warm grays (not cool blue-gray). No pure black
 
 | Font | Role | Use |
 |---|---|---|
-| Source Sans 3 | Display + body | Action titles, body copy, bullets, tables, source lines |
-| Arial | Fallback | When Source Sans 3 unavailable |
+| Delineate | Display + body | Action titles, body copy, bullets, tables, source lines |
 
-Source Sans 3 loads from `libs/source-sans-3/`. Variable weights 200–900.
+Regular and bold are embedded in the deck from `libs/delineate/`.
 
 ## Mode Variations
 

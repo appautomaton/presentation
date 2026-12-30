@@ -74,6 +74,7 @@ THEMES[brand.palette.name] = {
   fontDisplay: brand.fonts.heading.family,
   headerBar: brand.style === 'institutional' || brand.style === 'data-forward',
   darkMode:  brand.style === 'dark',
+  frame:     'panel',   // full pages: 'panel', 'split' or 'tabs', see House frames
 };
 
 createDeck(brand.palette.name, slides, 'deck.pptx');
@@ -84,16 +85,34 @@ Two caveats:
 - **Fonts**: the builder embeds the fonts a theme lists under `embed` (static TrueType files in `libs/`), so they travel with the deck. A font that is only named, not listed there, needs to be installed on the viewer's machine. PowerPoint cannot read web fonts or variable fonts, so cut static files first, for example with fontTools. Delineate, the McKinsey palette's font, is vendored this way. Check a font's licence before you commit its files.
 - **Style direction**: `brand.style` shapes composition, not just chrome. `institutional` / `data-forward` lean on C-series density, `modern` / `bento` on card-heavy P-series, `dark` on full-bleed `sequoia`-like treatment, `editorial` on typography-led patterns over charts.
 
-### Pattern library (22 communication patterns)
+### Pattern library (24 communication patterns)
 
 | Tier | Namespace | What it answers | Use when |
 |---|---|---|---|
 | Tier 1 | **P-series** (`p01` … `p15`) | "What communication move is this slide making?" | All decks |
-| Tier 2 | **C-series** (`c01` … `c07`) | "What dense consulting composition does this slide require?" | MBB-style engagement deliverables |
+| Tier 2 | **C-series** (`c01` … `c09`) | "What dense consulting composition does this slide require?" | MBB-style engagement deliverables |
 
 All patterns work across all 5 styles. The palette controls the visual identity, not the pattern.
 
 **Patterns are reference implementations, not constraints.** Use them when they fit the content. When a slide needs a layout that no pattern covers, build custom using `pptxgenjs` directly. The grid constants, theme tokens, and slide master chrome still apply. The pattern library is a starting vocabulary, not a ceiling.
+
+### House frames (full pages)
+
+`c08` and `c09` are full pages: the exhibit, what it means, notes and source on one slide, for a deck people read without a presenter. Their chrome comes from a **house frame** (`masters/frames.js`), so the same content reads as a McKinsey, BCG or Bain page when the palette changes.
+
+| Frame | Palette | What it looks like |
+|---|---|---|
+| `panel` | McKinsey, founder, sequoia | Title over a hairline, serif for McKinsey; gray panel for the full height |
+| `split` | BCG | Topic and finding in green, the title runs on into a solid green panel |
+| `tabs` | Bain | Bold topic and colon, red rule, slanted section tabs, red outline around the claim |
+
+- A client identity picks one with `frame` and keeps its own colors and typefaces.
+- **A frame never decides the exhibit.** All three firms use tables, bridges and market maps. Choose the page by the question it answers.
+- **The side column is required.** It carries the reasoning, never a second description of the chart. Ask of each point: could the reader have seen this without me? If so, cut it.
+- These pages stop with a message when text does not fit. Shorten the text it names. Never lower the font size to get past it.
+- For a page of your own, `openFrame()` gives you the chrome, two empty areas and the drawing tools. Read `c08-aligned-rows.js` first.
+
+**Working deck or show deck?** Decide before you route. A working deck is read at a desk: full pages, sources, exact numbers, often 150–250 words. A show deck is presented: one message, one chart, few words. Do not put `c07`, `c08` or `c09` on a stage, and do not hand a steering committee a deck of cards.
 
 ## How To Generate A Deck (Algorithm)
 
@@ -172,7 +191,8 @@ The build kit lives in `masters/`:
 | `masters/theme.js` | Palette name → theme object (colors, fonts, flags) |
 | `masters/layouts.js` | Defines slide masters (COVER, CONTENT, DIVIDER, CLOSER) parameterized by theme |
 | `masters/native.js` | Native charts, tables and the sidebar that several patterns share. Use it for custom slides too |
-| `masters/patterns/*.js` | 22 pattern functions. Each fills content into the body zone. |
+| `masters/frames.js` | House frames for full pages: title, navigation, side column, notes |
+| `masters/patterns/*.js` | 24 pattern functions. Each fills content into the body zone. |
 | `masters/patterns/*.slots.md` | Character budgets per pattern (loaded just-in-time) |
 
 **Slide masters** are parameterized by the theme: one set of master definitions works for all 5 styles. The theme controls:
@@ -246,6 +266,8 @@ When density level requires [references/craft.md](references/craft.md) (L2+), th
 | Product / platform demo | **p11-product-showcase** | Product area + feature cards |
 | Team / founders / engagement team | **p12-team-grid** | 4 cards with name + role + bio |
 | Trend + what explains it + so-what (densest page) | **c07-exhibit-breakout** | Two linked native charts, region table, decision panel |
+| Same items on several measures: peer gaps, regions, levers | **c08-aligned-rows** | Numbers, native bars and judgment in one row; totals calculated |
+| Which segments matter: size and mix at once | **c09-market-mix** | Mekko with calculated shares, optional second measure |
 | Dense evidence: exhibit + sidebar | **c01-multi-evidence** | Chart + metrics row + drivers sidebar |
 | Start/end with intermediate deltas | **c02-waterfall** | Stacked bar bridge + interpretation panels |
 | Color-coded evaluation grid | **c03-eval-grid** | Criteria × options with RAG fills |
@@ -277,7 +299,7 @@ Dumbbell charts, gauges, process diagrams and scenario cards have no pattern. Bu
 
 ## Slot Budgets (Progressive Loading)
 
-Slot budgets are stored per-pattern at `masters/patterns/<pattern>.slots.md`. **Load just-in-time** when building each slide. Do not read all 22 upfront.
+Slot budgets are stored per-pattern at `masters/patterns/<pattern>.slots.md`. **Load just-in-time** when building each slide. Do not read all 24 upfront.
 
 ## What NOT To Do
 

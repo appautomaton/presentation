@@ -27,7 +27,7 @@ const QUICK = process.argv.includes('--quick');
 const EXPECTED = {
   pdfExamples: 46,
   pdfPalettes: 7,
-  pptPatterns: 22,
+  pptPatterns: 24,
   identityStyles: ['institutional', 'modern', 'dark', 'bento', 'editorial', 'data-forward'],
   pptThemes: ['consulting-mckinsey', 'consulting-bcg', 'consulting-bain', 'founder', 'sequoia'],
   pptThemeKeys: ['accent', 'canvas', 'text', 'textSec', 'textFine', 'font', 'fontDisplay'],
@@ -615,6 +615,62 @@ async function builds() {
     assert(same(p03('bar', [91, null, 95], { yMin: null, yMax: null }), 0, undefined) && same(p03('bar', [-91, -95], { yMin: null }), undefined, 0), 'p03 treats an empty limit or a gap as zero');
     assert(same(p03('bar', [0, 0, 0], { yMax: 0 }), undefined, 0) && same(p03('bar', [0, 0, 0], {}), 0, undefined), 'p03 writes an axis from zero to zero');
     assert(roomy.valAxisMinVal === -50 && roomy.valAxisMaxVal === 100 && cropped.valAxisMinVal === 90, 'p03 ignores limits that hide nothing');
+  });
+
+  await checkAsync('full pages fill the house frames and calculate their own numbers', async () => {
+    const { createDeck } = require('./deck-design-ppt/masters'), JSZip = require('./deck-design-ppt/node_modules/jszip');
+    const throws = require('node:assert/strict').throws, { loadTheme } = require('./deck-design-ppt/masters/theme');
+    const out = path.join(tmp, 'frames.pptx'), point = { heading: 'Renewals held', text: 'Nine of ten customers stayed, and most of them bought more. '.repeat(2) };
+    const base = { topic: 'Sales', title: 'Two regions made the year', section: { name: 'Review', number: 2, of: 4 }, status: 'Draft', notes: ['Rounded.'], source: 'Accounts',
+      panel: { title: 'What it means', points: [point, point, point] } };
+    const rows = { ...base, rows: ['North', 'South', 'West'].map((label, i) => ({ label, highlight: i === 0 })), total: 'Group', columns: [
+      { label: 'Sales, €M', values: [410.4, 300.4, 90.4] }, { label: 'Change, €M', bars: [{ name: 'Change', values: [12, -4, 3] }], signed: true, total: null },
+      { label: 'Margin, %', values: [9, 11, 10], total: 10 }] };
+    const mix = { ...base, mix: { heading: 'Sales by channel', series: ['Direct', 'Online'], total: 'Group', claim: 'of direct sales', size: { prefix: '€', unit: 'M' },
+      segments: [['North', [300, 100]], ['South', [100, 100]], ['West', [200, 200]]].map(([label, values], i) => ({ label, values, highlight: i < 2 })) },
+      compare: { heading: 'Margin', columns: ['North', 'South', 'West'].map((label, i) => ({ label, value: [9, 11, 10][i] })), average: { label: 'Group', value: 10 } } };
+    const pages = [{ pattern: 'c08-aligned-rows', data: rows }, { pattern: 'c09-market-mix', data: mix }];
+    const text = xml => [...xml.matchAll(/<a:t>([^<]*)/g)].map(m => m[1]);
+    const read = async () => {
+      const zip = await JSZip.loadAsync(fs.readFileSync(out)), get = async re => Promise.all(zip.file(re).map(f => f.async('string')));
+      return { slides: await get(/^ppt\/slides\/slide\d+\.xml$/), charts: await get(/^ppt\/charts\/chart\d+\.xml$/) };
+    };
+    for (const palette of ['consulting-mckinsey', 'consulting-bcg', 'consulting-bain', 'founder', 'sequoia']) {
+      await createDeck(palette, pages, out);
+      const { slides, charts } = await read();
+      assert(charts.length === 2, `${palette}: expected a native chart on each full page`);
+      assert(slides.every(s => /<p:ph[^>]*type="title"/.test(s)), `${palette}: the title is not a real title`);
+      const [a, b] = slides.map(text);
+      assert(a.includes('801') && !a.includes('800') && a.includes('10') && !a.includes('30'), `${palette}: a total is added up from rounded numbers, or a rate was added up`);
+      assert(b.includes('67% of direct sales') && b.includes('Group = €1,000M') && b.includes('75%'), `${palette}: a share of the mix is wrong`);
+    }
+    const page = data => (pattern, theme = 'consulting-bcg') => require(`./deck-design-ppt/masters/patterns/${pattern}`)(
+      { addText() {}, addShape() {}, addChart() {} }, { charts: {} }, data, loadTheme(theme));
+    const column = c => ({ ...rows, columns: [rows.columns[0], c] }), part = m => ({ ...mix, mix: { ...mix.mix, ...m } });
+    for (const [data, why] of [[{ ...rows, title: 'A long title '.repeat(12) }, /title runs to/], [{ ...rows, notes: ['A long note '.repeat(20)] }, /more than one line/],
+      [{ ...rows, panel: {} }, /side column needs points/], [{ ...rows, panel: { points: Array(5).fill({ heading: 'Point', text: 'Text '.repeat(50) }) } }, /side column needs \d+ px/],
+      [{ ...rows, rows: rows.rows.slice(0, 2) }, /3 to 10 rows/], [column({ label: 'Rate', values: [1, 2] }), /needs 3 numbers/], [column({ label: 'Rate', values: [1, NaN, 2] }), /needs 3 numbers/],
+      [column({ label: 'Rate', values: [900, 0.001, 2] }), /print as zero/], [column({ label: 'Rate', bars: [{ name: 'A', values: [0, 0, 0] }] }), /nothing to draw/]]) throws(() => page(data)('c08-aligned-rows'), why);
+    for (const [data, why] of [[part({ segments: mix.mix.segments.map((s, i) => ({ ...s, highlight: i !== 1 })) }), /next to each other/],
+      [part({ segments: mix.mix.segments.map(s => ({ ...s, values: [1, -1] })) }), /none below zero/], [part({ segments: mix.mix.segments.map(s => ({ ...s, values: [0, 5] })) }), /zero everywhere/],
+      [part({ series: ['Direct'] }), /2 to 5 series/], [part({ segments: mix.mix.segments.map(s => ({ ...s, highlight: false })) }), /claim needs/]]) throws(() => page(data)('c09-market-mix'), why);
+    const places = average => {
+      let place;
+      require('./deck-design-ppt/masters/patterns/c09-market-mix')({ addText() {}, addShape() {}, addChart: (type, series, o) => { place = o.dataLabelPosition; } },
+        { charts: {} }, { ...mix, compare: { ...mix.compare, average: { label: 'Group', value: average } } }, loadTheme('consulting-bain'));
+      return place;
+    };
+    assert(places(3) === 'outEnd' && places(11.4) === 'inEnd' && places(9.4) === 'ctr', `the average line runs through a value: ${[3, 11.4, 9.4].map(places)}`);
+    throws(() => require('./deck-design-ppt/masters/frames').frameTokens({ ...loadTheme('founder'), frame: 'poster' }), /Unknown frame/);
+
+    // Chinese text names a Chinese typeface, and only there. A pale bar gets a dark number, a dark bar a light one.
+    await createDeck('consulting-mckinsey', [{ pattern: 'c08-aligned-rows', data: { ...rows, title: '北区贡献了主要增长', columns: [rows.columns[0],
+      { label: 'Score', bars: [{ name: 'Score', values: [80, 70, 60] }], target: { label: 'Target', value: 75 }, total: null }] } }], out);
+    const { slides: [zh], charts: [bars] } = await read(), runs = zh.match(/<a:r>[\s\S]*?<\/a:r>/g);
+    assert(/<a:ea typeface="Microsoft YaHei"/.test(runs.find(r => r.includes('北区'))), 'Chinese text is set in the Latin typeface');
+    assert(!runs.find(r => r.includes('North')).includes('YaHei'), 'Latin text changed its typeface');
+    const own = bars.match(/<c:dLbl>[\s\S]*?<\/c:dLbl>/g) || [], ink = x => x.match(/<a:solidFill>\s*<a:srgbClr val="(\w{6})"/)[1];
+    assert(!bars.includes('010203') && own.length > 0 && ink(own[0]) !== ink(bars.replace(/<c:dLbl>[\s\S]*?<\/c:dLbl>/g, '').match(/<c:dLbls>[\s\S]*?<\/c:dLbls>/)[0]), 'numbers on pale and dark bars have the same color');
   });
 
   await checkAsync('native charts keep signed movement, valid axes and independent themes', async () => {

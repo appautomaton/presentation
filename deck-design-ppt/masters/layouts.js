@@ -10,17 +10,20 @@
  *   DIVIDER — section break (dark background)
  *   CLOSER  — recommendation / closing slide
  *   EXHIBIT — dense exhibit page with a side panel and a real title placeholder
+ *   FRAME   — full page in the house frame of the theme, see frames.js
  */
 
 const G = require('./grid');
+const { frameTokens, frameLayout } = require('./frames');
 
 /**
  * Define all slide masters on the given presentation instance.
  * @param {object} pptx - pptxgenjs presentation instance
  * @param {object} theme - theme object from theme.js
  * @param {boolean} exhibit - whether a slide needs the EXHIBIT layout
+ * @param {boolean} framed - whether a slide needs the FRAME layout
  */
-function defineLayouts(pptx, theme, exhibit = false) {
+function defineLayouts(pptx, theme, exhibit = false, framed = false) {
 
   // ── Shared chrome builders ──
 
@@ -84,6 +87,12 @@ function defineLayouts(pptx, theme, exhibit = false) {
     ],
     slideNumber: { x: px(1212), y: px(690), w: px(40), h: px(16), fontSize: 8.3, fontFace: X.font, color: X.ink, align: 'right', margin: 0 },
   });
+
+  // ── FRAME ──
+  if (framed) {
+    theme.frameTokens = frameTokens(theme);
+    pptx.defineSlideMaster(frameLayout(theme));
+  }
 
   // ── DIVIDER ──
   pptx.defineSlideMaster({

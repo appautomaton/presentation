@@ -5,7 +5,7 @@
 const JSZip = require('jszip');
 const { embedFonts } = require('./embed-fonts');
 
-// Set dataLabelColor to this value to get dark or light labels, chosen per series by its fill.
+// Set dataLabelColor to this value to get dark or light labels, chosen by the fill of the series or the single bar.
 const AUTO_LABEL = '010203';
 
 function readable(hex) {
@@ -28,9 +28,15 @@ function slideXml(xml) {
 function chartXml(xml) {
   xml = xml.replace(/<c:ser>[\s\S]*?<\/c:ser>/g, series => {
     const fill = series.match(/<c:spPr>\s*<a:solidFill>\s*<a:srgbClr val="([0-9A-Fa-f]{6})"/)?.[1];
-    return fill ? series.replace(/<c:dLbls>[\s\S]*?<\/c:dLbls>/g, labels =>
-      labels.replaceAll(`<a:srgbClr val="${AUTO_LABEL}"`, `<a:srgbClr val="${readable(fill)}"`)) : series;
+    return fill ? series.replace(/<c:dLbls>([\s\S]*?)<\/c:dLbls>/g, (labels, body) => {
+      if (!body.includes(`val="${AUTO_LABEL}"`)) return labels;
+      const paint = hex => body.replaceAll(`<a:srgbClr val="${AUTO_LABEL}"`, `<a:srgbClr val="${readable(hex)}"`);
+      const own = [...series.matchAll(/<c:dPt>\s*<c:idx val="(\d+)"\/>[\s\S]*?<a:srgbClr val="([0-9A-Fa-f]{6})"[\s\S]*?<\/c:dPt>/g)].filter(([, , hex]) => readable(hex) !== readable(fill));
+      return `<c:dLbls>${own.map(([, i, hex]) => `<c:dLbl><c:idx val="${i}"/>${paint(hex).replace(/<c:showLeaderLines [^>]*\/>|<c:leaderLines>[\s\S]*?<\/c:leaderLines>/g, '')}</c:dLbl>`).join('')}${paint(fill)}</c:dLbls>`;
+    }) : series;
   });
+  // What is left is the default for a series that someone adds later in PowerPoint.
+  xml = xml.replaceAll(`<a:srgbClr val="${AUTO_LABEL}"`, `<a:srgbClr val="${readable('FFFFFF')}"`);
   return xml.replace(/<c:(barChart|areaChart|lineChart)>([\s\S]*?)<\/c:\1>/g, (_, type, body) => {
     // The third ID belongs to the series axis of a 3-D chart.
     let axes = 0;
@@ -93,7 +99,22 @@ async function fixWorkbook(zip, part) {
   return true;
 }
 
-async function normalizeExport(buffer, fonts = []) {
+// PptxGenJS names the Latin typeface for East Asian text too, and PowerPoint then falls back to a serif.
+// These typefaces ship with Office on Windows and Mac.
+const CJK = /[\u2e80-\u9fff\uac00-\ud7af\uf900-\ufaff\uff00-\uffef]/;
+const SCRIPTS = [[/[\u3040-\u30ff]/, 'ja-JP', 'Yu Gothic'], [/[\uac00-\ud7af]/, 'ko-KR', 'Malgun Gothic'], [CJK, 'zh-CN', 'Microsoft YaHei']];
+
+async function eastAsianText(zip, update, typeface) {
+  const parts = zip.file(/^ppt\/(?:slides\/slide|slideLayouts\/slideLayout|charts\/chart)\d+\.xml$/);
+  const words = (await Promise.all(parts.map(p => p.async('string')))).map(xml => (xml.match(/<(?:a:t|c:v)>[^<]*/g) || []).join(' '));
+  const script = SCRIPTS.find(([letters]) => words.some(w => letters.test(w)));
+  if (!script) return;
+  const name = typeface || script[2], rename = xml => xml.replace(/(<a:ea typeface=")[^"]*/g, `$1${name}`);
+  for (const [i, part] of parts.entries()) if (CJK.test(words[i])) await update(part, xml => part.name.includes('/charts/') ? rename(xml)
+    : xml.replace(/<a:r>(?:(?!<\/a:r>)[\s\S])*<\/a:r>/g, run => CJK.test(run.match(/<a:t>([^<]*)/)?.[1] || '') ? rename(run).replace(/(<a:rPr lang=")[^"]*/, `$1${script[1]}`) : run));
+}
+
+async function normalizeExport(buffer, fonts = [], eastAsian) {
   const zip = await JSZip.loadAsync(buffer);
   let changed = false;
   async function update(file, transform) {
@@ -112,6 +133,7 @@ async function normalizeExport(buffer, fonts = []) {
   for (const part of zip.file(/^ppt\/slide(?:s|Layouts)\/slide\w*\d+\.xml$/)) await update(part, slideXml);
   for (const chart of zip.file(/^ppt\/charts\/chart\d+\.xml$/)) await update(chart, chartXml);
   for (const chart of zip.file(/^ppt\/charts\/chart\d+\.xml$/)) if (await fixWorkbook(zip, chart)) changed = true;
+  await eastAsianText(zip, update, eastAsian);
 
   // Duplicate only a theme actually shared with the slide master. A second
   // pass must leave the notes master and its existing relationship alone.

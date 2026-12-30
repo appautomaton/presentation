@@ -84,7 +84,7 @@ The argument structure changes fundamentally by deliverable type, not just the v
 
 **Show decks** assert conclusions. Each slide exists to prove its action title. Evidence is curated to support a single point per slide. The analytical machinery is hidden: the audience receives the answer, not the process.
 
-**Working decks** expose the analytical machinery. Model architecture diagrams, methodology disclaimers, and data distributions come first. Slide titles are topic-descriptive, not assertive. The audience is expected to interrogate the analysis, not just receive it.
+**Working decks** expose the analytical machinery. Model architecture diagrams, methodology disclaimers, and data distributions come first. Analytical slides still state their finding in the title. Model and method pages often carry a topic title. The audience is expected to interrogate the analysis, not just receive it.
 
 **Reports** build evidence chains. Structure: methodology statement → evidence collection → findings (organized by source) → recommendations (each traced to a finding). Every recommendation must trace back to evidence. Reports include "by way of contrast" patterns, presenting both sides before concluding.
 

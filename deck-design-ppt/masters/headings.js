@@ -11,6 +11,8 @@ const labels = {
   section: ['SECTION', '章节'],
   requirement: ['Requirement', '工作事项'],
   agenda: ['Agenda', '议程'],
+  note: ['Note: ', '注：'],
+  source: ['Source: ', '资料来源：'],
 };
 
 function heading(data, key) {

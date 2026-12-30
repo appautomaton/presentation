@@ -139,6 +139,11 @@ module.exports = function(slide, pptx, data, theme) {
     });
   }
 
+  // The breakout zone reaches over to the segment it explains: the focus series in the last period.
+  const peak = Math.max(...trend.periods.map((_, i) => sum(trend.series.map(s => s.values[i])))) * 1.02;
+  const reach = (BASELINE - CHART_TOP) * ordered[0].values.at(-1) / peak;
+  slide.addShape('rect', { x: u(TREND_X + TREND_W - 14), y: u(BASELINE - reach), w: u(ZONE_X - TREND_X - TREND_W + 14), h: u(reach), fill: { color: X.zone } });
+
   // ── Trend ──
   text([...runs(`${trend.heading}, `, { bold: true }), ...runs(trend.unit)], LEFT, 146, 390, 20, { fontSize: 11.3 });
   const trendColors = [X.focus, ...X.context];
@@ -152,7 +157,7 @@ module.exports = function(slide, pptx, data, theme) {
     key += h + 8;
   });
 
-  // Growth per period, next to the segment it describes. The focus line leads into the breakout.
+  // Growth per period, next to the segment it describes.
   const span = growthSpan(trend.periods);
   const growth = values => {
     const rate = Math.round(100 * ((values.at(-1) / values[0]) ** (1 / span.steps) - 1));
@@ -165,7 +170,6 @@ module.exports = function(slide, pptx, data, theme) {
   at.push(main.y(acc) - 17);
   for (let i = 1; i < at.length; i++) at[i] = Math.min(at[i], at[i - 1] - 24);
   for (let i = at.length - 1, top = 201; i >= 0; i--, top += 24) at[i] = Math.max(at[i], top);
-  line(446, at[0], ZONE_X, X.focus, 1.25, { endArrowType: 'oval' });
   ordered.forEach((s, i) => pill(growth(s.values), 485, at[i], trendColors[i], readable(trendColors[i])));
   text('Total', 452, at.at(-1) - 27, 66, 14, { fontSize: 8.3, align: 'center' });
   pill(growth(main.totals), 485, at.at(-1), X.ink, X.page);

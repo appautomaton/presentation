@@ -49,9 +49,7 @@ Bain's slide grammar varies by mode (see §8), but the diagnostic program book i
 
 Bain's brand typeface is **Graphik** (Christian Schwartz, Commercial Type): a paid neo-grotesque used on bain.com and internal brand materials. In practice, Bain slide decks embed system fonts (Arial, Verdana) because Graphik is not universally installed on client machines.
 
-For this skill, use **Source Sans 3** consistently across all Bain-style slides. It is a professional humanist sans-serif with a large x-height, low stroke contrast, and generous weight range (200–900 variable): a step up from Arial while remaining free and embeddable.
-
-The theme sets `font: 'Source Sans 3'` with `fontFallback: 'Arial'`. Variable TTF files (weights 200–900, normal + italic) are vendored at `libs/source-sans-3/`.
+For this skill, use **Delineate**, our own open neo-grotesque. It is close to Graphik in proportion and weight, and the builder embeds the regular and bold files in the deck, so it shows without an install.
 
 ### Header zone (red rule)
 
@@ -255,7 +253,7 @@ Bain produces three distinct document types. Choose based on the deck's purpose 
 | **Footer** | Source + Note + Bain logo + page# | Source + Bain logo + page# (minimal) | Source + legal disclaimer + page# |
 | **Branding** | Bain red rule and identity visible | Subtle: small Bain wordmark only | Client-branded (no Bain identity) |
 | **Density level** | L2–L3 | L1–L2 | L2 |
-| **Font** | Source Sans 3 (fallback: Arial) | Source Sans 3 (fallback: Arial / Helvetica Neue) | Verdana |
+| **Font** | Delineate | Delineate | Verdana in the original |
 
 ### Mode-lock rule
 

@@ -47,7 +47,7 @@ Thin gray gridlines (~0.5pt). Bold row/column headers. The color pattern across 
 
 ## Typography
 
-Arial for everything: display and body. No second font.
+Trebuchet MS for everything: display and body. No second font. BCG set years of decks in it before its own typeface, Henderson, and it ships with Windows and macOS.
 
 ## Mode Variations
 
