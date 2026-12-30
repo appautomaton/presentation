@@ -35,6 +35,8 @@ function chartXml(xml) {
       return `<c:dLbls>${own.map(([, i, hex]) => `<c:dLbl><c:idx val="${i}"/>${paint(hex).replace(/<c:showLeaderLines [^>]*\/>|<c:leaderLines>[\s\S]*?<\/c:leaderLines>/g, '')}</c:dLbl>`).join('')}${paint(fill)}</c:dLbls>`;
     }) : series;
   });
+  // A number never breaks over two lines, however long it is.
+  xml = xml.replace(/<c:dLbls>[\s\S]*?<\/c:dLbls>/g, labels => labels.replace(/<a:bodyPr\/>/g, '<a:bodyPr wrap="none"/>'));
   // What is left is the default for a series that someone adds later in PowerPoint. Fills keep their color.
   xml = xml.replace(/<c:dLbls>[\s\S]*?<\/c:dLbls>/g, labels => labels.replaceAll(`<a:srgbClr val="${AUTO_LABEL}"`, `<a:srgbClr val="${readable('FFFFFF')}"`));
   return xml.replace(/<c:(barChart|areaChart|lineChart)>([\s\S]*?)<\/c:\1>/g, (_, type, body) => {

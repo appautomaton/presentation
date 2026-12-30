@@ -663,6 +663,11 @@ async function builds() {
     assert(lastOf(rate({ total: 70 })) === '70' && lastOf(rate({})) === '210', 'the total of a rate is added up');
     assert(lastOf(rate({ bars: [{ name: 'A', values: [90, null, 30] }] })) === 'n/a' && lastOf(column({ label: 'Rate', values: [1, 2, 3] })) === '801', 'a missing value counts as zero');
     assert(said('c08-aligned-rows', column({ label: 'Net', values: [0.1, 0.2, -0.3], decimals: 1 })).includes('0.0'), 'binary noise stops a sum of zero');
+    const { addUp } = require('./deck-design-ppt/masters/frames');
+    assert(addUp([2000000000, -1999999999, 0]) === 1 && Math.abs(addUp([25000000, -24999999.99, 0]) - 0.01) < 1e-6 && addUp([0.1, 0.2, -0.3]) === 0, 'a real balance is dropped as noise, or noise is kept');
+    const gone = values => { const out = []; require('./deck-design-ppt/masters/patterns/c08-aligned-rows')({ addText: (t, o) => out.push({ t, ...o }), addShape() {}, addChart: (k, s, o) => { out.zero = o.x + o.w * -o.valAxisMinVal / (o.valAxisMaxVal - o.valAxisMinVal); } },
+      { charts: {} }, rate({ bars: [{ name: 'A', values }], total: null }), loadTheme('consulting-bain')); const label = out.find(o => o.t === 'n/a'); return label.x + label.w / 2 > out.zero; };
+    assert(gone([35, null, 14]) && !gone([-35, null, -14]), 'a missing bar is marked on the wrong side of zero');
     const shared = values => said('c09-market-mix', part({ segments: [{ label: 'A', values: values[0], highlight: true }, { label: 'B', values: values[1] }] })).find(t => t.endsWith('of direct sales'));
     assert(shared([[0.1, 500], [200, 100]]).startsWith('<1%') && shared([[499, 1], [1, 250]]).startsWith('>99%') && shared([[9, 1], [0, 2]]).startsWith('100%'), 'a share close to nothing or everything is rounded away');
     const bridge = (values, more) => ({ ...rows, panel: { ...base.panel, bridge: { heading: 'Change', total: 'Net', steps: values.map((value, i) => ({ label: ['North America', 'China', 'Europe'][i], value })), ...more } } });
@@ -706,6 +711,7 @@ async function builds() {
     const { charts: [inked] } = await read();
     delete THEMES.verifyInk;
     assert(/<c:spPr><a:solidFill>\s*<a:srgbClr val="010203"/.test(inked) && !/<c:dLbls>[\s\S]*?010203[\s\S]*?<\/c:dLbls>/.test(inked.replace(/<c:dPt>[\s\S]*?<\/c:dPt>/g, '')), 'a near-black brand color is taken for the automatic label color');
+    assert(!/<c:dLbls>(?:(?!<\/c:dLbls>)[\s\S])*<a:bodyPr\/>/.test(bars), 'a long number can break over two lines');
     assert(!bars.includes('010203') && own.length > 0 && ink(own[0]) !== ink(bars.replace(/<c:dLbl>[\s\S]*?<\/c:dLbl>/g, '').match(/<c:dLbls>[\s\S]*?<\/c:dLbls>/)[0]), 'numbers on pale and dark bars have the same color');
   });
 

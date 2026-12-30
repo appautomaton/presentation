@@ -157,7 +157,9 @@ module.exports = function(slide, pptx, data, theme) {
     const room = v => textWidth(num(v, c.decimals ?? 0, c.signed), 13) + 10;
     const high = Math.max(0, goal, ...all), low = Math.min(0, goal, ...all);
     if (high === low) throw new Error(`Every value in "${c.label}" is zero, so there is nothing to draw.`);
-    const before = Math.max(2, ...all.filter(v => v < 0).map(room)), after = Math.max(2, ...all.filter(v => v > 0).map(room));
+    // "n/a" stands where the bars would start: on the right of zero, or on the left when every bar is negative.
+    const gap = bars.some(s => s.values.includes(null)) ? textWidth('n/a', 13) + 14 : 2, left = high === 0;
+    const before = Math.max(left ? gap : 2, ...all.filter(v => v < 0).map(room)), after = Math.max(left ? 2 : gap, ...all.filter(v => v > 0).map(room));
     // A target line would cross numbers at the bar ends, so they move to the start of the bars when every bar can hold one.
     const widest = Math.max(...all.map(room)), inside = c.target && low === 0 && all.every(v => (v / high) * (w - 4) > widest + 6);
     const scale = (high - low) / (w - (inside ? 2 : before) - (inside ? 6 : after)), min = low - (inside ? 2 : before) * scale, max = high + (inside ? 6 : after) * scale;
@@ -175,8 +177,8 @@ module.exports = function(slide, pptx, data, theme) {
     const zero = (0 - min) / scale, two = bars.length === 2, bh = rh / (two ? 2.59 : 1.8), gaps = [], line = (goal - min) / scale;
     bars.forEach((s, k) => s.values.forEach((v, i) => {
       const cy = rh * (i + 0.5) + (two ? (k ? 0.52 : -0.52) * bh : 0), wide = v == null ? textWidth('n/a', 13) + 8 : room(v);
-      if (v == null) t('n/a', x + zero + 6, y0 + cy - 9, 30, 18, { size: 13, valign: 'middle', color: X.quiet });
-      const end = zero + (v ?? 0) / scale, from = v < 0 ? end - wide : end;
+      if (v == null) t('n/a', x + zero + (left ? -36 : 6), y0 + cy - 9, 30, 18, { size: 13, valign: 'middle', align: left ? 'right' : 'left', color: X.quiet });
+      const end = zero + (v ?? 0) / scale, from = v < 0 || (v == null && left) ? end - wide : end;
       if (!inside && line > from - 2 && line < from + wide + 2) gaps.push([cy - 13, cy + 9]);
     }));
     if (c.target) F.dashed(x + line, y0 + 2, rh * rows.length - 4, true, gaps, X.mark, 1.5);

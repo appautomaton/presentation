@@ -38,11 +38,12 @@ const formatCode = (decimals = 0, signed = false) => {
   const n = `#,##0${decimals ? `.${'0'.repeat(decimals)}` : ''}`;
   return signed ? `+${n};${MINUS}${n};${n}` : `${n};${MINUS}${n}`;
 };
-// Adds up numbers and drops the noise of binary fractions: 0.1 + 0.2 - 0.3 is zero. A missing number leaves the sum unknown.
+// Adds up numbers and drops the noise of binary fractions: 0.1 + 0.2 - 0.3 is zero, and one dollar left of two billion stays.
+// A missing number leaves the sum unknown.
 const addUp = values => {
   if (values.some(v => v == null)) return null;
   const total = values.reduce((a, v) => a + v, 0);
-  return Math.abs(total) < 1e-9 * Math.max(0, ...values.map(Math.abs)) ? 0 : total;
+  return Math.abs(total) <= Number.EPSILON * values.length * values.reduce((a, v) => a + Math.abs(v), 0) ? 0 : total;
 };
 // A share in whole percent. Only nothing prints as 0% and only everything as 100%.
 const percent = (part, rest) => {
