@@ -125,16 +125,19 @@ const THEMES = {
   },
 };
 
+// A color laid over another at the given share, so tints work on light and dark pages.
+function mix(hex, share, onto = 'FFFFFF') {
+  return [0, 2, 4].map(i => Math.round(parseInt(hex.slice(i, i + 2), 16) * share + parseInt(onto.slice(i, i + 2), 16) * (1 - share))
+    .toString(16).padStart(2, '0')).join('').toUpperCase();
+}
+
 // Exhibit tokens for a palette that does not set its own, such as a brand identity.
 function exhibitFrom(theme) {
-  const page = theme.canvas, channel = (hex, i) => parseInt(hex.slice(i, i + 2), 16);
-  const mix = (hex, share) => [0, 2, 4].map(i =>
-    Math.round(channel(hex, i) * share + channel(page, i) * (1 - share)).toString(16).padStart(2, '0')).join('').toUpperCase();
-  const focus = theme.chartPrimary || theme.accent;
+  const page = theme.canvas, focus = theme.chartPrimary || theme.accent;
   return {
     font: theme.font, tableFont: theme.font, titleFont: theme.fontDisplay, titleColor: theme.text, ink: theme.text, fine: theme.textSec, rule: theme.border,
-    page, panel: theme.mist, zone: mix(focus, 0.08), focus,
-    context: ['7F8B93', 'C5CCD1'], tints: [focus, mix(focus, 0.5), mix(focus, 0.25)],
+    page, panel: theme.mist, zone: mix(focus, 0.08, page), focus,
+    context: ['7F8B93', 'C5CCD1'], tints: [focus, mix(focus, 0.5, page), mix(focus, 0.25, page)],
   };
 }
 
@@ -152,4 +155,4 @@ function loadTheme(paletteName) {
   return { ...theme, exhibit: theme.exhibit || exhibitFrom(theme) };
 }
 
-module.exports = { loadTheme, THEMES };
+module.exports = { loadTheme, mix, THEMES };

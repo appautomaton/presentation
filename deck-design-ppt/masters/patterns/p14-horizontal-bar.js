@@ -1,77 +1,39 @@
 /**
- * P14 Horizontal Bar — ranked horizontal bars with labels and values.
- * Bar width = value/max * fullWidth.
+ * P14 Horizontal Bar — native ranked bars, one highlighted, with values at the bar ends.
  *
  * data: {
  *   sectionTag?, title, subtitle?,
- *   bars: [{ label, value, unit?, color?, highlight? }],
+ *   bars: [{ label, value, unit?, color?, highlight? }],   // one unit for the whole chart
  *   maxValue?,       // auto-derived if omitted
+ *   sidebar?: { title?, bullets: [string | { heading?, text }] },
  *   source?
  * }
  */
 const G = require('../grid');
 const { drawContentHeader, drawSource } = require('../content-frame');
+const { rankedBars, sidebar, numberFormat, decimalsOf } = require('../native');
+const { mix } = require('../theme');
 
 module.exports = function(slide, pptx, data, theme) {
-  const frame = drawContentHeader(slide, data, theme);
-
   const bars = data.bars || [];
-  if (!bars.length) return;
+  if (!bars.length) throw new Error('p14 needs at least one bar.');
+  for (const b of bars) if (!Number.isFinite(b.value)) throw new Error(`"${b.label}" needs a number.`);
+  const units = [...new Set(bars.map(b => b.unit || ''))];
+  if (units.length > 1) throw new Error(`p14 compares one measure, and got units ${units.map(u => `"${u}"`).join(', ')}.`);
 
-  const maxVal = data.maxValue || Math.max(...bars.map(b => b.value));
-  const labelW = 3.7333;  // width for label text
-  const barFullW = 6; // max bar width at 100%
-  const barX = G.marginL + labelW + 0.2;
-  const valueGap = 0.16; // gap between bar end and value label
-
-  const rowH = 0.56;
-  const totalH = bars.length * rowH;
-  const startY = Math.max(frame.bodyY + 0.0533, frame.centerY(totalH));
-
-  bars.forEach((bar, i) => {
-    const y = startY + i * rowH;
-    const barW = (bar.value / maxVal) * barFullW;
-    const color = bar.color || (bar.highlight ? theme.accent : theme.border);
-    const textColor = bar.highlight ? theme.accent : theme.text;
-
-    // Alternating background
-    if (i % 2 === 0) {
-      slide.addShape(pptx.ShapeType.rect, {
-        x: G.marginL, y, w: G.contentW, h: rowH,
-        fill: { color: theme.darkMode ? '1A1614' : 'F5F7FA' },
-      });
-    }
-
-    // Highlight indicator
-    if (bar.highlight) {
-      slide.addShape(pptx.ShapeType.rect, {
-        x: G.marginL, y, w: 0.0533, h: rowH, fill: { color: theme.accent },
-      });
-    }
-
-    // Label
-    slide.addText(bar.label, {
-      x: G.marginL + G.cellPad, y, w: labelW - G.cellPad, h: rowH,
-      fontSize: 13, fontFace: theme.font, color: textColor,
-      bold: bar.highlight, valign: 'middle',
-      margin: 0, fit: 'shrink',
-    });
-
-    // Bar
-    slide.addShape(pptx.ShapeType.rect, {
-      x: barX, y: y + 0.1333, w: Math.max(barW, 0.0267), h: rowH - 0.2667,
-      fill: { color }, rectRadius: 0.0267,
-    });
-
-    // Value label
-    const unit = bar.unit || '';
-    slide.addText(`${bar.value}${unit}`, {
-      x: barX + barW + valueGap, y, w: 1.6, h: rowH,
-      fontSize: 13, fontFace: theme.font, color: textColor,
-      bold: bar.highlight, valign: 'middle',
-      margin: 0, fit: 'shrink',
-    });
+  const frame = drawContentHeader(slide, data, theme);
+  const main = theme.chartPrimary || theme.accent, other = mix(theme.textSec, 0.42, theme.canvas);
+  const w = data.sidebar ? 8.1 : G.contentW, y = frame.bodyY + 0.1;
+  const values = bars.map(b => b.value), longest = Math.max(...bars.map(b => [...String(b.label)].reduce((n, c) => n + (c > '\u2e7f' ? 1.9 : 1), 0)));
+  rankedBars(slide, pptx, {
+    x: G.marginL, y, w, h: Math.min(G.bodyEndY - y, bars.length * 0.95), labelW: Math.min(3.6, Math.max(1.6, longest * 0.105 + 0.25)),
+    labels: bars.map(b => b.label), values, colors: bars.map(b => (b.color || (b.highlight ? main : other)).replace('#', '')),
+    max: data.maxValue, format: numberFormat(decimalsOf(values), units[0], true), alt: data.subtitle || data.title, theme,
   });
 
+  if (data.sidebar) {
+    const sx = G.marginL + 8.55;
+    sidebar(slide, { x: sx, y: frame.bodyY + 0.08, w: G.marginL + G.contentW - sx, title: data.sidebar.title, points: data.sidebar.bullets || [], theme });
+  }
   drawSource(slide, data.source, theme);
 };

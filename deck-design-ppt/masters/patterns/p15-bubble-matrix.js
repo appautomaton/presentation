@@ -8,13 +8,15 @@
  *   values: { [rowKey]: { [colKey]: number } },  // value drives bubble size
  *   referenceValue?: number,        // value that produces the reference diameter (default: 10)
  *   referenceDiameter?: number,     // diameter in inches at referenceValue (default: 0.6)
- *   sidebar?: { title, bullets: [string] },
+ *   unit?: string,                  // after the reference value in the key (default: '%')
+ *   sidebar?: { title, bullets: [string | { heading?, text }] },
  *   source?
  * }
  */
 const { heading } = require('../headings');
 const G = require('../grid');
-const { drawContentHeader, drawSource, estimateTextHeight } = require('../content-frame');
+const { drawContentHeader, drawSource } = require('../content-frame');
+const { sidebar, readable } = require('../native');
 
 module.exports = function(slide, pptx, data, theme) {
   const frame = drawContentHeader(slide, data, theme);
@@ -74,21 +76,20 @@ module.exports = function(slide, pptx, data, theme) {
 
       const d = valueToDiameter(val);
       const cx = matrixX + rowLabelW + ci * colW + colW / 2;
+      const fill = col.color?.replace('#', '') || theme.chartPrimary || theme.accent;
 
       slide.addShape(pptx.ShapeType.ellipse, {
         x: cx - d / 2, y: centerY - d / 2, w: d, h: d,
-        fill: { color: col.color || theme.accent, transparency: 15 },
-        line: { color: col.color || theme.accent, width: 2 },
+        fill: { color: fill },
       });
 
-      // Value label inside bubble (if large enough)
-      if (d > 0.4667) {
-        slide.addText(String(Math.round(val * 10) / 10), {
-          x: cx - d / 2, y: centerY - d / 2, w: d, h: d,
-          fontSize: 10, fontFace: theme.font, color: theme.text,
-          bold: true, align: 'center', valign: 'middle',
-        });
-      }
+      // The value sits inside a large bubble and beside a small one
+      const inside = d > 0.4667;
+      slide.addText(String(Math.round(val * 10) / 10), {
+        x: inside ? cx - d / 2 : cx + d / 2 + 0.06, y: centerY - 0.15, w: inside ? d : 0.6, h: 0.3,
+        fontSize: 12, fontFace: theme.font, color: inside ? readable(fill) : theme.text,
+        bold: true, align: inside ? 'center' : 'left', valign: 'middle', margin: 0,
+      });
     });
   });
 
@@ -98,30 +99,16 @@ module.exports = function(slide, pptx, data, theme) {
     x: matrixX + rowLabelW, y: legendY, w: refDiam, h: refDiam,
     line: { color: theme.border, width: 1.3333 },
   });
-  slide.addText(`= ${refVal}%`, {
+  slide.addText(`= ${refVal}${data.unit ?? '%'}`, {
     x: matrixX + rowLabelW + refDiam + 0.1067, y: legendY, w: 1.3333, h: refDiam,
     fontSize: 12, fontFace: theme.font, color: theme.textSec, valign: 'middle', fit: 'shrink',
   });
 
   // Sidebar
   if (data.sidebar) {
-    const sx = G.marginL + matrixW + 0.2667;
-    const sw = G.contentW - matrixW - 0.2667;
-    let sy = frame.bodyY;
-    slide.addText(data.sidebar.title || heading(data, 'takeaway'), {
-      x: sx, y: sy, w: sw, h: 0.2667,
-      fontSize: 14, fontFace: theme.font, color: theme.accent, bold: true, charSpacing: 0.6667,
-    });
-    sy += 0.3333;
-    (data.sidebar.bullets || []).forEach(b => {
-      const bh = estimateTextHeight(b, { charsPerLine: 28, lineH: 0.2133, padding: 0.0533, minH: 0.32 });
-      slide.addText(b, {
-        x: sx + 0.1333, y: sy, w: sw - 0.1333, h: bh,
-        fontSize: 13, fontFace: theme.font, color: theme.text,
-        bullet: { code: '2022' }, valign: 'top', lineSpacingMultiple: 1.1, fit: 'shrink',
-      });
-      sy += bh + 0.08;
-    });
+    const sx = G.marginL + 8.55;
+    sidebar(slide, { x: sx, y: frame.bodyY + 0.08, w: G.marginL + G.contentW - sx, title: data.sidebar.title || heading(data, 'takeaway'),
+      points: data.sidebar.bullets || [], theme });
   }
 
   drawSource(slide, data.source, theme);

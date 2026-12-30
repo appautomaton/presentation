@@ -1,5 +1,5 @@
 /**
- * P09 Data Table — financial/comparison table with optional callout.
+ * P09 Data Table — a native, ruled table with an optional reading below it.
  *
  * data: {
  *   sectionTag?, title, subtitle?,
@@ -8,140 +8,38 @@
  *   callout?: { text },
  *   source?
  * }
+ * A cell that starts with + or − takes the theme's positive or negative color.
  */
 const G = require('../grid');
 const { drawContentHeader, drawSource, estimateTextHeight } = require('../content-frame');
+const { table } = require('../native');
 
 module.exports = function(slide, pptx, data, theme) {
-  const PAD = G.cellPad;
+  const columns = data.columns || [], rows = data.rows || [];
+  if (!columns.length || !rows.length) throw new Error('p09 needs columns and rows.');
+  for (const row of rows) if (row.cells.length !== columns.length) throw new Error(`Row "${row.cells[0]}" has ${row.cells.length} cells for ${columns.length} columns.`);
 
   const frame = drawContentHeader(slide, data, theme);
+  const weight = columns.reduce((s, c) => s + (c.width || 1), 0);
+  const noteH = data.callout ? estimateTextHeight(data.callout.text, { charsPerLine: 118, lineH: 0.225, padding: 0.06 }) : 0;
+  const y = frame.bodyY + 0.05, headerH = 0.5, room = G.bodyEndY - y - headerH - (noteH ? noteH + 0.3 : 0);
+  const rowH = Math.min(0.62, room / rows.length);
+  if (rowH < 0.3) console.warn(`[deck-design-ppt] p09: ${rows.length} rows leave ${rowH.toFixed(2)}" each. Split the table.`);
 
-  // Layout
-  const cols = data.columns || [];
-  const rows = data.rows || [];
-  const rowH = 0.5067, headerH = 0.4667;
-  const calloutTextH = data.callout
-    ? estimateTextHeight(data.callout.text, {
-        charsPerLine: 120,
-        lineH: 0.2133,
-        padding: 0.0533,
-        minH: 0.32,
-      })
-    : 0;
-  const calloutH = data.callout ? calloutTextH + 0.16 : 0;
-  const tableH = headerH + rows.length * rowH + calloutH;
-  const tableStartY = Math.max(frame.bodyY + 0.0533, frame.centerY(tableH));
-
-  // Column widths are relative weights, normalized so the table fills the content width
-  const totalDataWidth = cols.reduce((s, c) => s + (c.width || 0), 0);
-  const wScale = totalDataWidth ? G.contentW / totalDataWidth : 1;
-
-  // Header row
-  slide.addShape(pptx.ShapeType.rect, {
-    x: G.marginL, y: tableStartY, w: G.contentW, h: headerH,
-    fill: { color: theme.accent },
-  });
-  let cx = G.marginL;
-  cols.forEach(c => {
-    const colW = c.width * wScale;
-    const textX = c.align === 'left' ? cx + PAD : cx;
-    const textW = colW - PAD;
-    slide.addText(c.label, {
-      x: textX, y: tableStartY, w: textW, h: headerH,
-      fontSize: 13, fontFace: theme.font, color: 'FFFFFF',
-      bold: true, align: c.align || 'left', valign: 'middle',
-      margin: 0, fit: 'shrink',
-    });
-    cx += colW;
+  const delta = text => /^[+]/.test(text) ? theme.positive : /^[−-]\s?[\d$€£¥(]/.test(text) ? theme.negative : undefined;
+  const h = table(slide, {
+    x: G.marginL, y, headerH, rowH, theme,
+    columns: columns.map(c => ({ ...c, w: G.contentW * (c.width || 1) / weight })),
+    rows: rows.map(row => ({ ...row, cells: row.cells.map((text, i) => {
+      const color = i && delta(String(text));
+      const number = columns[i].align === 'right' && theme.exhibit.tableFont;
+      return { text, ...(color ? { color } : {}), ...(number ? { fontFace: number } : {}) };
+    }) })),
   });
 
-  // Data rows
-  rows.forEach((row, ri) => {
-    const ry = tableStartY + headerH + ri * rowH;
-    const isAlt = ri % 2 === 1;
-
-    // Total row: double rule above
-    if (row.total) {
-      slide.addShape(pptx.ShapeType.rect, {
-        x: G.marginL, y: ry, w: G.contentW, h: 0.0093,
-        fill: { color: theme.accent },
-      });
-      slide.addShape(pptx.ShapeType.rect, {
-        x: G.marginL, y: ry + 0.02, w: G.contentW, h: 0.0093,
-        fill: { color: theme.accent },
-      });
-    }
-
-    // Alt row background
-    if (isAlt && !row.total) {
-      slide.addShape(pptx.ShapeType.rect, {
-        x: G.marginL, y: ry, w: G.contentW, h: rowH,
-        fill: { color: theme.darkMode ? '1A1614' : 'EFF3F8' },
-      });
-    }
-
-    // Highlight row
-    if (row.highlight) {
-      slide.addShape(pptx.ShapeType.rect, {
-        x: G.marginL, y: ry, w: G.contentW, h: rowH,
-        fill: { color: theme.darkMode ? '1E1A16' : 'E8EDF5' },
-      });
-      slide.addShape(pptx.ShapeType.rect, {
-        x: G.marginL, y: ry, w: 0.0533, h: rowH,
-        fill: { color: theme.accent },
-      });
-    }
-
-    // Cells
-    let rx = G.marginL;
-    row.cells.forEach((cell, ci) => {
-      const c = cols[ci];
-      const isDelta = cell.startsWith('−') || cell.startsWith('+') || cell.startsWith('-');
-      const isPos = cell.startsWith('+');
-      const color = row.total ? theme.accent
-        : isDelta ? (isPos ? theme.positive : theme.negative)
-        : theme.text;
-      const colW = c.width * wScale;
-      const textX = c.align === 'left' ? rx + PAD : rx;
-      const textW = colW - PAD;
-
-      slide.addText(cell, {
-        x: textX, y: ry + (row.total ? 0.04 : 0), w: textW, h: rowH,
-        fontSize: 13, fontFace: theme.font, color,
-        bold: row.total || row.highlight,
-        align: c.align || 'left', valign: 'middle',
-        margin: 0, fit: 'shrink',
-      });
-      rx += colW;
-    });
-
-    // Row separator
-    if (!row.total) {
-      slide.addShape(pptx.ShapeType.rect, {
-        x: G.marginL, y: ry + rowH, w: G.contentW, h: 0.0067,
-        fill: { color: theme.darkMode ? '2A2420' : 'E8E8E8' },
-      });
-    }
-  });
-
-  // Callout
   if (data.callout) {
-    const calloutY = tableStartY + headerH + rows.length * rowH + 0.2;
-    slide.addShape(pptx.ShapeType.rect, {
-      x: G.marginL, y: calloutY, w: G.contentW, h: 0.6,
-      fill: { color: theme.mist },
-    });
-    slide.addShape(pptx.ShapeType.rect, {
-      x: G.marginL, y: calloutY, w: 0.0533, h: 0.6,
-      fill: { color: theme.accent },
-    });
-    slide.addText(data.callout.text, {
-      x: G.marginL + PAD, y: calloutY + 0.04, w: G.contentW - PAD * 2, h: calloutTextH,
-      fontSize: 13, fontFace: theme.font, color: theme.text,
-      valign: 'top', lineSpacingMultiple: 1.2, margin: 0, fit: 'shrink',
-    });
+    slide.addText(data.callout.text, { x: G.marginL, y: y + h + 0.24, w: G.contentW, h: noteH, fontSize: 14, fontFace: theme.font,
+      color: theme.text, valign: 'top', margin: 0, fit: 'shrink' });
   }
-
   drawSource(slide, data.source, theme);
 };

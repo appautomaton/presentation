@@ -8,15 +8,14 @@
 - `h2`: <= 110 chars.
 - `.subtitle`: <= 90 chars.
 - Header cells: <= 16 chars each.
-- Row labels (`.t-label`): <= 24 chars.
-- Numeric cells (`.t-data`): <= 10 chars.
-- Delta cells (`.t-delta`): <= 10 chars. Use `.delta-neg` / `.delta-pos` for red/green coloring.
+- Row labels: <= 24 chars.
+- Numeric cells: <= 10 chars. Give the column `align: 'right'`, so the digits line up.
+- Delta cells: <= 10 chars. Start with + or − to get the theme's positive or negative color.
 - Data rows: 6–8 + 1 summary (sequoia: <= 6 to preserve legibility).
-- Callout headline (`.callout-headline`): <= 100 chars. Bold insight.
-- Callout detail (`.callout-detail`): <= 170 chars. Supporting evidence.
+- Callout: <= 230 chars. One reading of the table, below it.
 - Source line (`source`): <= 110 chars, single line (footer lane, shrink-to-fit).
 
-**Layout:** Flex-based columns (`t-label` / `t-data` / `t-delta`). Add or remove data columns freely: widths rebalance automatically.
+**Layout:** a native PowerPoint table. Column widths are relative weights, and rows share the height that is left.
 
 **Data schema:**
 ```js

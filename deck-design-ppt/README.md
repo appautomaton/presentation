@@ -14,6 +14,7 @@ deck-design-ppt/
 │   ├── grid.js                        ← spatial constants (margins, body zone, footer)
 │   ├── theme.js                       ← palette → theme object (colors, fonts, flags)
 │   ├── layouts.js                     ← slide masters parameterized by theme
+│   ├── native.js                      ← shared native charts, tables and sidebar
 │   └── patterns/                      ← 22 pattern functions + slot budgets
 │       ├── p01-cover.js … p15-bubble-matrix.js
 │       ├── c01-multi-evidence.js … c07-exhibit-breakout.js
@@ -54,7 +55,7 @@ Change `'consulting-mckinsey'` to `'consulting-bcg'`, `'consulting-bain'`, `'fou
 
 ## Prerequisites
 
-- Node.js 20.9 or later. Run `npm install` inside this folder once
+- Node.js 18 or later. Run `npm install` inside this folder once
 - To check finished decks: the `pptx` skill, which needs uv, LibreOffice and Poppler. Decks build without it
 
 ## Key Concepts
@@ -75,7 +76,7 @@ Each of these produced a deck that looked fine at first.
 - **Table cell margins are inches, text box margins are points.** A cell margin of `3` makes the table wider than the slide.
 - **Combo charts take their options as the second argument**, `addChart([...types], options)`. With a third argument the position is ignored and the charts pile up in the corner.
 - **Text with several styles needs the normalizer.** PptxGenJS repeats paragraph properties before every run, which strict readers reject. Always export through `createDeck()`.
-- **Embedding a font takes a flag as well as the file.** Without `embedTrueTypeFonts="1"` in `presentation.xml`, PowerPoint 16.115 on a Mac named our font in the ribbon and drew another one. LibreOffice asks a person before it loads an embedded font, so a background render shows a substitute unless the font is installed.
+- **Embedding a font takes a flag as well as the file.** Without `embedTrueTypeFonts="1"` in `presentation.xml`, PowerPoint 16.115 on a Mac named our font in the ribbon and drew another one. LibreOffice needs the same flag.
 - **Totals must be formulas.** A typed total stays put when someone edits the chart data. The exporter writes the totals of `c07` as `SUM` formulas and leaves every other column alone.
 - **Try every theme.** A page with a fixed white background was unreadable in the one dark palette.
 - **Never commit a page rebuilt from a client deck,** even as a coding example. Use invented data.

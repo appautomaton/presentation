@@ -7,14 +7,13 @@
 
 ## Bar data
 - **Bars**: 4–12 rows (ranked list)
-- **Label**: ≤ 35 chars (left of bar); truncates visually beyond ~30 chars
-- **Value**: numeric + optional unit suffix (e.g., "79%", "12.3M")
+- **Label**: ≤ 35 chars (left of bar)
+- **Value**: a number, negative allowed. One unit for the whole chart (e.g., "%", "M")
 - **Highlight**: boolean; at most 1–2 bars highlighted per slide
 
-## Layout
-- Labels fixed at 2.8" width; bars fill remaining space proportionally
-- Bar width = value / maxValue × 4.5"
-- Alternating row backgrounds for readability
+## Sidebar (optional)
+- **Title**: ≤ 26 chars
+- **Bullets**: 1–3 blocks, ≤ 120 chars each. Give a block a `heading` when it carries its own point
 
 ## Source
 - **Source line**: ≤ 80 chars
@@ -25,6 +24,7 @@
   sectionTag?, title, subtitle?,
   bars: [{ label, value, unit?, color?, highlight? }],
   maxValue?,       // auto-derived if omitted
+  sidebar?: { title?, bullets: [string | { heading?, text }] },
   source?
 }
 ```

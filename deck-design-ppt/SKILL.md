@@ -137,13 +137,13 @@ createDeck('consulting-mckinsey', [
 ], 'strategy-update.pptx');
 ```
 
-`<this-skill>` = this skill's base directory path (provided in context when the skill loads). Node resolves `pptxgenjs` and `sharp` from the skill's own `node_modules/`. No install needed in the user's project.
+`<this-skill>` = this skill's base directory path (provided in context when the skill loads). Node resolves `pptxgenjs` from the skill's own `node_modules/`. No install needed in the user's project.
 
 9. **Run it:** `node build-deck.js` produces the `.pptx` directly. No HTML, no browser, no rendering step.
 
 ### Phase 3: QA
 
-10. Check the exported file. LibreOffice asks before it loads embedded fonts, so a background render shows a substitute typeface. Judge type and line breaks in PowerPoint, or render on a computer that has the fonts from `libs/` installed. If the **pptx** skill is available, use its `ooxml/scripts/validate.py` and `ooxml/scripts/render.py` on the new deck. Otherwise open the file in a presentation app and inspect every slide. A thumbnail grid helps judge the sequence. It can hide a missing minus sign or a clipped source line.
+10. Check the exported file. Embedded fonts show in PowerPoint and in LibreOffice 26.8. An older LibreOffice may show a substitute, so check the typeface before you judge line breaks. If the **pptx** skill is available, use its `ooxml/scripts/validate.py` and `ooxml/scripts/render.py` on the new deck. Otherwise open the file in a presentation app and inspect every slide. A thumbnail grid helps judge the sequence. It can hide a missing minus sign or a clipped source line.
 
 11. Compare the chart labels, legend, direction of change and closing totals with the input. Inspect the title, small text and footer at reading size. Fix the build script and check the exported slides again.
 
@@ -171,6 +171,7 @@ The build kit lives in `masters/`:
 | `masters/grid.js` | Spatial constants (margins, body zone, footer Y). One grid, all patterns use it. |
 | `masters/theme.js` | Palette name → theme object (colors, fonts, flags) |
 | `masters/layouts.js` | Defines slide masters (COVER, CONTENT, DIVIDER, CLOSER) parameterized by theme |
+| `masters/native.js` | Native charts, tables and the sidebar that several patterns share. Use it for custom slides too |
 | `masters/patterns/*.js` | 22 pattern functions. Each fills content into the body zone. |
 | `masters/patterns/*.slots.md` | Character budgets per pattern (loaded just-in-time) |
 
@@ -240,7 +241,7 @@ When density level requires [references/craft.md](references/craft.md) (L2+), th
 | Binary choice (A vs B) | **p06-fork** | Criteria grid with recommendation |
 | Process / mechanism / flywheel | **p07-machine** | Numbered steps with connector |
 | Closing ask / next step | **p08-closer** | Centered recommendation + bullets |
-| Comparison table (rows × columns) | **p09-data-table** | Financial tables, delta coloring |
+| Comparison table (rows × columns) | **p09-data-table** | Native table, delta coloring |
 | Agenda / table of contents | **p10-agenda** | Section list with active highlight |
 | Product / platform demo | **p11-product-showcase** | Product area + feature cards |
 | Team / founders / engagement team | **p12-team-grid** | 4 cards with name + role + bio |
@@ -250,8 +251,8 @@ When density level requires [references/craft.md](references/craft.md) (L2+), th
 | Color-coded evaluation grid | **c03-eval-grid** | Criteria × options with RAG fills |
 | Facts vs perspectives (two-column) | **c04-facts-perspectives** | 57/43 split: data left, judgment right |
 | Section divider (full-bleed) | **c05-divider** | Dark background, section number + title |
-| Stacked vertical bar chart | **p13-stacked-bar** | Segmented bars with legend, annotation sidebar |
-| Ranked horizontal bars | **p14-horizontal-bar** | Data-driven widths, highlight row, value labels |
+| Stacked vertical bar chart | **p13-stacked-bar** | Native chart with totals, named segments, annotation sidebar |
+| Ranked horizontal bars | **p14-horizontal-bar** | Native chart, one bar highlighted, optional sidebar |
 | Bubble matrix (size = magnitude) | **p15-bubble-matrix** | Area-proportional circles on rows × columns grid |
 | Gantt / workplan timeline | **c06-workplan** | Calendar grid, row spans, milestone markers |
 
@@ -281,6 +282,6 @@ Slot budgets are stored per-pattern at `masters/patterns/<pattern>.slots.md`. **
 ## What NOT To Do
 
 - Do not create HTML slide files. Use the `createDeck()` API directly.
-- Do not use Playwright or browser rendering for slide content. All slide content must be native PPTX objects (text, shapes, charts) so the output is editable. Exception: rasterizing assets with no PPTX-native equivalent (e.g., SVG gradients, icon fonts).
+- Do not use Playwright or browser rendering for slide content. All slide content must be native PPTX objects (text, shapes, charts) so the output is editable.
 - Do not scatter colors. Define a consistent palette once and reference it throughout.
 - Do not position headers or footers in pattern functions. The slide master handles chrome.

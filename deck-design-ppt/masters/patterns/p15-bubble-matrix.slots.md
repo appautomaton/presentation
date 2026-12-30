@@ -32,8 +32,9 @@
   rows: [{ key, label }],
   values: { [rowKey]: { [colKey]: number } },  // value drives bubble size
   referenceValue?: number,        // value that produces the reference diameter (default: 10)
+  unit?: string,                  // after the reference value in the key (default: '%')
   referenceDiameter?: number,     // diameter in inches at referenceValue (default: 0.45)
-  sidebar?: { title, bullets: [string] },
+  sidebar?: { title, bullets: [string | { heading?, text }] },
   source?
 }
 ```

@@ -508,6 +508,40 @@ async function builds() {
       `sldSz is ${sldSz && sldSz.slice(1, 3)}, want 12192000×6858000`);
   });
 
+  await checkAsync('bars and tables open as native objects with the right numbers', async () => {
+    const { createDeck } = require('./deck-design-ppt/masters');
+    const JSZip = require('./deck-design-ppt/node_modules/jszip');
+    const out = path.join(tmp, 'objects.pptx');
+    const segments = (a, b) => [{ name: 'New', value: a }, { name: 'Old', value: b }];
+    const bars = [{ label: 'FY26', segments: segments(4, 2.5) }, { label: 'FY27', segments: [{ name: 'New', value: 6 }] }];
+    const table = { title: 'Regions', columns: [{ label: 'Region' }, { label: 'Growth', align: 'right' }], rows: [{ cells: ['North', '+4%'] }, { cells: ['Total', '−1%'], total: true }] };
+    const grid = { title: 'Options', columns: ['A', 'B'], rows: [{ criteria: 'Speed', ratings: ['Strong', 'Weak'] }] };
+    await createDeck('sequoia', [
+      { pattern: 'p13-stacked-bar', data: { title: 'Stacked', bars } },
+      { pattern: 'p14-horizontal-bar', data: { title: 'Ranked', bars: [{ label: 'Up', value: 3 }, { label: 'Down', value: -2, highlight: true }] } },
+      { pattern: 'p09-data-table', data: table }, { pattern: 'c03-eval-grid', data: grid },
+    ], out);
+    const zip = await JSZip.loadAsync(fs.readFileSync(out));
+    const charts = await Promise.all(zip.file(/^ppt\/charts\/chart\d+\.xml$/).map(f => f.async('string')));
+    assert(charts.length === 2, `expected 2 native charts, found ${charts.length}`);
+    const stacked = charts.find(c => c.includes('<c:v>Total</c:v>')), ranked = charts.find(c => c.includes('<c:barDir val="bar"/>'));
+    assert(stacked && /<c:v>6\.5<\/c:v>/.test(stacked), 'a stacked total is missing or wrong');
+    assert(/<c:min val="-/.test(ranked), 'the axis cuts off negative bars');
+    const books = await Promise.all(zip.file(/^ppt\/embeddings\/[^/]+\.xlsx$/).map(async f => (await JSZip.loadAsync(await f.async('nodebuffer'))).file('xl/worksheets/sheet1.xml').async('string')));
+    assert(books.filter(b => b.includes('<f>SUM(')).length === 1, 'only the stacked totals should be formulas');
+    const slides = await Promise.all([3, 4].map(n => zip.file(`ppt/slides/slide${n}.xml`).async('string')));
+    assert(slides.every(s => s.includes('<a:tbl>')), 'a table is drawn from shapes');
+    const fills = [...slides[1].matchAll(/<\/a:lnB><a:solidFill><a:srgbClr val="(\w{6})"/g)].map(m => m[1]);
+    assert(new Set(fills).size > 1, 'Strong and Weak look the same in a one-color palette');
+    for (const [pattern, data] of [['p13-stacked-bar', { title: 'x', bars: [{ label: 'A', segments: segments(-1, 2) }] }],
+      ['p14-horizontal-bar', { title: 'x', bars: [{ label: 'A', value: 1, unit: '%' }, { label: 'B', value: 2, unit: 'M' }] }],
+      ['p09-data-table', { ...table, rows: [{ cells: ['North'] }] }]]) {
+      let stopped = false;
+      await createDeck('founder', [{ pattern, data }], out).catch(() => { stopped = true; });
+      assert(stopped, `${pattern} accepted data it cannot show`);
+    }
+  });
+
   await checkAsync('native charts keep signed movement, valid axes and independent themes', async () => {
     const { createDeck } = require('./deck-design-ppt/masters');
     const JSZip = require('./deck-design-ppt/node_modules/jszip');

@@ -69,7 +69,7 @@ for s in brand-system deck-design-pdf deck-design-ppt; do (cd $s && npm install)
 
 | | consultant | deck-design-ppt | deck-design-pdf | brand-system |
 |---|---|---|---|---|
-| Node.js 20.9 or later | no | yes | yes | yes |
+| Node.js 18 or later | no | yes | yes | yes |
 | Google Chrome | no | no | yes | yes |
 
 Without Chrome, run `npx playwright install chromium` once in the skill that needs it.
@@ -83,7 +83,7 @@ Decks build offline. Brand previews and custom palettes can request web fonts, s
 - Action titles are full-sentence conclusions, tested by reading them in sequence with every exhibit hidden. If the titles alone fail to persuade, the argument gets fixed before any pixel exists.
 - Every slide must be load-bearing. If removing it leaves the argument intact, it goes.
 - Charts follow firm visual DNA: restrained palettes, direct labels over legends, annotation as interpretation. No chartjunk.
-- PPTX output stays editable. Text, shapes and charts are native PowerPoint objects, never a picture of a slide. The stacked-bar, ranked-bar and bubble patterns are still drawn from shapes, so their numbers are edited by hand.
+- PPTX output stays editable. Text, charts and tables are native PowerPoint objects, never a picture of a slide. Right-click a chart to edit its data, and stacked totals follow. Bubble matrices, 2×2s and workplans are drawn from shapes.
 
 ## Repo map
 

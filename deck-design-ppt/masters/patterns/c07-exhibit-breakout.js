@@ -20,7 +20,7 @@
  * points at notes[0], and ^2 at notes[1].
  */
 const { estimateLines } = require('../content-frame');
-const { AUTO_LABEL, readable } = require('../normalize-export');
+const { stackedColumns, readable } = require('../native');
 
 const u = px => px / 96;               // the page is drawn on 1280 x 720
 const MINUS = '\u2212';
@@ -102,7 +102,6 @@ module.exports = function(slide, pptx, data, theme) {
   const ordered = check(data);
   const { trend, breakout, panel } = data;
   const decimals = data.decimals ?? 1;
-  const format = '#,##0' + (decimals ? '.' + '0'.repeat(decimals) : '');
 
   const text = (value, x, y, w, h, o = {}) => slide.addText(value, {
     x: u(x), y: u(y), w: u(w), h: u(h), margin: 0, fontFace: X.font, fontSize: 10, color: X.ink,
@@ -119,30 +118,11 @@ module.exports = function(slide, pptx, data, theme) {
   if (data.subtitle) text(data.subtitle, LEFT, 106, LEFT_W, 22, { fontSize: 12 });
   if (data.tag) text(data.tag, PANEL, 28, PANEL_W, 16, { fontSize: 8.3, align: 'right' });
 
-  // One stacked chart with totals. The totals are a hidden line series, and its workbook cells are formulas.
+  // Page pixels in, page pixels out: the shared chart works in inches.
   function stack({ x, w, labels, series, colors, gap, alt }) {
-    const totals = labels.map((_, i) => sum(series.map(s => s.values[i])));
-    const max = Math.max(...totals) * 1.02, headroom = 22, plot = BASELINE - CHART_TOP;
-    const h = headroom + plot + 26, thin = Number((12 * max / plot).toPrecision(3));
-    slide.addChart([
-      { type: pptx.charts.BAR,
-        data: series.map(s => ({ name: s.name.replace(/\^\d$/, ''), labels, values: s.values })),
-        options: { barGrouping: 'stacked', barGapWidthPct: gap, chartColors: colors, dataBorder: { pt: 0.75, color: X.page },
-          showValue: true, dataLabelPosition: 'ctr', dataLabelFormatCode: `[<${thin}]"";${format}`, dataLabelFontSize: 9.5, dataLabelFontFace: X.font, dataLabelColor: AUTO_LABEL } },
-      { type: pptx.charts.LINE,
-        data: [{ name: 'Total', labels, values: totals }],
-        options: { chartColors: [X.page], lineSize: 0, lineDataSymbol: 'none', showValue: true, dataLabelPosition: 't',
-          dataLabelFormatCode: format, dataLabelFontSize: 11, dataLabelFontBold: true, dataLabelFontFace: X.font, dataLabelColor: X.ink } },
-    ], {
-      x: u(x), y: u(CHART_TOP - headroom), w: u(w), h: u(h), altText: alt,
-      layout: { x: 0, y: headroom / h, w: 1, h: plot / h },
-      showLegend: false, showTitle: false, valAxisHidden: true, valAxisMinVal: 0, valAxisMaxVal: max,
-      valGridLine: { style: 'none' }, catGridLine: { style: 'none' }, catAxisLineShow: false,
-      catAxisLabelFontSize: 10.5, catAxisLabelFontFace: X.font, catAxisLabelColor: X.ink,
-    });
-    line(x, BASELINE, x + w, X.ink, 1);
-    const cw = w / labels.length;
-    return { totals, cw, y: v => BASELINE - plot * v / max, cx: i => x + cw * (i + 0.5) };
+    const c = stackedColumns(slide, pptx, { x: u(x), w: u(w), top: u(CHART_TOP), baseline: u(BASELINE), labels, series, colors, gap, decimals, alt,
+      look: { page: X.page, ink: X.ink, font: X.font, valueSize: 9.5, totalSize: 11, axisSize: 10.5, thin: u(12) } });
+    return { totals: c.totals, cw: c.cw * 96, y: v => c.y(v) * 96, cx: i => c.cx(i) * 96 };
   }
 
   function rows(list = [], chart, x0, x1, labelX, labelW) {
