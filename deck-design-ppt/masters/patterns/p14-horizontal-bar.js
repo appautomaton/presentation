@@ -5,13 +5,14 @@
  *   sectionTag?, title, subtitle?,
  *   bars: [{ label, value, unit?, color?, highlight? }],   // one unit for the whole chart
  *   maxValue?,       // end of the scale; never cuts off a longer bar
+ *   decimals?,                       // for display, 0 to 3; taken from the data if omitted
  *   sidebar?: { title?, bullets: [string | { heading?, text }] },
  *   source?
  * }
  */
 const G = require('../grid');
 const { drawContentHeader, drawSource } = require('../content-frame');
-const { rankedBars, sidebar, decimalsOf } = require('../native');
+const { rankedBars, sidebar, decimalsOf, assertShown } = require('../native');
 const { mix } = require('../theme');
 
 module.exports = function(slide, pptx, data, theme) {
@@ -24,11 +25,13 @@ module.exports = function(slide, pptx, data, theme) {
   const frame = drawContentHeader(slide, data, theme);
   const main = theme.chartPrimary || theme.accent, other = mix(theme.textSec, 0.42, theme.canvas);
   const w = data.sidebar ? 8.1 : G.contentW, y = frame.bodyY + 0.1;
-  const values = bars.map(b => b.value), longest = Math.max(...bars.map(b => [...String(b.label)].reduce((n, c) => n + (c > '\u2e7f' ? 1.9 : 1), 0)));
+  const values = bars.map(b => b.value), decimals = decimalsOf(values, data.decimals);
+  assertShown(bars.map(b => [b.label, b.value]), decimals);
+  const longest = Math.max(...bars.map(b => [...String(b.label)].reduce((n, c) => n + (c > '\u2e7f' ? 1.9 : 1), 0)));
   rankedBars(slide, pptx, {
     x: G.marginL, y, w, h: Math.min(G.bodyEndY - y, bars.length * 0.95), labelW: Math.min(3.6, Math.max(1.6, longest * 0.105 + 0.25)),
     labels: bars.map(b => b.label), values, colors: bars.map(b => (b.color || (b.highlight ? main : other)).replace('#', '')),
-    max: data.maxValue || 0, decimals: decimalsOf(values), unit: units[0], alt: data.subtitle || data.title, theme,
+    max: data.maxValue || 0, decimals, unit: units[0], alt: data.subtitle || data.title, theme,
   });
 
   if (data.sidebar) {

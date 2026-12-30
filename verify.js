@@ -513,7 +513,7 @@ async function builds() {
     const JSZip = require('./deck-design-ppt/node_modules/jszip');
     const out = path.join(tmp, 'objects.pptx');
     const segments = (a, b) => [{ name: 'New', value: a }, { name: 'Old', value: b }];
-    const bars = [{ label: 'FY26', segments: segments(4, 2.5) }, { label: 'FY27', segments: [{ name: 'New', value: 6 }] }];
+    const bars = [{ label: 'FY26', segments: segments(4, 2.5) }, { label: 'FY27', segments: [{ name: 'New', value: 6 }] }, { label: 'FY28', segments: segments(0, 0) }];
     const table = { title: 'Regions', columns: [{ label: 'Region' }, { label: 'Growth', align: 'right' }], rows: [{ cells: ['North', '+4%'] }, { cells: ['Total', '−1%'], total: true }] };
     const grid = { title: 'Options', columns: ['A', 'B'], rows: [{ criteria: 'Speed', ratings: ['Strong', 'Weak'] }] };
     await createDeck('sequoia', [
@@ -529,6 +529,7 @@ async function builds() {
     assert(/<c:min val="-/.test(ranked), 'the axis cuts off negative bars');
     const books = await Promise.all(zip.file(/^ppt\/embeddings\/[^/]+\.xlsx$/).map(async f => (await JSZip.loadAsync(await f.async('nodebuffer'))).file('xl/worksheets/sheet1.xml').async('string')));
     assert(books.filter(b => b.includes('<f>SUM(')).length === 1, 'only the stacked totals should be formulas');
+    assert(books.every(b => !b.includes('<v></v>')), 'a zero became an empty cell in Edit Data');
     const slides = await Promise.all([3, 4].map(n => zip.file(`ppt/slides/slide${n}.xml`).async('string')));
     assert(slides.every(s => s.includes('<a:tbl>')), 'a table is drawn from shapes');
     const fills = [...slides[1].matchAll(/<\/a:lnB><a:solidFill><a:srgbClr val="(\w{6})"/g)].map(m => m[1]);
@@ -539,9 +540,14 @@ async function builds() {
     for (const maxValue of [80, 0, 300]) ranked14(page, { charts: { BAR: 'bar' } }, { title: 'x', maxValue, bars: [120, 90].map(value => ({ label: 'A', value })) }, founder);
     assert(pages.every(o => o.valAxisMaxVal > 120) && pages[2].valAxisMaxVal > 300, 'maxValue cuts off a bar or is ignored');
     assert(native.decimalsOf([0.004, 0.001]) === 3 && native.decimalsOf([33.3333, 0.1 + 0.2]) === 2 && native.decimalsOf([5, 4]) === 0, 'small values would print as zero');
+    assert(native.decimalsOf([1.25, 2], 0) === 0, 'the decimals option is ignored');
     for (const [pattern, data] of [['p13-stacked-bar', { title: 'x', bars: [{ label: 'A', segments: segments(-1, 2) }] }],
       ['p13-stacked-bar', { title: 'x', bars: [{ label: 'A', segments: [...segments(3, 2), { name: 'Old', value: 1 }] }] }],
       ['p14-horizontal-bar', { title: 'x', bars: [{ label: 'A', value: 1, unit: '%' }, { label: 'B', value: 2, unit: 'M' }] }],
+      ['p14-horizontal-bar', { title: 'x', bars: [{ label: 'A', value: 900 }, { label: 'B', value: 0.00001 }] }],
+      ['p13-stacked-bar', { title: 'x', bars: [{ label: 'A', segments: segments(0.5, 0.5) }, { label: 'B', segments: segments(0.00001, 0) }] }],
+      ['p15-bubble-matrix', { title: 'x', columns: [{ key: 'a', label: 'A' }], rows: [{ key: 'r', label: 'R' }], values: { r: { a: -1 } } }],
+      ['c03-eval-grid', { ...grid, sidebar: { bullets: Array(5).fill('续约率下降的主要原因是上线太慢，而不是价格。'.repeat(5)) } }],
       ['p09-data-table', { ...table, rows: [{ cells: ['North'] }] }]]) {
       let stopped = false;
       await createDeck('founder', [{ pattern, data }], out).catch(() => { stopped = true; });
@@ -570,7 +576,7 @@ async function builds() {
         perspectives: { bullets: ['回访客户'], implication: '续约承压', nextStep: '核对合同' },
       } },
       { pattern: 'p03-evidence', data: { title: 'Revenue', chart: {
-        type: 'line', series: [{ name: 'Actual', labels: ['A', 'B'], values: [1, 2] }, { name: 'Total', labels: ['A', 'B'], values: [1, 9] }],
+        type: 'line', series: [{ name: 'Actual', labels: ['A', 'B'], values: [1, 2] }, { name: 'Total', labels: ['A', 'B'], values: [1, null] }],
       } } },
     ], out);
     const bytes = fs.readFileSync(out);
@@ -586,10 +592,14 @@ async function builds() {
       const block = chart.match(/<c:(barChart|lineChart)>[\s\S]*?<\/c:\1>/)[0];
       assert((block.match(/<c:axId /g) || []).length === 2, 'each 2-D chart needs two axis IDs');
     }
+    let gaps = 0;
     for (const f of zip.file(/^ppt\/embeddings\/[^/]+\.xlsx$/)) {
       const book = await JSZip.loadAsync(await f.async('nodebuffer'));
-      assert(!(await book.file('xl/worksheets/sheet1.xml').async('string')).includes('<f>'), "a user's own Total column became a formula");
+      const sheet = await book.file('xl/worksheets/sheet1.xml').async('string');
+      assert(!sheet.includes('<f>'), "a user's own Total column became a formula");
+      if (sheet.includes('<c r="C3"><v></v></c>')) gaps++;
     }
+    assert(gaps === 1, 'a real gap in the data was filled in');
     const bars = charts.find(c => c.includes('<c:barChart>'));
     assert(bars.includes('+15') && /[−-]10/.test(bars), 'waterfall signs missing');
     assert(!bars.includes('<c:showVal val="1"') && bars.includes('<a:noFill/>'), 'base series is visible');

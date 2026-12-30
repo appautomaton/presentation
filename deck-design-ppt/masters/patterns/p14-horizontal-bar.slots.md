@@ -24,6 +24,7 @@
   sectionTag?, title, subtitle?,
   bars: [{ label, value, unit?, color?, highlight? }],
   maxValue?,       // end of the scale; never cuts off a longer bar
+  decimals?,       // for display, 0 to 3; taken from the data if omitted
   sidebar?: { title?, bullets: [string | { heading?, text }] },
   source?
 }

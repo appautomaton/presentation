@@ -27,31 +27,38 @@ module.exports = function(slide, pptx, data, theme) {
   const refVal = data.referenceValue || 10;
   const refDiam = data.referenceDiameter || 0.6;
 
-  // Area-proportional sizing: diameter = refDiam * sqrt(value / refVal)
-  const valueToDiameter = (v) => refDiam * Math.sqrt(v / refVal);
-
   // Matrix area
   const hasSidebar = !!data.sidebar;
   const matrixW = hasSidebar ? 8 : G.contentW;
   const rowLabelW = 1.6;
   const colW = (matrixW - rowLabelW) / columns.length;
-  const rowH = frame.bodyH / (rows.length + 1); // +1 for header
+  const keyH = 0.55;                                       // the size key has its own row at the bottom
+  const rowH = (frame.bodyH - keyH) / (rows.length + 0.7); // the header takes 0.7 of a row
   const matrixX = G.marginL;
   const matrixY = frame.bodyY;
 
-  // Column headers
+  // Area-proportional sizing. All bubbles and the key shrink together when the largest would touch its neighbor.
+  const all = rows.flatMap(r => columns.map(c => [`${r.label}, ${c.label}`, values[r.key]?.[c.key] ?? 0]));
+  for (const [name, v] of all) if (!Number.isFinite(v) || v < 0) throw new Error(`"${name}" is ${v}. A bubble needs a number of zero or more.`);
+  const largest = refDiam * Math.sqrt(Math.max(...all.map(([, v]) => v)) / refVal);
+  const scale = Math.min(1, Math.min(colW * 0.8, rowH * 0.88) / (largest || 1), (keyH - 0.1) / refDiam);
+  const valueToDiameter = (v) => scale * refDiam * Math.sqrt(v / refVal);
+
+  // Column headers. The longest word sets the size, so no name breaks inside a word.
+  const word = Math.max(...columns.flatMap(c => String(c.label).split(/\s+/).map(w => w.length)));
+  const headSize = Math.max(9, Math.min(13, Math.floor((colW - 0.06) * 72 / word / 0.62 * 2) / 2));
   columns.forEach((col, ci) => {
     const cx = matrixX + rowLabelW + ci * colW + colW / 2;
     slide.addText(col.label, {
       x: cx - colW / 2, y: matrixY, w: colW, h: rowH * 0.7,
-      fontSize: 13, fontFace: theme.font, color: theme.accent,
-      bold: true, align: 'center', valign: 'bottom', fit: 'shrink',
+      fontSize: headSize, fontFace: theme.font, color: theme.accent, margin: 0,
+      bold: true, align: 'center', valign: 'middle', fit: 'shrink',
     });
   });
 
   // Row labels + bubbles
   rows.forEach((row, ri) => {
-    const ry = matrixY + (ri + 1) * rowH;
+    const ry = matrixY + (ri + 0.7) * rowH;
     const centerY = ry + rowH / 2;
 
     // Row label
@@ -94,13 +101,13 @@ module.exports = function(slide, pptx, data, theme) {
   });
 
   // Legend (reference bubble)
-  const legendY = frame.bodyEndY - 0.4;
+  const keyD = refDiam * scale, legendY = frame.bodyEndY - keyH / 2 - keyD / 2 + 0.03;
   slide.addShape(pptx.ShapeType.ellipse, {
-    x: matrixX + rowLabelW, y: legendY, w: refDiam, h: refDiam,
+    x: matrixX + rowLabelW, y: legendY, w: keyD, h: keyD,
     line: { color: theme.border, width: 1.3333 },
   });
   slide.addText(`= ${refVal}${data.unit ?? '%'}`, {
-    x: matrixX + rowLabelW + refDiam + 0.1067, y: legendY, w: 1.3333, h: refDiam,
+    x: matrixX + rowLabelW + keyD + 0.1067, y: legendY + keyD / 2 - 0.15, w: 1.3333, h: 0.3, margin: 0,
     fontSize: 12, fontFace: theme.font, color: theme.textSec, valign: 'middle', fit: 'shrink',
   });
 

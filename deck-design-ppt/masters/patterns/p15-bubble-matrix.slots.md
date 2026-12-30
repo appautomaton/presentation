@@ -14,7 +14,8 @@
 ## Bubble sizing
 - Area-proportional: diameter = refDiam × √(value / refValue)
 - Default reference: value 10 → 0.6" diameter
-- Values of 0 produce no bubble (skipped)
+- Values of 0 produce no bubble (skipped). Negative values stop the build
+- All bubbles and the key shrink by one factor when the largest would touch its neighbor
 - The value sits inside a bubble wider than 0.47", and beside a smaller one
 
 ## Sidebar (optional)

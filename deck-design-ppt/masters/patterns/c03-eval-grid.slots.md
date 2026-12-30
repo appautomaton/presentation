@@ -9,7 +9,7 @@
   - Score cells: use a constrained vocabulary:
     - Recommended labels: `Strong`, `Mixed`, `Weak`, `High`, `Low`.
     - Max 7 characters per score cell.
-  - Sidebar bullets: 3–5; <= 80 chars.
+  - Sidebar bullets: 3–5; <= 80 chars. A Chinese character counts as two. The type steps down to 11pt for long text, and the build stops if it still does not fit.
 - Source line (`source`): <= 110 chars, single line (footer lane, shrink-to-fit).
 
 **Data schema:**

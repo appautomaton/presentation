@@ -5,6 +5,7 @@
 const { AUTO_LABEL, readable } = require('./normalize-export');
 const { estimateLines, estimateTextHeight } = require('./content-frame');
 const { mix } = require('./theme');
+const G = require('./grid');
 
 const NONE = { type: 'none' };
 const sum = values => values.reduce((a, b) => a + b, 0);
@@ -15,12 +16,22 @@ function numberFormat(decimals, unit = '', signed = false) {
 }
 
 // As many decimals as the data uses: up to two, or more when the smallest value needs them to show at all.
-function decimalsOf(values) {
+function decimalsOf(values, wanted) {
+  if (wanted !== undefined) {
+    if (!Number.isInteger(wanted) || wanted < 0 || wanted > 3) throw new Error('decimals must be 0, 1, 2 or 3.');
+    return wanted;
+  }
   const sizes = values.map(Math.abs), top = Math.max(...sizes), real = sizes.filter(v => v > top * 1e-9);
   if (!real.length) return 0;
   if (top < 5e-4) throw new Error(`The largest value is ${top}. Use a smaller unit, so the numbers can be read.`);
   const used = Math.max(...real.map(v => (v.toFixed(6).replace(/0+$/, '').split('.')[1] || '').length));
   return Math.min(used, 4, Math.max(2, Math.ceil(-Math.log10(Math.min(...real))) + 1));
+}
+
+// A real value must never be printed as zero. shown: [[name, value]] for every number the page prints.
+function assertShown(shown, decimals) {
+  const lost = shown.find(([, v]) => v && !Number(v.toFixed(decimals)));
+  if (lost) throw new Error(`"${lost[0]}" is ${lost[1]} and would print as zero with ${decimals} decimals. Use a smaller unit, more decimals, or leave it out.`);
 }
 
 // One hue from strong to faint, then the comparison color of a brand identity.
@@ -64,7 +75,7 @@ function stackedColumns(slide, pptx, { x, w, top, baseline, labels, series, colo
 function rankedBars(slide, pptx, { x, y, w, h, labelW, labels, values, colors, max = 0, decimals, unit, alt, theme }) {
   const low = Math.min(0, ...values), high = Math.max(0, max, ...values);
   // The axis runs past the longest bar on each side by the width of its value label.
-  const share = list => list.length ? (Math.max(...list.map(v => v.toLocaleString('en-US', { minimumFractionDigits: decimals }).length + unit.length)) * 0.105 + 0.15) / (w - labelW) : 0;
+  const share = list => list.length ? (Math.max(...list.map(v => v.toLocaleString('en-US', { minimumFractionDigits: decimals, maximumFractionDigits: decimals }).length + unit.length)) * 0.105 + 0.15) / (w - labelW) : 0;
   const after = share(values.filter(v => v >= 0)), before = share(values.filter(v => v < 0));
   if (after + before > 0.6) throw new Error('The value labels leave no room for the bars. Round the values or shorten the unit.');
   const range = ((high - low) || 1) / (1 - after - before);
@@ -103,25 +114,34 @@ function table(slide, { x, y, headerH, rowH, columns, rows, theme, options = {} 
   return headerH + rowH * rows.length;
 }
 
-/** The reading beside an exhibit: a heading and up to five points under a hairline. */
+/**
+ * The reading beside an exhibit: a heading and up to five points under a hairline. The type steps
+ * down from 13 to 11 points when the text is long, and the build stops if it still does not fit.
+ */
 function sidebar(slide, { x, y, w, title, points, theme }) {
+  const items = points.map(point => typeof point === 'object' ? point : { text: point });
+  const start = title ? 0.52 : 0.12, room = G.bodyEndY - y;
+  const plan = size => {
+    const perLine = Math.floor(w * 12 * 13 / size), k = size / 13;
+    const heights = items.map(p => estimateTextHeight(p.text, { charsPerLine: perLine, lineH: 0.215 * k, padding: 0.06 })
+      + (p.heading ? estimateLines(p.heading, perLine) * 0.225 * k : 0));
+    return { size, heights, total: start + heights.reduce((a, h) => a + h, 0) + 0.26 * Math.max(0, items.length - 1) };
+  };
+  const fit = [13, 12, 11].map(plan).find(p => p.total <= room);
+  if (!fit) throw new Error(`The sidebar needs ${plan(11).total.toFixed(1)}" and has ${room.toFixed(1)}". Shorten the points or use fewer.`);
+
   slide.addShape('line', { x, y, w, h: 0, line: { color: theme.accent, width: 1.25 } });
-  let at = y + 0.12;
-  if (title) {
-    slide.addText(title, { x, y: at, w, h: 0.28, fontSize: 14, fontFace: theme.font, color: theme.accent, bold: true, margin: 0, valign: 'top' });
-    at += 0.4;
-  }
-  points.forEach((point, i) => {
-    const { heading, text } = typeof point === 'object' ? point : { text: point };
-    const perLine = Math.floor(w * 12), h = estimateTextHeight(text, { charsPerLine: perLine, lineH: 0.215, padding: 0.06 })
-      + (heading ? estimateLines(heading, perLine) * 0.225 : 0);
-    if (i) slide.addShape('line', { x, y: at, w, h: 0, line: { color: mix(theme.textSec, 0.35, theme.canvas), width: 0.5 } });
-    if (i) at += 0.13;
+  if (title) slide.addText(title, { x, y: y + 0.12, w, h: 0.28, fontSize: 14, fontFace: theme.font, color: theme.accent, bold: true, margin: 0, valign: 'top' });
+  let at = y + start;
+  items.forEach(({ heading, text }, i) => {
+    if (i) {
+      slide.addShape('line', { x, y: at + 0.13, w, h: 0, line: { color: mix(theme.textSec, 0.35, theme.canvas), width: 0.5 } });
+      at += 0.26;
+    }
     slide.addText([...(heading ? [{ text: heading, options: { bold: true, breakLine: true } }] : []), { text }],
-      { x, y: at, w, h, fontSize: 13, fontFace: theme.font, color: theme.text, margin: 0, valign: 'top', lineSpacingMultiple: 1.08, fit: 'shrink' });
-    at += h + 0.13;
+      { x, y: at, w, h: fit.heights[i], fontSize: fit.size, fontFace: theme.font, color: theme.text, margin: 0, valign: 'top', lineSpacingMultiple: 1.08, fit: 'shrink' });
+    at += fit.heights[i];
   });
-  return at - y;
 }
 
-module.exports = { stackedColumns, rankedBars, table, sidebar, seriesColors, decimalsOf, readable };
+module.exports = { stackedColumns, rankedBars, table, sidebar, seriesColors, decimalsOf, assertShown, readable };
