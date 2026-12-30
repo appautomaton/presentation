@@ -16,7 +16,10 @@
 const { heading } = require('../headings');
 const G = require('../grid');
 const { drawContentHeader, drawSource } = require('../content-frame');
-const { sidebar, readable, decimalsOf, assertShown } = require('../native');
+const { sidebar, readable, assertShown } = require('../native');
+
+// Each bubble rounds on its own, so one small value does not lengthen every label.
+const labelOf = v => v.toLocaleString('en-US', v < 1 ? { maximumSignificantDigits: 2 } : { maximumFractionDigits: 1 });
 
 module.exports = function(slide, pptx, data, theme) {
   const frame = drawContentHeader(slide, data, theme);
@@ -40,8 +43,7 @@ module.exports = function(slide, pptx, data, theme) {
   // Area-proportional sizing. All bubbles and the key shrink together when the largest would touch its neighbor.
   const all = rows.flatMap(r => columns.map(c => [`${r.label}, ${c.label}`, values[r.key]?.[c.key] ?? 0]));
   for (const [name, v] of all) if (!Number.isFinite(v) || v < 0) throw new Error(`"${name}" is ${v}. A bubble needs a number of zero or more.`);
-  const decimals = decimalsOf(all.map(([, v]) => v));
-  assertShown(all, decimals);
+  assertShown(all, 4);
   const largest = refDiam * Math.sqrt(Math.max(...all.map(([, v]) => v)) / refVal);
   const scale = Math.min(1, Math.min(colW * 0.8, rowH * 0.88) / (largest || 1), (keyH - 0.1) / refDiam);
   const valueToDiameter = (v) => scale * refDiam * Math.sqrt(v / refVal);
@@ -92,11 +94,12 @@ module.exports = function(slide, pptx, data, theme) {
         fill: { color: fill },
       });
 
-      // The value sits inside a large bubble and beside a small one
-      const inside = d > 0.4667;
-      slide.addText(val.toLocaleString('en-US', { minimumFractionDigits: decimals, maximumFractionDigits: decimals }), {
-        x: inside ? cx - d / 2 : cx + d / 2 + 0.06, y: centerY - 0.15, w: inside ? d : 0.6, h: 0.3,
-        fontSize: 12, fontFace: theme.font, color: inside ? readable(fill) : theme.text,
+      // The value sits inside a bubble that is large enough for it, and beside a smaller one
+      const label = labelOf(val), labelW = label.length * 0.093;
+      const size = Math.min(12, Math.floor(12 * d * 0.94 / labelW)), inside = d > 0.4667 && size >= 9;
+      slide.addText(label, {
+        x: inside ? cx - d / 2 : cx + d / 2 + 0.06, y: centerY - 0.15, w: inside ? d : Math.max(0.6, labelW), h: 0.3, wrap: false,
+        fontSize: inside ? size : 12, fontFace: theme.font, color: inside ? readable(fill) : theme.text,
         bold: true, align: inside ? 'center' : 'left', valign: 'middle', margin: 0,
       });
     });

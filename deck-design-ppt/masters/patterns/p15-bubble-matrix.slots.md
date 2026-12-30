@@ -16,7 +16,8 @@
 - Default reference: value 10 → 0.6" diameter
 - Values of 0 produce no bubble (skipped). Negative values stop the build
 - All bubbles and the key shrink by one factor when the largest would touch its neighbor
-- The value sits inside a bubble wider than 0.47", and beside a smaller one
+- The value sits inside a bubble wider than 0.47", and beside a smaller one or one too small for its number
+- Labels show one decimal at most, and two significant digits below 1. Values under 0.00005 stop the build: use a smaller unit
 
 ## Sidebar (optional)
 - **Title**: ≤ 20 chars (e.g., "KEY INSIGHT")

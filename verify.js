@@ -547,6 +547,10 @@ async function builds() {
     assert(pages.every(o => o.valAxisMaxVal > 120) && pages[2].valAxisMaxVal > 300, 'maxValue cuts off a bar or is ignored');
     assert(native.decimalsOf([0.004, 0.001]) === 3 && native.decimalsOf([33.3333, 0.1 + 0.2]) === 2 && native.decimalsOf([5, 4]) === 0, 'small values would print as zero');
     assert(native.decimalsOf([1.25, 2], 0) === 0, 'the decimals option is ignored');
+    const said = [], bubbles = require('./deck-design-ppt/masters/patterns/p15-bubble-matrix'), mixed = [34.274, 26, 1234.56, 0.04, 0.0005];
+    bubbles({ addText: (text, o) => said.push([text, o]), addShape() {} }, { ShapeType: {} }, { title: 'x', referenceValue: 25, rows: [{ key: 'r', label: 'R' }],
+      columns: mixed.map((_, i) => ({ key: `k${i}`, label: 'C' })), values: { r: Object.fromEntries(mixed.map((v, i) => [`k${i}`, v])) } }, founder);
+    for (const want of ['34.3', '26', '1,234.6', '0.04', '0.0005']) assert(said.some(([t, o]) => t === want && o.wrap === false), `the bubble matrix does not print ${want} on one line`);
     for (const [pattern, data] of [['p13-stacked-bar', { title: 'x', bars: [{ label: 'A', segments: segments(-1, 2) }] }],
       ['p13-stacked-bar', { title: 'x', bars: [{ label: 'A', segments: [...segments(3, 2), { name: 'Old', value: 1 }] }] }],
       ['p14-horizontal-bar', { title: 'x', bars: [{ label: 'A', value: 1, unit: '%' }, { label: 'B', value: 2, unit: 'M' }] }],
